@@ -1,5 +1,5 @@
 // ---- world map with project cards ----
-window.yfMap = window.yfMap || { grps: new Set(['Lynas', 'JOGMEC・商社', '日本国内']), sts: new Set(['prod', 'prodplan', 'prodspec', 'other']), sel: null, t: null };
+window.yfMap = { grps: new Set(['Lynas', 'JOGMEC・商社', '日本国内']), sts: new Set(['prod', 'prodplan', 'prodspec', 'other']), sel: null };
 // the period is shared with the timeline: window.yfTL.range is the one setting for both tabs
 // 期間 filter by production start: a project is shown when one of its production-start events
 // (milestone 'production' — the timeline's ◉ actual / ◎ planned・target marks, including each element's first output)
@@ -16,9 +16,6 @@ const yfMapInRange = (pid) => {
   return ev.some((r) => { const d = window.yfParseDate(r.date), e = window.yfParseDate(r.end); return (e || d) >= a && d <= b; });
 };
 // the 状態 filter follows the map markers' legend: ◉ prod / ◎ prodplan / dashed ◎ prodspec / single dashed ○ other (探査・計画中など).
-// Settings kept from an earlier version of the page (done / planned / uncertain) fall back to all four.
-const yfMapKinds = ['prod', 'prodplan', 'prodspec', 'other'];
-if (!(window.yfMap.sts instanceof Set) || ![...window.yfMap.sts].every((k) => yfMapKinds.includes(k))) window.yfMap.sts = new Set(yfMapKinds);
 // a project whose status is unconfirmed but whose production start is on record as done on the timeline (◉) counts as
 // 生産開始（実績あり）, the same rule as the element flags (window.yfElKind)
 const yfMapKind = (p) => {
@@ -77,7 +74,7 @@ window.yfCapTable = (pid, onlyEls) => {
     const a = tr.insertCell();
     a.appendChild(window.yfElFlag(r.element, yfMapElName[r.element] || yfT(r.element), yfCapKind(r)));
     const b = tr.insertCell(); b.className = 'v';
-    const n = document.createElement('span'); n.dataset.source = 'capacity'; n.dataset.field = 'capacity'; n.dataset.where = 'key=' + r.key;
+    const n = document.createElement('span');
     n.textContent = typeof r.capacity === 'number' ? d3.format(',')(r.capacity) : String(r.capacity);
     if (r.jp) { const j = document.createElement('span'); j.className = 'jp'; j.textContent = yfT('日本向け'); b.append(j, ' '); }
     b.append(n, ' ' + yfT(r.unit));
@@ -97,7 +94,6 @@ window.yfProjOk = (p) => window.yfMap.grps.has(p.group) && window.yfMap.sts.has(
 const yfMapVisible = () => {
   const d = dash.data('jp_projects');
   if (d.status !== 'ok') return [];
-  const s = window.yfMap;
   return d.data.filter(window.yfProjOk);
 };
 // click a project to show it; click an empty part of the map to clear the selection (id = null)
@@ -317,7 +313,7 @@ dash.draw('map-chart', {
     });
     yfMapLabels(svg, pts, W, H);
     if (!m.zoom) {
-      m.zoom = d3.zoom().scaleExtent([1, 12]).on('zoom', (ev) => { m.t = ev.transform; window.yfMap.t = m.t; dash.draw('map-chart'); });
+      m.zoom = d3.zoom().scaleExtent([1, 12]).on('zoom', (ev) => { m.t = ev.transform; dash.draw('map-chart'); });
       svg.call(m.zoom);
       // a click on an empty part of the map clears the selection (d3.zoom swallows the click that ends a drag)
       svg.on('click.clear', () => { if (window.yfMap.sel) yfMapPick(null); });
@@ -340,7 +336,7 @@ const yfLynasSiteToProject = (site) => {
   const s = String(site || '');
   if (s.startsWith('Mt Weld')) return 'mtweld';
   if (s.startsWith('Kalgoorlie')) return 'kalgoorlie';
-  if (s.startsWith('Kuantan') || s.startsWith('Kelantan') || s.startsWith('日本（JARE）')) return 'kuantan';
+  if (s.startsWith('Kuantan') || s.startsWith('Kelantan')) return 'kuantan';
   if (s.startsWith('Seadrift')) return 'seadrift';
   if (s.startsWith('Caldeira')) return 'caldeira';
   if (s.startsWith('Vietnam')) return 'vietnam_ls';

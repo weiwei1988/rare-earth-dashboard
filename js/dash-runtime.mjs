@@ -1,15 +1,14 @@
 // A small stand-in for the artifact viewer's `dash` runtime, so the page scripts run unchanged on a local server.
-// It covers what the page uses: data, calc, onData, draw (function or {mount, update}), colors, params, setLink.
+// It covers what the page uses: data, calc, recalc, onData, draw (function or {mount, update}), colors, setLink.
 
 const COLOR_VARS = ['--chart-1', '--chart-2', '--chart-3', '--chart-4', '--chart-5'];
 
-export function createDash({ datasets, root, onError }) {
+export function createDash({ datasets, failed = [], root, onError }) {
   const calcs = new Map(); // id -> {inputs, fn}
   const calcCache = new Map(); // id -> result
   const draws = new Map(); // name -> {mount?, update}
   const mounted = new WeakMap(); // element -> state returned by mount
   const dataListeners = [];
-  let params = {};
   let started = false;
   let scheduled = null;
 
@@ -26,26 +25,25 @@ export function createDash({ datasets, root, onError }) {
   const dash = {
     colors: readColors(),
 
+    // {status, data}: 'ok', 'error' (the file did not load, or a calc failed or lacks an input) or 'missing' (no such id)
     data(id) {
-      if (Object.prototype.hasOwnProperty.call(datasets, id)) {
-        const rows = datasets[id];
-        const columns = Array.isArray(rows) && rows.length && typeof rows[0] === 'object' ? Object.keys(rows[0]) : [];
-        return { status: 'ok', data: rows, columns, message: '', refreshing: false, truncated: false, meta: null };
-      }
+      if (Object.prototype.hasOwnProperty.call(datasets, id)) return { status: 'ok', data: datasets[id] };
+      if (failed.includes(id)) return { status: 'error', data: [] };
       if (calcs.has(id)) {
         if (!calcCache.has(id)) {
           const c = calcs.get(id);
+          const inputs = (c.inputs || []).map((i) => dash.data(i));
+          if (inputs.some((r) => r.status !== 'ok')) return { status: 'error', data: [] };
           try {
-            const args = (c.inputs || []).map((i) => dash.data(i).data);
-            calcCache.set(id, c.fn(...args));
+            calcCache.set(id, c.fn(...inputs.map((r) => r.data)));
           } catch (e) {
             report(`calc ${id}`, e);
-            return { status: 'error', data: null, message: String(e), refreshing: false, truncated: false, meta: null };
+            return { status: 'error', data: [] };
           }
         }
-        return { status: 'ok', data: calcCache.get(id), message: '', refreshing: false, truncated: false, meta: null };
+        return { status: 'ok', data: calcCache.get(id) };
       }
-      return { status: 'missing', data: [], message: `no dataset or calc named "${id}"`, refreshing: false, truncated: false, meta: null };
+      return { status: 'missing', data: [] };
     },
 
     calc(id, spec) {
@@ -68,14 +66,8 @@ export function createDash({ datasets, root, onError }) {
       if (started) renderDraw(name);
     },
 
-    params: () => ({ ...params }),
-    setParams(next) {
-      params = { ...params, ...next };
-      calcCache.clear();
-      scheduleAll();
-    },
-    resetParams() {
-      params = {};
+    // something the calcs read has changed: work them out again and redraw everything
+    recalc() {
       calcCache.clear();
       scheduleAll();
     },
@@ -85,9 +77,6 @@ export function createDash({ datasets, root, onError }) {
       const h = name ? '#' + name : location.pathname + location.search;
       history.replaceState(null, '', h);
     },
-
-    // data is read once from files, so there is nothing to refresh
-    refresh() {},
   };
 
   function safe(where, fn) {

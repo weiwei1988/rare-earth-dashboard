@@ -14,8 +14,7 @@ const yfMXProjects = (P) => P.filter((p) => !yfMXFolded[p.id]);
 const yfMXKind = (p, e) => window.yfElKind(p, e); // shared with the world map (js/page/tabs.js)
 const yfMXFlagCls = window.yfElKindCls;
 dash.draw('mx-table', (wrap) => {
-  const P = dash.data('jp_projects'), C = dash.data('capacity'), JE = dash.data('jp_events'), LE = dash.data('lynas_events');
-  const J = JE.status === 'ok' ? JE.data : [];
+  const P = dash.data('jp_projects'), C = dash.data('capacity'), LE = dash.data('lynas_events');
   wrap.classList.remove('dash-skeleton');
   wrap.replaceChildren();
   if (P.status !== 'ok') { wrap.textContent = yfT('案件データを読み込めませんでした。'); return; }
@@ -32,7 +31,7 @@ dash.draw('mx-table', (wrap) => {
     const dot = document.createElement('i'); dot.className = 'yf-eldot';
     const nm = document.createElement('span'); nm.textContent = yfMXElName[e];
     const has = PS.filter((p) => String(p.el_tags || '').split('|').includes(e));
-    const n = (k) => has.filter((p) => yfMXKind(p, e, J) === k).length;
+    const n = (k) => has.filter((p) => yfMXKind(p, e) === k).length;
     const ct = document.createElement('small'); ct.textContent = yfTf('実績{a}・予定{b}・計画{c}', { a: n('done'), b: n('sched'), c: n('spec') });
     th.append(dot, nm, ct);
     if (e === 'HRE') th.title = yfT('重希土類（全般）：元素を特定しない重希土類');
@@ -72,7 +71,7 @@ dash.draw('mx-table', (wrap) => {
       yfMXEls.forEach((e) => {
         const td = tr.insertCell(); td.className = 'yf-mx-c';
         if (!tags.includes(e)) { td.classList.add('empty'); td.textContent = '·'; return; }
-        const kind = yfMXKind(p, e, J);
+        const kind = yfMXKind(p, e);
         td.classList.add('on', kind); td.dataset.el = e;
         td.appendChild(window.yfElFlag(e, yfMXElName[e], yfMXFlagCls[kind]));
         // capacity of this element at this project (combined Dy+Tb figures are shown under both, marked as combined)

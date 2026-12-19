@@ -13,6 +13,9 @@ __pycache__/
 *.pem
 *.key
 
+# written by i18n/extract.py (strings to translate), not used by the page
+i18n/src_*.json
+
 # local only: hand-over notes, backups, screenshots
 HANDOFF.md
 bak2/

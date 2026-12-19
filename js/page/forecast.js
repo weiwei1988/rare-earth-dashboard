@@ -4,9 +4,7 @@
 // capacity is the same in every scenario, so one value applies to all three; the share for Japan and the ramp-up rates are
 // set per scenario. yfFCAssump() applies them; every calculation that reads the assumptions goes through it, so the stacked
 // bars, the 悲観〜楽観 ranges, the coverage chart, the tables and the sensitivity analysis agree.
-window.yfFCAdj = window.yfFCAdj || {};
-// an older shape of the overrides (one flat object for 基本) is dropped rather than misread
-Object.keys(window.yfFCAdj).forEach((k) => { const o = window.yfFCAdj[k]; if (o && Object.keys(o).some((f) => f === 'share' || /^r\d{4}$/.test(f))) delete window.yfFCAdj[k]; });
+window.yfFCAdj = {};
 // the forecast period (2026〜2032). Every year list on this tab and on 脱中国化の達成見込み reads it
 window.yfFCYears = [2026, 2027, 2028, 2029, 2030, 2031, 2032];
 window.yfFCAssump = (rows) => (rows || []).map((a) => {
@@ -18,7 +16,7 @@ window.yfFCAssump = (rows) => (rows || []).map((a) => {
 });
 window.yfFCIsCN = (src) => String(src).startsWith('中国産');
 // projects without a firm outlook (Lofdal, Carina: rows with spec = true) count only when the user chooses 「含む」.
-// The choice lives in window.yfFC.spec; switching it calls dash.setParams, which clears the cached forecast and redraws every tab
+// The choice lives in window.yfFC.spec; switching it calls dash.recalc, which clears the cached forecast and redraws every tab
 // the same goes for the 中国産迂回輸入分 (window.yfFC.cn). Both boxes are unticked at first
 window.yfFCOn = (rows) => (rows || []).filter((a) => (!a.spec || (window.yfFC && window.yfFC.spec)) && (!window.yfFCIsCN(a.source) || (window.yfFC && window.yfFC.cn)));
 const yfFCCNCol = 'color-mix(in srgb, var(--color-bad) 55%, var(--color-bg))';
@@ -46,13 +44,8 @@ dash.calc('forecast', {
     return Object.values(out);
   },
 });
-window.yfFC = window.yfFC || { el: 'all', sc: '基本', demand: {} };
-// the scenario buttons are gone: always 基本. Settings kept from an earlier version of the page may name removed options
-window.yfFC.sc = '基本';
-if (!['all', 'Y', 'Dy', 'Tb', 'Sm', 'NdPr'].includes(window.yfFC.el)) window.yfFC.el = 'all';
-if (!window.yfFC.demand || typeof window.yfFC.demand !== 'object') window.yfFC.demand = {};
-window.yfFC.spec = !!window.yfFC.spec;
-window.yfFC.cn = !!window.yfFC.cn;
+window.yfFC = { el: 'all', spec: false, cn: false, demand: {} };
+const yfFCSc = '基本'; // the bars always show 基本; 悲観 and 楽観 are drawn as a range over them
 // same colours as the timeline and world map: Lynas = blue, JOGMEC・商社 projects (MP Materials, Caremag) = orange shades, other = grey
 // projects without a firm outlook (Lofdal, Carina) take the fifth chart colour, Carina a lighter shade
 const yfFCCol = (k) => (k === 'lynas' ? dash.colors[0] : k === 'caremag' ? dash.colors[1]
@@ -60,12 +53,12 @@ const yfFCCol = (k) => (k === 'lynas' ? dash.colors[0] : k === 'caremag' ? dash.
   : k === 'lofdal' ? dash.colors[4] : k === 'carina' ? 'color-mix(in srgb, ' + dash.colors[4] + ' 50%, var(--color-bg))' : 'var(--color-fg-muted)');
 window.yfFCCol = yfFCCol;
 const yfFCSrc = [
-  { k: 'lynas', label: yfT('Lynas（日本向け）'), c: 0 },
-  { k: 'mp', label: yfT('MP Materials（日本向け）'), c: 3 },
-  { k: 'caremag', label: yfT('Caremag（日本向け）'), c: 2 },
+  { k: 'lynas', label: yfT('Lynas（日本向け）') },
+  { k: 'mp', label: yfT('MP Materials（日本向け）') },
+  { k: 'caremag', label: yfT('Caremag（日本向け）') },
   { k: 'lofdal', label: yfT('Lofdal（日本向け、見通し未確定）'), spec: true },
   { k: 'carina', label: yfT('Carina（日本向け、見通し未確定）'), spec: true },
-  { k: 'other', label: yfT('その他の非中国産'), c: 1 },
+  { k: 'other', label: yfT('その他の非中国産') },
 ];
 const yfFCSrcOn = () => yfFCSrc.filter((s2) => !s2.spec || window.yfFC.spec);
 const yfFCDemand = () => {
@@ -116,7 +109,7 @@ const yfFCRows = () => {
   const d = dash.data('forecast');
   if (d.status !== 'ok' || !Array.isArray(d.data)) return null;
   const s = window.yfFC;
-  return d.data.filter((r) => r.element === s.el && r.scenario === s.sc).sort((a, b) => a.year - b.year);
+  return d.data.filter((r) => r.element === s.el && r.scenario === yfFCSc).sort((a, b) => a.year - b.year);
 };
 dash.draw('fc-chart', (el) => {
   const d = dash.data('forecast');
@@ -204,19 +197,18 @@ dash.draw('fc-chart', (el) => {
     else if (brk && q.hi > brk) breakMark(cx - cw / 2 - 3, cx + cw / 2 + 3, true);
     // numbers, kept off the range line: the chosen scenario above both the bar and the top cap, 楽観 above it,
     // 悲観 just below the bottom cap (the line ends at the cap)
-    const sc = window.yfFC.sc;
     const topY = Math.min(y(tot), hasR ? y(q.hi) - 2 : y(tot));
     const midY = topY - 6;
     halo(g.append('text').attr('x', cx).attr('y', midY).attr('text-anchor', 'middle').style('fill', 'var(--color-fg)')
       .style('font-size', tight ? '9px' : 'var(--cds-font-size-caption)').style('font-weight', 'var(--cds-font-weight-medium)').style('font-variant-numeric', 'tabular-nums').text(tight ? d3.format(',')(tot) : fmt(tot))); // Y: the whole bar, 中国産迂回輸入分 included
     if (hasR && !tight) {
-      if (sc !== '楽観' && q.hi !== tot) {
+      if (q.hi !== tot) {
         let hy = midY - 14;
         if (brk && Math.abs(hy - 4 - yBrk) < 10) hy = yBrk - 8;
         halo(g.append('text').attr('x', cx).attr('y', hy).attr('text-anchor', 'middle').style('fill', 'var(--color-fg-muted)').style('font-size', '10px')
           .style('font-variant-numeric', 'tabular-nums').text(yfT('楽観 ') + fmt(q.hi)));
       }
-      if (sc !== '悲観' && q.lo !== tot) {
+      if (q.lo !== tot) {
         let ly = y(q.lo) + 12;
         if (brk && Math.abs(ly - 4 - yBrk) < 10) ly = yBrk + 17;
         if (ly < H - m.b - 2) {
@@ -233,7 +225,7 @@ dash.draw('fc-chart', (el) => {
     g.on('pointermove', (ev) => {
       const [px, py] = d3.pointer(ev, el);
       tip.style('display', null).html('');
-      tip.append('div').style('font-weight', 'var(--cds-font-weight-medium)').text(yfTf('{y}年（{sc}シナリオ）', { y: r.year, sc: yfT(window.yfFC.sc) }));
+      tip.append('div').style('font-weight', 'var(--cds-font-weight-medium)').text(yfTf('{y}年（{sc}シナリオ）', { y: r.year, sc: yfT(yfFCSc) }));
       yfFCSrc.forEach((s) => { if (r[s.k]) tip.append('div').text(s.label + '：' + d3.format(',')(r[s.k]) + ' t'); });
       tip.append('div').text(yfT(r.cn > 0 ? '非中国の合計：' : '合計：') + d3.format(',')(r.total) + ' t');
       if (demand) tip.append('div').text(yfT(r.cn > 0 ? '非中国の需要比：' : '需要比：') + window.yfPct(r.total / demand));
@@ -299,7 +291,6 @@ dash.draw('fc-table', (tb) => {
     const th = tr.insertCell(); th.textContent = ln.label;
     // the same swatch colours as the chart above
     if (ln.k) { const sw = document.createElement('i'); sw.style.cssText = 'display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px;background:' + (ln.k === 'cn' ? 'repeating-linear-gradient(45deg, var(--color-bad) 0 2px, transparent 2px 4px)' : yfFCCol(ln.k)); th.prepend(sw); }
-    if (ln.sep) tr.style.borderTop = '2px solid var(--color-border-strong)';
     if (ln.total) tr.style.fontWeight = 'var(--cds-font-weight-medium)';
     rows.forEach((r) => {
       const td = tr.insertCell(); td.textContent = ln.v(r);
@@ -314,7 +305,7 @@ dash.draw('fc-basis', (ul) => {
   if (d.status !== 'ok') { const li = document.createElement('li'); li.textContent = '—'; ul.appendChild(li); return; }
   const s = window.yfFC, yrs = window.yfFCYears;
   const keys = [];
-  window.yfFCOn(d.data).filter((a) => a.element !== 'Gd' && (s.el === 'all' || a.element === s.el)).forEach((a) => { const k = a.element + '|' + a.source; if (!keys.includes(k)) keys.push(k); });
+  window.yfFCOn(d.data).filter((a) => s.el === 'all' || a.element === s.el).forEach((a) => { const k = a.element + '|' + a.source; if (!keys.includes(k)) keys.push(k); });
   keys.forEach((k) => {
     const [el, src] = k.split('|');
     const by = (sc) => d.data.find((a) => a.element === el && a.source === src && a.scenario === sc);
@@ -333,11 +324,9 @@ dash.draw('fc-basis', (ul) => {
     ul.appendChild(li);
   });
 });
-['lynas', 'caremag', 'other', 'mp'].forEach((k, i) => dash.draw('fsw' + i, (el) => { el.style.background = yfFCCol(k); }));
 const yfFCSync = () => {
   const s = window.yfFC;
   document.querySelectorAll('#fc-controls [data-fel]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.fel === s.el)));
-  document.querySelectorAll('#fc-controls [data-fsc]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.fsc === s.sc)));
   const all = s.el === 'all';
   [['fc-one', all], ['fc-one-tbl', all], ['fc-demand-wrap', all], ['fc-basis-one', all], ['fc-all', !all], ['fc-basis-all', !all]].forEach(([id, h]) => { const e = document.getElementById(id); if (e) e.hidden = h; });
   // the demand input takes the chosen element's theme colour and symbol
@@ -349,7 +338,6 @@ const yfFCSync = () => {
   if (typeof yfADShow === 'function') yfADShow();
 };
 document.querySelectorAll('#fc-controls [data-fel]').forEach((b) => b.addEventListener('click', () => { window.yfFC.el = b.dataset.fel; yfFCSync(); }));
-document.querySelectorAll('#fc-controls [data-fsc]').forEach((b) => b.addEventListener('click', () => { window.yfFC.sc = b.dataset.fsc; yfFCSync(); }));
 // 積み上げに含める: 見通し未確定の案件（Lofdal・Carina） and 中国産迂回輸入分 (Y), checkboxes unticked at first; the same two boxes
 // on 供給予測 and 脱中国化の達成見込み move together
 window.yfFCSpecSync = () => document.querySelectorAll('[data-finc]').forEach((q) => q.setAttribute('aria-pressed', String(!!window.yfFC[q.dataset.finc])));
@@ -358,8 +346,7 @@ document.querySelectorAll('[data-finc]').forEach((b) => b.addEventListener('clic
   window.yfFC[k] = !window.yfFC[k];
   window.yfFCSpecSync();
   document.querySelectorAll('[data-spec-only]').forEach((e) => { e.hidden = !window.yfFC.spec; });
-  document.querySelectorAll('[data-cn-only]').forEach((e) => { e.hidden = !window.yfFC.cn; });
-  dash.setParams({ fcSpec: window.yfFC.spec, fcCN: window.yfFC.cn });
+  dash.recalc();
   if (typeof yfADShow === 'function') yfADShow();
 }));
 window.yfFCSpecSync();
@@ -394,13 +381,13 @@ dash.draw('fc-share', (el) => {
     return;
   }
   el.classList.remove('dash-skeleton');
-  const sc = window.yfFC.sc, years = window.yfFCYears.map(String);
+  const years = window.yfFCYears.map(String);
   const W = el.clientWidth || 800, narrow = W < 560;
   let lab = narrow ? 0 : 170; const yl = 40, m = { t: 18, r: 24, b: 30 };
   const barH = 11, gap = 3, lblH = 11, rowH = lblH + barH + gap, groupGap = 22;
   const groups = yfShEls.map(([e, name]) => {
     const dem = yfShDemand(e);
-    const rows = years.map((y) => d.data.find((r) => r.element === e && r.scenario === sc && r.year === y) || { year: y, lynas: 0, mp: 0, caremag: 0, other: 0, total: 0 });
+    const rows = years.map((y) => d.data.find((r) => r.element === e && r.scenario === yfFCSc && r.year === y) || { year: y, lynas: 0, mp: 0, caremag: 0, other: 0, total: 0 });
     const rng = years.map((y) => yfFCRange(e, y));
     return { e, name, dem, rows, rng };
   });
@@ -504,9 +491,9 @@ dash.draw('fc-share', (el) => {
       // numbers above the bar: 悲観 at the left cap, the chosen scenario at the bar end, 楽観 at the right cap.
       // Y: the 中国産迂回輸入分 is one more stacked source, so the main figure and the caps include it (what 脱中国化の達成見込み judges)
       const labs = [];
-      if (hi > lo && sc !== '悲観' && fmtP(lo) !== fmtP(pctAll)) labs.push({ v: lo, t: fmtP(lo), main: false });
+      if (hi > lo && fmtP(lo) !== fmtP(pctAll)) labs.push({ v: lo, t: fmtP(lo), main: false });
       labs.push({ v: pctAll, t: fmtP(pctAll), main: true });
-      if (hi > lo && sc !== '楽観' && fmtP(hi) !== fmtP(pctAll)) labs.push({ v: hi, t: fmtP(hi), main: false });
+      if (hi > lo && fmtP(hi) !== fmtP(pctAll)) labs.push({ v: hi, t: fmtP(hi), main: false });
       labs.sort((a2, b2) => a2.v - b2.v);
       let prevR = x0 - 2;
       const placed = [];
@@ -525,7 +512,7 @@ dash.draw('fc-share', (el) => {
       bar.append('rect').attr('x', x0).attr('y', by - 1).attr('width', W - m.r - x0).attr('height', barH + 2).style('fill', 'transparent')
         .on('pointermove', (ev) => {
           tip.style('display', null).html('');
-          tip.append('div').style('font-weight', 'var(--cds-font-weight-medium)').text(g.name + '｜' + yfTf('{y}年（{sc}）', { y: r.year, sc: yfT(sc) }));
+          tip.append('div').style('font-weight', 'var(--cds-font-weight-medium)').text(g.name + '｜' + yfTf('{y}年（{sc}）', { y: r.year, sc: yfT(yfFCSc) }));
           srcs.forEach((s) => { if (r[s.k]) tip.append('div').text(s.label + '：' + d3.format(',')(r[s.k]) + ' t'); });
           tip.append('div').text(yfTf('合計 {a} t ／ 需要 {b} t ＝ {p}', { a: d3.format(',')(r.total), b: d3.format(',')(g.dem), p: fmtP(pct) }));
           tip.append('div').text(yfTf(cn > 0 ? '3シナリオの需要比（中国産を含む）：悲観 {lo} ／ 基本 {mid} ／ 楽観 {hi}' : '3シナリオの需要比：悲観 {lo} ／ 基本 {mid} ／ 楽観 {hi}', { lo: fmtP(lo), mid: fmtP(q.mid / g.dem), hi: fmtP(hi) }));
@@ -568,8 +555,7 @@ const yfShYears = window.yfFCYears.map(String);
 const yfShRows = (e) => {
   const d = dash.data('forecast');
   if (d.status !== 'ok' || !Array.isArray(d.data)) return null;
-  const sc = window.yfFC.sc;
-  return yfShYears.map((y) => d.data.find((r) => r.element === e && r.scenario === sc && r.year === y) || { year: y, total: 0 });
+  return yfShYears.map((y) => d.data.find((r) => r.element === e && r.scenario === yfFCSc && r.year === y) || { year: y, total: 0 });
 };
 dash.draw('fc-share-table', (tb) => {
   tb.replaceChildren();
@@ -720,11 +706,10 @@ dash.draw('fc-tornado', (el) => {
 // set per scenario. Built once (not a dash.draw, so typing keeps focus); every change re-runs the forecast and redraws the tab.
 const yfADYears = window.yfFCYears;
 const yfADScs = ['楽観', '基本', '悲観'];
-const yfADFields = [{ k: 'share', label: yfT('日本向け比率（%）'), max: 100 }]
-  .concat(yfADYears.map((y) => ({ k: 'r' + y, label: yfTf('{y}年の稼働率（%）', { y }), short: String(y), max: 300 })));
+const yfADFields = [{ k: 'share', label: yfT('日本向け比率（%）') }]
+  .concat(yfADYears.map((y) => ({ k: 'r' + y, label: yfTf('{y}年の稼働率（%）', { y }), short: String(y) })));
 const yfADStep = (k, base) => (k === 'capacity' ? (base >= 1000 ? 50 : base >= 100 ? 10 : 1) : 5);
-let yfADRev = 0;
-const yfADApply = () => { dash.setParams({ fcAdj: ++yfADRev }); yfADMark(); if (typeof yfADShow === 'function') yfADShow(); };
+const yfADApply = () => { dash.recalc(); yfADMark(); if (typeof yfADShow === 'function') yfADShow(); };
 // how many values differ from the data
 const yfADCount = () => Object.values(window.yfFCAdj).reduce((n, o) => n + (o.capacity != null ? 1 : 0) + yfADScs.reduce((m, sc) => m + Object.keys(o[sc] || {}).length, 0), 0);
 // mark changed cells and count them
