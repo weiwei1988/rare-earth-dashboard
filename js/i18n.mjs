@@ -37,17 +37,15 @@ function dateEn(s) {
   return null;
 }
 
-export async function initI18n() {
+const getPart = async (url, kind) => { try { const r = await fetch(url); return r.ok ? await r[kind]() : null; } catch { return null; } };
+
+// sharedDict: the dictionary of the report page around a figure window (js/main.mjs)
+export async function initI18n(sharedDict) {
   const lang = pickLang();
-  let dict = {};
-  if (lang !== 'ja') {
-    for (const part of ['ui', 'data']) {
-      try {
-        const r = await fetch(`i18n/${lang}/${part}.json`, { cache: 'no-cache' });
-        if (r.ok) Object.assign(dict, await r.json());
-      } catch {}
-    }
-  }
+  const embed = document.documentElement.classList.contains('yf-embed'); // a figure window never shows the report itself
+  const section = lang !== 'ja' && !embed ? getPart(`report/section.${lang}.html`, 'text') : null;
+  const dict = sharedDict || {};
+  if (lang !== 'ja' && !sharedDict) Object.assign(dict, ...await Promise.all(['ui', 'data'].map((part) => getPart(`i18n/${lang}/${part}.json`, 'json'))));
   const t = (s) => {
     if (lang === 'ja' || s == null) return s;
     const k = String(s);
@@ -90,16 +88,12 @@ export async function initI18n() {
     });
     bar.appendChild(sw);
   }
-  if (lang === 'ja') return { lang, t, tf };
+  if (lang === 'ja') return { lang, dict };
 
   // ---- the 全体報告書 tab: the translated article ----
   const rep = document.getElementById('report');
-  if (rep) {
-    try {
-      const r = await fetch(`report/section.${lang}.html`, { cache: 'no-cache' });
-      if (r.ok) rep.innerHTML = await r.text();
-    } catch {}
-  }
+  const html = await section;
+  if (rep && html) rep.innerHTML = html;
 
   // ---- text written in index.html ----
   const skip = rep ? (n) => rep.contains(n) : () => false;
@@ -116,7 +110,7 @@ export async function initI18n() {
     ['aria-label', 'title', 'placeholder', 'alt'].forEach((a) => { if (e.hasAttribute(a)) e.setAttribute(a, t(e.getAttribute(a))); });
   });
   document.title = t(document.title);
-  return { lang, t, tf };
+  return { lang, dict };
 }
 
 // the free-text fields of the datasets, and the titles in datasets.json

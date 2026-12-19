@@ -106,6 +106,7 @@ export function createDash({ datasets, failed = [], root, onError }) {
   }
 
   function renderAll() {
+    clearTimeout(scheduled); // a redraw that was waiting is done now
     scheduled = null;
     dataListeners.forEach((fn) => safe('onData', fn));
     draws.forEach((_, name) => renderDraw(name));

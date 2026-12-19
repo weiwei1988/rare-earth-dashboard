@@ -63,18 +63,19 @@ if (yfEmbedId && window.yfEmbeds[yfEmbedId]) {
   window.yfMapPick = (id) => { if (pending) { pending.mapPick = id; return; } if (mapPick) mapPick(id); };
   // tell the report how tall this window's content is
   const postH = () => window.parent.postMessage({ type: 'yf-embed-h', id: yfEmbedId, h: Math.ceil(root.getBoundingClientRect().height) }, location.origin);
-  setTimeout(() => {
+  // js/main.mjs calls these two around the first drawing, so the window is drawn once, in the figure's state, and shown at once
+  window.yfEmbedSetup = () => {
     showTab(cfg.tab);
     if (cfg.keep) prune(sec, cfg.keep.flatMap((s) => Array.from(sec.querySelectorAll(s))));
     (cfg.hide || []).forEach((s) => sec.querySelectorAll(s).forEach((e) => e.classList.add('yf-embed-off')));
     cfg.prep();
     if (cfg.fix) cfg.fix();
-    setTimeout(() => {
-      document.documentElement.classList.add('yf-embed-ready');
-      new ResizeObserver(postH).observe(root);
-      postH();
-    }, 400);
-  }, 300);
+  };
+  window.yfEmbedShow = () => {
+    document.documentElement.classList.add('yf-embed-ready');
+    new ResizeObserver(postH).observe(root);
+    postH();
+  };
 } else {
   // ---- the report tab ----
   const frames = Array.from(document.querySelectorAll('#report .yf-rembed iframe'));

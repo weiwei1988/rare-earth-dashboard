@@ -21,7 +21,15 @@
 <link rel="stylesheet" href="css/tokens.css">
 <link rel="stylesheet" href="css/runtime.css">
 <link rel="stylesheet" href="css/app.css">
-<script>if (/[?&]embed=/.test(location.search)) document.documentElement.classList.add('yf-embed'); // a report figure window (js/page/report.js)</script>
+<script>
+if (/[?&]embed=/.test(location.search)) document.documentElement.classList.add('yf-embed'); // a report figure window (js/page/report.js)
+else ['data/datasets.json', 'js/page/order.json'].forEach((f) => { // fetched by js/main.mjs; a figure window gets them from the report
+  const l = document.createElement('link'); l.rel = 'preload'; l.as = 'fetch'; l.crossOrigin = 'anonymous'; l.href = f; document.head.append(l);
+});
+</script>
+<link rel="modulepreload" href="js/main.mjs">
+<link rel="modulepreload" href="js/dash-runtime.mjs">
+<link rel="modulepreload" href="js/i18n.mjs">
 <script src="vendor/d3.v7.min.js"></script>
 <script type="module" src="js/main.mjs"></script>
 </head>
