@@ -1,8 +1,9 @@
 <!DOCTYPE html>
 <!-- SNSのサムネイル social/card.png の元。1200×630で表示して撮影する（READMEの「編集のしかた」を参照）。
      年はダッシュボードの試算（見通し未確定の案件と中国産迂回輸入分を含む。報告書の図7と同じ条件）。
+     配色はダークテーマ（下の data-theme を light にするとライト版になる）。
      試算が変わったら下の ROWS を直して撮り直す。 -->
-<html lang="ja">
+<html lang="ja" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <title>SNSのサムネイル</title>
@@ -24,7 +25,7 @@ h1 { font-family: var(--font-anthropic-serif); font-weight: 600; font-size: 47px
 .nm b { color: var(--color-fg); font-size: 32px; width: 88px; }
 .nm i { width: 14px; height: 14px; border-radius: 50%; margin-right: 10px; }
 .bar { height: 18px; border-radius: 9px; background: color-mix(in srgb, var(--color-ok) 32%, var(--color-bg)); }
-.pill { height: 44px; border-radius: 22px; background: var(--color-ok); color: #fff; font-size: 27px; font-weight: 700; line-height: 44px; text-align: center; font-variant-numeric: tabular-nums; }
+.pill { height: 44px; border-radius: 22px; background: var(--color-ok); color: var(--color-on-accent); font-size: 27px; font-weight: 700; line-height: 44px; text-align: center; font-variant-numeric: tabular-nums; }
 .foot { position: absolute; right: 56px; bottom: 25px; display: flex; align-items: center; gap: 10px; font-size: 20px; color: var(--color-fg-2); }
 .foot .p { width: 34px; height: 20px; border-radius: 10px; background: var(--color-ok); }
 .foot .b { width: 44px; height: 11px; border-radius: 6px; background: color-mix(in srgb, var(--color-ok) 32%, var(--color-bg)); margin-left: 14px; }
