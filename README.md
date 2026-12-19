@@ -66,8 +66,9 @@ report/
   build_report.py        原稿から報告書タブを生成
   section.*.html         生成された報告書（直接編集しない）
   img/                   図1の画像（言語・テーマ別）
+  LICENSE.md             報告書の文章と図1の画像の著作権（MITの対象外）
 tests/smoke.mjs          全タブを開いてエラーの有無を調べるテスト
-LICENSE                  MITライセンス
+LICENSE                  MITライセンス（報告書の文章と図1の画像を除く）
 vendor/                  d3 v7.9.2（オフラインでも動くよう同梱）
 ```
 
@@ -99,7 +100,13 @@ npm test
 
 ## ライセンス
 
-[MITライセンス](LICENSE)です。ただし、同梱している次のものは、それぞれの条件に従います。
+コードとデータは[MITライセンス](LICENSE)です。
+
+**報告書の文章（3言語）と図1の画像はMITライセンスの対象外**で、無断での転載・改変・再配布はできません。範囲は [report/LICENSE.md](report/LICENSE.md) に示しています。
+
+*The code and data are MIT-licensed. The report text and the Figure 1 images are not: all rights reserved. See [report/LICENSE.md](report/LICENSE.md).*
+
+同梱している次のものは、それぞれの条件に従います。
 
 - [d3](https://d3js.org/)：ISCライセンス（`vendor/d3-LICENSE`）
 - 世界地図の国境データ：Natural Earth（パブリックドメイン）
