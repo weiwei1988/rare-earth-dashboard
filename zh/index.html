@@ -159,9 +159,9 @@
 
 <div class="yf-bar" id="tl-controls">
 <div><span class="lbl">期間</span><span class="yf-seg" role="group" aria-label="表示期間">
-<button type="button" data-range="all" aria-pressed="false">全期間</button>
+<button type="button" data-range="all" aria-pressed="true">全期間</button>
 <button type="button" data-range="2019" aria-pressed="false">2019〜2029</button>
-<button type="button" data-range="2025" aria-pressed="true">2025〜2029</button>
+<button type="button" data-range="2025" aria-pressed="false">2025〜2029</button>
 </span></div>
 <div><span class="lbl">並べ方</span><span class="yf-seg" role="group" aria-label="Lynasと官民案件の並べ方">
 <button type="button" data-group="site" aria-pressed="true">拠点別</button>
@@ -193,9 +193,9 @@
 <p class="yf-meta">生産開始・区分・状態の絞り込みは、世界地図と共通です（生産開始の期間はタイムラインの期間とも連動）。生産開始で期間を絞ると、その期間に生産開始（実績・予定・目標・見込み。元素ごとの初生産を含む）がある案件だけを表示します ／ 見出しの件数も絞り込み後の案件で数えます</p>
 <div class="yf-bar" id="mx-controls">
 <div><span class="lbl">生産開始</span><span class="yf-seg" role="group" aria-label="生産開始の時期で絞り込む">
-<button type="button" data-mrange="all" aria-pressed="false">全期間</button>
+<button type="button" data-mrange="all" aria-pressed="true">全期間</button>
 <button type="button" data-mrange="2019" aria-pressed="false">2019〜2029</button>
-<button type="button" data-mrange="2025" aria-pressed="true">2025〜2029</button>
+<button type="button" data-mrange="2025" aria-pressed="false">2025〜2029</button>
 </span></div>
 <div><span class="lbl">区分</span><span class="yf-seg" role="group" aria-label="区分で絞り込む">
 <button type="button" class="yf-chip" data-grp="Lynas" aria-pressed="true">Lynas</button>
@@ -231,9 +231,9 @@
 <p class="yf-meta">地図の印・枠・カードをクリックすると下に詳細を表示（地図の何もないところをクリックすると解除） ／ 右上の＋・－で拡大縮小、ドラッグで移動 ／ 期間で絞ると、その期間に生産開始（実績・予定・目標・見込み。元素ごとの初生産を含む）がある案件だけを表示し、生産開始時期が未定の案件は「全期間」のときだけ表示（絞り込みは「元素ごとの案件」と共通、期間の選択はタイムラインとも連動） ／ 位置は概略</p>
 <div class="yf-bar" id="map-controls">
 <div><span class="lbl">生産開始</span><span class="yf-seg" role="group" aria-label="生産開始の時期で絞り込む">
-<button type="button" data-mrange="all" aria-pressed="false">全期間</button>
+<button type="button" data-mrange="all" aria-pressed="true">全期間</button>
 <button type="button" data-mrange="2019" aria-pressed="false">2019〜2029</button>
-<button type="button" data-mrange="2025" aria-pressed="true">2025〜2029</button>
+<button type="button" data-mrange="2025" aria-pressed="false">2025〜2029</button>
 </span></div>
 <div><span class="lbl">区分</span><span class="yf-seg" role="group" aria-label="区分で絞り込む">
 <button type="button" class="yf-chip" data-grp="Lynas" aria-pressed="true">Lynas</button>
@@ -273,8 +273,8 @@
 <button type="button" data-fel="NdPr" data-el="NdPr" aria-pressed="false"><i class="yf-eldot"></i>NdPr</button>
 </span></div>
 <div><span class="lbl">積み上げに含める</span><span class="yf-seg" role="group" aria-label="積み上げに含めるもの">
-<button type="button" class="yf-chip" data-finc="spec" aria-pressed="false">見通し未確定の案件（Lofdal・Carina）</button>
-<button type="button" class="yf-chip" data-finc="cn" aria-pressed="false">中国産迂回輸入分（Y）</button>
+<button type="button" class="yf-chip" data-finc="spec" aria-pressed="true">見通し未確定の案件（Lofdal・Carina）</button>
+<button type="button" class="yf-chip" data-finc="cn" aria-pressed="true">中国産迂回輸入分（Y）</button>
 </span></div>
 <div id="fc-demand-wrap" hidden><label class="lbl yf-ellbl" for="fc-demand"><i class="yf-eldot"></i><span id="fc-demand-el"></span>の需要（t/年）</label><input id="fc-demand" class="yf-dem" type="number" min="0" step="10" placeholder="未入力" style="width:7em"></div>
 </div>
@@ -338,11 +338,11 @@
 <p class="yf-eyebrow">脱中国化の達成見込み</p>
 <h1>非中国供給から見る脱中国化の時期</h1>
 <div class="yf-bar"><div><span class="lbl">積み上げに含める</span><span class="yf-seg" role="group" aria-label="積み上げに含めるもの">
-<button type="button" class="yf-chip" data-finc="spec" aria-pressed="false">見通し未確定の案件（Lofdal・Carina）</button>
-<button type="button" class="yf-chip" data-finc="cn" aria-pressed="false">中国産迂回輸入分（Y）</button>
+<button type="button" class="yf-chip" data-finc="spec" aria-pressed="true">見通し未確定の案件（Lofdal・Carina）</button>
+<button type="button" class="yf-chip" data-finc="cn" aria-pressed="true">中国産迂回輸入分（Y）</button>
 </span></div></div>
-<p class="yf-muted" data-spec-only hidden>見通しが立っていないLofdal（ナミビア）とCarina（ブラジル）を積み上げた判定です。稼働開始の時期と日本向けの量はすべて仮定で、南鳥島沖のレアアース泥は元素比率が不明なため含めていません。</p>
-<div class="yf-legend" aria-hidden="true"><span><i class="sw" data-draw="mxsw0"></i>Lynas（日本向け）</span><span><i class="sw" data-draw="mxsw1"></i>MP Materials（日本向け）</span><span><i class="sw" data-draw="mxsw2"></i>Caremag（日本向け）</span><span data-spec-only hidden><i class="sw" data-draw="mxsw3"></i>Lofdal（見通し未確定）</span><span data-spec-only hidden><i class="sw" data-draw="mxsw4"></i>Carina（見通し未確定）</span><span><i class="sw" style="background:var(--color-ok)"></i>需要の100%に届く</span></div>
+<p class="yf-muted" data-spec-only>見通しが立っていないLofdal（ナミビア）とCarina（ブラジル）を積み上げた判定です。稼働開始の時期と日本向けの量はすべて仮定で、南鳥島沖のレアアース泥は元素比率が不明なため含めていません。</p>
+<div class="yf-legend" aria-hidden="true"><span><i class="sw" data-draw="mxsw0"></i>Lynas（日本向け）</span><span><i class="sw" data-draw="mxsw1"></i>MP Materials（日本向け）</span><span><i class="sw" data-draw="mxsw2"></i>Caremag（日本向け）</span><span data-spec-only><i class="sw" data-draw="mxsw3"></i>Lofdal（見通し未確定）</span><span data-spec-only><i class="sw" data-draw="mxsw4"></i>Carina（見通し未確定）</span><span><i class="sw" style="background:var(--color-ok)"></i>需要の100%に届く</span></div>
 <div class="yf-panel">
 <div class="yf-chart dash-skeleton" id="mx-time" data-draw="mx-time" style="min-height:300px"></div>
 </div>

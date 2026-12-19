@@ -25,7 +25,7 @@ try {
     page.on('pageerror', (e) => errors.push(`${scheme}: ${e.message}`));
     page.on('console', (m) => { if (m.type() === 'error') errors.push(`${scheme}: ${m.text()}`); });
     await page.goto(`http://localhost:${PORT}/`);
-    await page.waitForSelector('#sources h2');
+    await page.waitForSelector('#sources h2', { state: 'attached' }); // not shown on the report tab
     for (const tab of ['report', 'timeline', 'elements', 'map', 'forecast', 'decouple']) {
       await page.click(`[data-tab-btn="${tab}"]`);
       await page.waitForTimeout(300);
