@@ -4,6 +4,8 @@
 
 *An interactive dashboard on Japan's non-Chinese rare earth supply: projects, timeline, map, and a 2026–2032 supply simulation by element. Available in Japanese, English and Chinese.*
 
+**公開版 / Live site: https://weiwei1988.github.io/rare-earth-dashboard/**
+
 ## 目的
 
 2026年1月に中国が対日輸出管理を強化したことを受けて、次の2つの問いに公開情報から答えることを目的としています。
@@ -24,7 +26,9 @@
 
 ## 使い方
 
-Node.js 18以上があれば、追加のインストールは不要です。
+公開版は、上のURLをブラウザで開くだけで使えます。`main` ブランチの内容が、GitHub Pagesで自動的に公開されます。
+
+手元で動かす場合は、Node.js 18以上があれば、追加のインストールは不要です。
 
 ```bash
 git clone https://github.com/weiwei1988/rare-earth-dashboard.git
@@ -35,7 +39,7 @@ npm start
 ブラウザで http://localhost:5173/ を開きます。ポートを変えるときは `PORT=8080 npm start` です。
 
 - **言語**：右上の「日本語／English／中文」で切り替えます。URLに `?lang=en` や `?lang=zh` を付けても切り替わります。
-- **タブを直接開く**：`http://localhost:5173/#map` のように、`#report`・`#timeline`・`#elements`・`#map`・`#forecast`・`#decouple` を付けます。
+- **タブを直接開く**：URLの末尾に `#map` のように付けます。使えるのは `#report`・`#timeline`・`#elements`・`#map`・`#forecast`・`#decouple` です。
 - **テーマ**：ライト／ダークはOSの設定に従います。
 - `index.html` をファイルとして直接開くと、データを読み込めず表示されません。必ずサーバー経由で開いてください。
 
