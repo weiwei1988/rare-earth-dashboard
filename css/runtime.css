@@ -12,6 +12,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, [tabindex]:focus-vis
 
 /* data sources list (stands in for the viewer's Sources panel) */
 .yf-sources { max-width: var(--page-max); margin: var(--cds-gap-xl) auto 0; padding: var(--cds-pad-lg); background: var(--color-bg); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius-lg); box-shadow: var(--shadow); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+/* the 全体報告書 tab has its own notes and sources, so the list is not shown there */
+@media screen { body:has(#report:not([hidden])) .yf-sources { display: none; } }
 .yf-sources h2 { font-family: var(--font-anthropic-serif); font-size: 17px; font-weight: var(--cds-font-weight-heading); color: var(--color-fg); margin: 0 0 var(--cds-gap-sm); }
 .yf-sources ul { margin: 0; padding-left: 1.2em; display: grid; gap: 2px; }
 .yf-sources .err { color: var(--color-bad); }

@@ -17,7 +17,13 @@ const yfPrepFC = (on) => () => {
   yfClick('#fc-controls [data-fel="all"]');
   ['spec', 'cn'].forEach((k) => { if (yfPressed(`#fc-controls [data-finc="${k}"]`) !== on) yfClick(`#fc-controls [data-finc="${k}"]`); });
 };
-const yfPrepMap = () => { window.yfMap.sel = null; if (window.yfMapReset) window.yfMapReset(); };
+// 世界地図 / 元素ごとの案件 in the figures' state: 生産開始 2025〜2029, every 区分・状態 on (the two tabs share these filters)
+const yfPrepProj = () => {
+  Object.assign(window.yfMap, { sel: null, grps: new Set(['Lynas', 'JOGMEC・商社', '日本国内']), sts: new Set(['prod', 'prodplan', 'prodspec', 'other']) });
+  window.yfTL.range = '2025';
+  window.yfTLSync();
+};
+const yfPrepMap = () => { yfPrepProj(); if (window.yfMapReset) window.yfMapReset(); };
 // the figures show no filter buttons (期間・並べ方・区分・元素など): the report shows each figure in the one state it describes
 const yfFCKeep = ['#fc-share'];
 const yfDCHide = ['#decouple > .yf-eyebrow', '#decouple > h1', '#decouple > .yf-bar'];
@@ -27,7 +33,7 @@ window.yfEmbeds = {
   fig3: { tab: 'timeline', keep: ['#timeline .yf-evlist-keys', '#tl-list'], prep: yfPrepTL,
     fix: () => document.querySelectorAll('#timeline .yf-evlist-keys').forEach((p) => { p.firstChild.textContent = yfT('［ ］内は関連する元素です。'); }) },
   fig4: { tab: 'map', keep: ['#map .yf-panel:has(#map-chart)'], prep: yfPrepMap },
-  fig5: { tab: 'elements', keep: ['#elements .yf-mx-legend', '#elements .yf-tablewrap'], prep: () => {} },
+  fig5: { tab: 'elements', keep: ['#elements .yf-mx-legend', '#elements .yf-tablewrap'], prep: yfPrepProj },
   fig6: { tab: 'forecast', keep: yfFCKeep, prep: yfPrepFC(true) },
   fig7: { tab: 'decouple', hide: yfDCHide, prep: yfPrepFC(true) },
   fig8: { tab: 'forecast', keep: yfFCKeep, prep: yfPrepFC(false) },
@@ -78,6 +84,7 @@ if (yfEmbedId && window.yfEmbeds[yfEmbedId]) {
   };
 } else {
   // ---- the report tab ----
+  const barH = () => document.querySelector('.yf-appbar').offsetHeight; // the sticky app bar covers this much at the top
   const frames = Array.from(document.querySelectorAll('#report .yf-rembed iframe'));
   // Each window is laid out wide (up to 1120px, as on its own tab) and shown reduced to the width of its frame
   // (.yf-rframe in css/app.css), never below 70%; on a phone it is shown at full size.
@@ -121,7 +128,7 @@ if (yfEmbedId && window.yfEmbeds[yfEmbedId]) {
     cfg.prep();
     window.yfShowTab(cfg.tab);
     const first = document.querySelector({ timeline: '#tl-controls', map: '#map-controls', elements: '#mx-controls', forecast: '#fc-controls', decouple: '#decouple > .yf-bar' }[cfg.tab]);
-    window.scrollTo({ top: first ? Math.max(0, first.getBoundingClientRect().top + scrollY - 90) : 0 });
+    window.scrollTo({ top: first ? Math.max(0, first.getBoundingClientRect().top + scrollY - barH() - 11) : 0 });
   }));
   // the table of contents marks the section being read
   const links = Array.from(document.querySelectorAll('#report .yf-rtoc a'));
@@ -129,8 +136,9 @@ if (yfEmbedId && window.yfEmbeds[yfEmbedId]) {
   const sec = document.getElementById('report');
   const mark = () => {
     if (sec.hidden) return;
+    const line = barH() + 41;
     let cur = heads[0];
-    heads.forEach((h) => { if (h.getBoundingClientRect().top < 120) cur = h; });
+    heads.forEach((h) => { if (h.getBoundingClientRect().top < line) cur = h; });
     links.forEach((a) => a.setAttribute('aria-current', String(cur && a.getAttribute('href') === '#' + cur.id)));
   };
   window.addEventListener('scroll', mark, { passive: true });

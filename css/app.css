@@ -32,7 +32,18 @@
 .yf-reset { font: inherit; font-size: var(--cds-font-size-caption); font-weight: 500; margin-top: var(--cds-gap-md); padding: 7px 12px; border-radius: var(--cds-radius); border: 1px solid var(--color-border-line); background: var(--color-bg); color: var(--color-fg); box-shadow: var(--shadow); cursor: pointer; }
 .yf-reset:hover { background: var(--color-panel); }
 .yf a { color: var(--color-accent); text-underline-offset: 3px; }
-.yf-appbar { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 24px; min-height: 62px; padding: 8px 28px; margin: 0 -28px; background: color-mix(in srgb, var(--page-bg) 90%, transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border-bottom: 1px solid var(--color-border-line); }
+/* The app bar's layout depends on the screen width only, never on how long the words are, so the buttons stay where they are
+   when the language changes. --bar-h is its height, for what has to stop below it.
+   wide: name | tabs | language in one row;  narrower: name and language, then the tabs;  phone: the name gets a row of its own */
+:root { --bar-h: 105px; }
+.yf-appbar { position: sticky; top: 0; z-index: 5; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "brand lang" "tabs tabs"; align-items: center; gap: 8px 24px; min-height: 62px; padding: 8px 28px; margin: 0 -28px; background: color-mix(in srgb, var(--page-bg) 90%, transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border-bottom: 1px solid var(--color-border-line); }
+.yf-brand { grid-area: brand; } .yf-tabs { grid-area: tabs; justify-self: start; } .yf-lang { grid-area: lang; justify-self: end; }
+@media (min-width: 1440px) { :root { --bar-h: 79px; } .yf-appbar { grid-template-columns: 310px minmax(0, 1fr) auto; grid-template-areas: "brand tabs lang"; } }
+@media (max-width: 600px) {
+  :root { --bar-h: 125px; }
+  .yf-appbar { grid-template-areas: "eyebrow lang" "name name" "tabs tabs"; gap: 6px 8px; }
+  .yf-appbar .yf-brand { display: contents; } .yf-brand-eyebrow { grid-area: eyebrow; white-space: nowrap; } .yf-brand-name { grid-area: name; }
+}
 @media (max-width: 560px) { .yf-appbar { padding: 8px 14px; margin: 0 -14px; } }
 .yf-brand { display: flex; flex-direction: column; min-width: 0; }
 .yf-brand-eyebrow { font-size: 11px; font-weight: var(--cds-font-weight-medium); letter-spacing: 0.04em; color: var(--color-fg-muted); line-height: 1.5; }
@@ -241,7 +252,7 @@
 /* ---- 全体報告書 (report tab): the report text, with figures 2-9 as live windows onto the other tabs (js/page/report.js) ---- */
 .yf-report { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 0 36px; align-items: start; margin-top: var(--cds-gap-lg); }
 @media (max-width: 1000px) { .yf-report { grid-template-columns: minmax(0, 1fr); } .yf-rtoc { display: none; } }
-.yf-rtoc { position: sticky; top: 82px; max-height: calc(100vh - 100px); overflow-y: auto; padding: var(--cds-pad-md) 0; font-size: var(--cds-font-size-caption); }
+.yf-rtoc { position: sticky; top: calc(var(--bar-h) + 3px); max-height: calc(100vh - var(--bar-h) - 21px); overflow-y: auto; padding: var(--cds-pad-md) 0; font-size: var(--cds-font-size-caption); }
 .yf-rtoc .hd { margin: 0 0 var(--cds-gap-sm); font-weight: 700; letter-spacing: 0.04em; color: var(--color-fg); }
 .yf-rtoc ol { list-style: none; margin: 0; padding: 0; border-left: 2px solid var(--color-border-line); }
 .yf-rtoc a { display: block; padding: 5px 0 5px 12px; margin-left: -2px; border-left: 2px solid transparent; color: var(--color-fg-2); text-decoration: none; line-height: 1.5; }
@@ -257,7 +268,7 @@
 .yf-rbody ul, .yf-rbody ol { margin: 0 0 1.1em; padding-left: 1.4em; }
 .yf-rbody li + li { margin-top: 0.35em; }
 .yf-rbody :is(h2, h3) { font-weight: 700; }
-.yf-rbody h2 { scroll-margin-top: 80px; margin: 52px 0 var(--cds-gap-lg); padding-top: var(--cds-gap-lg); border-top: 1px solid var(--color-border-line); font-size: 22px; }
+.yf-rbody h2 { scroll-margin-top: calc(var(--bar-h) + 8px); margin: 52px 0 var(--cds-gap-lg); padding-top: var(--cds-gap-lg); border-top: 1px solid var(--color-border-line); font-size: 22px; }
 .yf-rbody h2:first-child { margin-top: 8px; padding-top: 0; border-top: 0; }
 .yf-rbody h3 { font-family: var(--font-anthropic-serif); font-size: 17px; line-height: 1.5; margin: 34px 0 var(--cds-gap-md); }
 .yf-rbody strong { font-weight: var(--cds-font-weight-medium); }
@@ -267,7 +278,7 @@
 .yf-rbody .yf-cite { font-size: 0.78em; vertical-align: 0.35em; line-height: 0; text-decoration: none; font-variant-numeric: tabular-nums; }
 .yf-rbody .yf-cite:hover { text-decoration: underline; }
 .yf-formula { margin: 0 0 1.1em; padding: var(--cds-pad-md) var(--cds-pad-lg); background: var(--color-panel); border-radius: var(--cds-radius); font-weight: var(--cds-font-weight-medium); line-height: 1.8; }
-.yf-rfig { margin: 28px 0 36px; scroll-margin-top: 80px; }
+.yf-rfig { margin: 28px 0 36px; scroll-margin-top: calc(var(--bar-h) + 8px); }
 .yf-rfig figcaption { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 6px 16px; margin-top: var(--cds-gap-md); font-weight: var(--cds-font-weight-medium); font-size: 15px; line-height: 1.6; text-align: center; }
 .yf-rimg { max-width: 780px; margin: 0 auto; background: var(--color-bg); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius-lg); box-shadow: var(--shadow); padding: var(--cds-pad-md); }
 .yf-rimg img { display: block; width: 100%; height: auto; border-radius: var(--cds-radius); }
@@ -285,7 +296,7 @@
 .yf-ropen { font: inherit; font-size: var(--cds-font-size-caption); font-weight: 500; padding: 5px 11px; border-radius: 999px; border: 1px solid var(--color-border-strong); background: var(--color-bg); color: var(--color-fg-2); cursor: pointer; }
 .yf-ropen:hover { color: var(--color-fg); background: var(--color-panel); }
 .yf-rrefs { list-style: none; padding: 0 !important; font-size: var(--cds-font-size-caption); max-width: none !important; }
-.yf-rbody .yf-rrefs li { line-height: 1.7; padding: 4px 0 4px 3em; text-indent: -3em; scroll-margin-top: 80px; overflow-wrap: anywhere; border-radius: 6px; }
+.yf-rbody .yf-rrefs li { line-height: 1.7; padding: 4px 0 4px 3em; text-indent: -3em; scroll-margin-top: calc(var(--bar-h) + 8px); overflow-wrap: anywhere; border-radius: 6px; }
 .yf-rrefs li:target { background: var(--color-accent-soft); }
 .yf-rrefs .n { display: inline-block; width: 3em; text-indent: 0; color: var(--color-fg-muted); font-variant-numeric: tabular-nums; }
 /* a figure window: only the figure's part of one tab */
@@ -296,7 +307,7 @@ html.yf-embed:not(.yf-embed-ready) .yf { visibility: hidden; }
 .yf-embed-off { display: none !important; }
 /* ---- language switch (js/i18n.mjs) ---- */
 .yf-lang { display: inline-flex; gap: 2px; padding: 3px; border-radius: 10px; background: var(--color-panel); }
-.yf-lang button { font: 500 12px/1 var(--font-anthropic-sans); padding: 7px 10px; border: 0; border-radius: 8px; background: transparent; color: var(--color-fg-2); cursor: pointer; }
+.yf-lang button { font: 500 12px/12px var(--font-anthropic-sans); height: 26px; padding: 0 10px; border: 0; border-radius: 8px; background: transparent; color: var(--color-fg-2); cursor: pointer; }
 .yf-lang button:hover { color: var(--color-fg); }
 .yf-lang button[aria-pressed="true"] { background: var(--color-bg); color: var(--color-fg); box-shadow: var(--shadow); }
 /* Chinese text in Chinese fonts */

@@ -17,7 +17,7 @@ window.yfFCAssump = (rows) => (rows || []).map((a) => {
 window.yfFCIsCN = (src) => String(src).startsWith('中国産');
 // projects without a firm outlook (Lofdal, Carina: rows with spec = true) count only when the user chooses 「含む」.
 // The choice lives in window.yfFC.spec; switching it calls dash.recalc, which clears the cached forecast and redraws every tab
-// the same goes for the 中国産迂回輸入分 (window.yfFC.cn). Both boxes are unticked at first
+// the same goes for the 中国産迂回輸入分 (window.yfFC.cn). Both boxes are ticked at first
 window.yfFCOn = (rows) => (rows || []).filter((a) => (!a.spec || (window.yfFC && window.yfFC.spec)) && (!window.yfFCIsCN(a.source) || (window.yfFC && window.yfFC.cn)));
 const yfFCCNCol = 'color-mix(in srgb, var(--color-bad) 55%, var(--color-bg))';
 dash.calc('forecast', {
@@ -44,7 +44,7 @@ dash.calc('forecast', {
     return Object.values(out);
   },
 });
-window.yfFC = { el: 'all', spec: false, cn: false, demand: {} };
+window.yfFC = { el: 'all', spec: true, cn: true, demand: {} };
 const yfFCSc = '基本'; // the bars always show 基本; 悲観 and 楽観 are drawn as a range over them
 // same colours as the timeline and world map: Lynas = blue, JOGMEC・商社 projects (MP Materials, Caremag) = orange shades, other = grey
 // projects without a firm outlook (Lofdal, Carina) take the fifth chart colour, Carina a lighter shade
@@ -338,7 +338,7 @@ const yfFCSync = () => {
   if (typeof yfADShow === 'function') yfADShow();
 };
 document.querySelectorAll('#fc-controls [data-fel]').forEach((b) => b.addEventListener('click', () => { window.yfFC.el = b.dataset.fel; yfFCSync(); }));
-// 積み上げに含める: 見通し未確定の案件（Lofdal・Carina） and 中国産迂回輸入分 (Y), checkboxes unticked at first; the same two boxes
+// 積み上げに含める: 見通し未確定の案件（Lofdal・Carina） and 中国産迂回輸入分 (Y), checkboxes ticked at first; the same two boxes
 // on 供給予測 and 脱中国化の達成見込み move together
 window.yfFCSpecSync = () => document.querySelectorAll('[data-finc]').forEach((q) => q.setAttribute('aria-pressed', String(!!window.yfFC[q.dataset.finc])));
 document.querySelectorAll('[data-finc]').forEach((b) => b.addEventListener('click', () => {
