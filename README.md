@@ -67,6 +67,7 @@ report/
   section.*.html         生成された報告書（直接編集しない）
   img/                   図1の画像（言語・テーマ別）
   LICENSE.md             報告書の文章と図1の画像の著作権（MITの対象外）
+social/                  SNSに貼ったときのサムネイル（card.png と、その元の card.html）
 tests/smoke.mjs          全タブを開いてエラーの有無を調べるテスト
 LICENSE                  MITライセンス（報告書の文章と図1の画像を除く）
 vendor/                  d3 v7.9.2（オフラインでも動くよう同梱）
@@ -80,8 +81,15 @@ vendor/                  d3 v7.9.2（オフラインでも動くよう同梱）
 | 画面の文言・データの訳 | `i18n/work/*.json` | `python3 i18n/build.py` |
 | データ | `data/*.json` | なし（訳が必要なら `python3 i18n/extract.py` で未訳を確認） |
 | 色・フォント | `css/tokens.css` | なし |
+| SNSのサムネイル | `social/card.html`（試算の年は手で書き写したもの） | 下の手順で `social/card.png` を撮り直す |
 
 編集後はブラウザを再読み込みしてください。
+
+サムネイルの撮り直し（`npm start` で起動した状態で。macOSのChromeの例）：
+
+```bash
+"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless --window-size=1200,630 --force-device-scale-factor=2 --hide-scrollbars --screenshot=social/card.png http://localhost:5173/social/card.html
+```
 
 ## テスト
 
