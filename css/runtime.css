@@ -1,0 +1,21 @@
+/* Styles the artifact viewer used to provide around the page. */
+html, body { margin: 0; background: var(--page-bg); color: var(--color-fg); }
+body { font-family: var(--font-anthropic-sans); font-size: var(--cds-font-size-body); line-height: 1.6; -webkit-font-smoothing: antialiased; }
+#dash-root { padding: 0 28px 80px; }
+@media (max-width: 560px) { #dash-root { padding: 0 14px 56px; } }
+button:focus-visible, a:focus-visible, input:focus-visible, [tabindex]:focus-visible { outline: none; box-shadow: var(--ring); }
+
+/* placeholder shown until a drawing has data */
+.dash-skeleton { position: relative; min-height: 160px; border-radius: var(--cds-radius); background: linear-gradient(90deg, var(--color-panel), var(--color-bg), var(--color-panel)); background-size: 200% 100%; animation: dash-shimmer 1.4s linear infinite; }
+@keyframes dash-shimmer { to { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) { .dash-skeleton { animation: none; } }
+
+/* data sources list (stands in for the viewer's Sources panel) */
+.yf-sources { max-width: var(--page-max); margin: var(--cds-gap-xl) auto 0; padding: var(--cds-pad-lg); background: var(--color-bg); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius-lg); box-shadow: var(--shadow); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.yf-sources h2 { font-family: var(--font-anthropic-serif); font-size: 17px; font-weight: var(--cds-font-weight-heading); color: var(--color-fg); margin: 0 0 var(--cds-gap-sm); }
+.yf-sources ul { margin: 0; padding-left: 1.2em; display: grid; gap: 2px; }
+.yf-sources .err { color: var(--color-bad); }
+
+/* load or script errors, shown at the top so they are not missed while developing */
+.dash-errors { max-width: var(--page-max); margin: var(--cds-gap-md) auto; background: var(--color-bg); padding: var(--cds-pad-sm) var(--cds-pad-md); border: 1px solid var(--color-bad); border-radius: var(--cds-radius); color: var(--color-bad); font-size: var(--cds-font-size-caption); white-space: pre-wrap; }
+.dash-errors[hidden] { display: none; }

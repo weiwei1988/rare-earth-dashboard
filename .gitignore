@@ -1,0 +1,21 @@
+# OS / editor
+.DS_Store
+**/.DS_Store
+
+# dependencies and test output
+node_modules/
+test-results/
+__pycache__/
+
+# secrets (none are used; kept as a safeguard)
+.env
+.env.*
+*.pem
+*.key
+
+# local only: hand-over notes, backups, screenshots
+HANDOFF.md
+bak2/
+screenshot/
+screenshots/
+.claude/settings.local.json

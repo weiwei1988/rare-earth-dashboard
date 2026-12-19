@@ -1,0 +1,187 @@
+/*
+ * Design tokens.
+ * The look follows the design concept in rare-earth-supply-chain-audit/sandbox/claude-structure
+ * (warm off-white page, white panels with soft shadow, serif headings, slate accent, segmented controls).
+ * Change colours, fonts, sizes and corners in this one file.
+ * Light theme first, dark theme follows the OS setting (prefers-color-scheme),
+ * and can be forced with <html data-theme="light|dark">.
+ *
+ * The page scripts (js/page/*.js) read the --color-* / --cds-* names below, so keep those names.
+ *   --color-bg     the surface charts are drawn on (panels); also the fill of hollow markers
+ *   --color-panel  the quieter second surface (lane stripes, map sea, segmented-control track)
+ *   --page-bg      the page itself, behind the panels
+ */
+:root {
+  color-scheme: light dark;
+
+  /* page, surfaces, lines, text */
+  --page-bg: #faf9f5;
+  --color-bg: #ffffff;
+  --color-panel: #f3f1ea;
+  --color-border-line: #e5e2d8;
+  --color-border-strong: #cfcbbd;
+  --color-fg: #1f1e1d;
+  --color-fg-2: #5e5d59;
+  --color-fg-muted: #6f6d66;
+
+  /* accent: slate, for links, focus rings and small markers (4.5:1 on white) */
+  --color-accent: #334155;
+  --color-accent-soft: #e7ebf1;
+  --color-on-accent: #ffffff;
+  --check-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M1.6 5.2l2.2 2.2 4.6-4.8' fill='none' stroke='%23ffffff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+
+  /* status */
+  --color-ok: #2b8a57;
+  --color-warn: #b3700a;
+  --color-bad: #c63b32;
+
+  /* charts */
+  --cds-chart-grid: #ecebe6;
+  --cds-chart-axis: #cfcbbd;
+  --cds-chart-reference: #9a978f;
+  /* series colours, read by the runtime into dash.colors (order matters; fixed across all tabs) */
+  --chart-1: #6a9bcc; /* Lynas */
+  --chart-2: #d97757; /* JOGMEC・商社（海外）, Caremag */
+  --chart-3: #788c5d; /* 日本国内 */
+  --chart-4: #b8a07a; /* 日本の政策, その他 */
+  --chart-5: #9b87c7;
+
+  /* element theme colours. Y・Dy・Sm・Sc follow the design concept (sandbox/claude-structure, where Dy and Tb shared one purple);
+     Tb gets its own colour here, and the elements the concept did not cover (NdPr, La・Ce, Gd, Lu, HRE) get colours chosen
+     to stay apart from those and from the series colours. Used by element buttons, element flags and element inputs.
+     Y and Sm are under 3:1 on white, so they are always shown next to the element symbol, never as colour alone. */
+  --el-Y: #1baf7a;
+  --el-Dy: #4a3aa7;
+  --el-Tb: #b8327e;
+  --el-Sm: #eda100;
+  --el-Sc: #2a78d6;
+  --el-NdPr: #8b5a2b;
+  --el-LaCe: #6d7f91;
+  --el-Gd: #8a9a12;
+  --el-Lu: #0e8a92;
+  --el-HRE: #57534e;
+  --el-NdFeB: #1f4e79;
+  --el-other: #9a978f;
+
+  /* popovers */
+  --cds-surface-popover: #ffffff;
+  --cds-border: #e5e2d8;
+  --cds-shadow-popover: 0 8px 24px rgba(31, 30, 29, 0.09);
+  --cds-text-secondary: #5e5d59;
+
+  /* elevation and focus */
+  --shadow: 0 1px 2px rgba(31, 30, 29, 0.05);
+  --shadow-2: 0 8px 24px rgba(31, 30, 29, 0.09);
+  --ring: 0 0 0 3px rgba(30, 41, 59, 0.22);
+
+  /* type */
+  --font-anthropic-sans: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", "Yu Gothic", system-ui, sans-serif;
+  --font-anthropic-serif: ui-serif, "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", Georgia, serif;
+  --cds-font-size-caption: 12px;
+  --cds-font-size-body: 14px;
+  --cds-font-size-lede: 15px;
+  --cds-font-size-heading: 20px;
+  --cds-font-size-title: 30px;
+  --cds-font-weight-medium: 600;
+  --cds-font-weight-heading: 500;
+
+  /* spacing and corners */
+  --cds-gap-xs: 4px;
+  --cds-gap-sm: 8px;
+  --cds-gap-md: 12px;
+  --cds-gap-lg: 16px;
+  --cds-gap-xl: 28px;
+  --cds-pad-xs: 4px;
+  --cds-pad-sm: 8px;
+  --cds-pad-md: 12px;
+  --cds-pad-lg: 20px;
+  --cds-radius: 8px;
+  --cds-radius-md: 12px;
+  --cds-radius-lg: 16px;
+
+  /* page width: content uses up to this width (wide screens such as 1920×1080 get more room for the charts) */
+  --page-max: 1600px;
+  --text-max: 1200px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --page-bg: #262624;
+    --color-bg: #30302e;
+    --color-panel: #3a3935;
+    --color-border-line: #474640;
+    --color-border-strong: #5a5952;
+    --color-fg: #f5f4ee;
+    --color-fg-2: #c3c0b6;
+    --color-fg-muted: #9a988f;
+    --color-accent: #cbd5e1;
+    --color-accent-soft: #343a44;
+    --color-on-accent: #1f1e1d;
+    --check-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M1.6 5.2l2.2 2.2 4.6-4.8' fill='none' stroke='%231f1e1d' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    --color-ok: #55b884;
+    --color-warn: #d9962e;
+    --color-bad: #e0605a;
+    --cds-chart-grid: #3e3d39;
+    --cds-chart-axis: #5a5952;
+    --cds-chart-reference: #8a877f;
+    --el-Y: #199e70;
+    --el-Dy: #9085e9;
+    --el-Tb: #e277b5;
+    --el-Sm: #c98500;
+    --el-Sc: #3987e5;
+    --el-NdPr: #c9955d;
+    --el-LaCe: #9fb0c2;
+    --el-Gd: #b3c43a;
+    --el-Lu: #3dbac2;
+    --el-HRE: #b5b0a8;
+  --el-NdFeB: #7aa9d6;
+    --el-NdFeB: #7aa9d6;
+    --el-other: #8a877f;
+    --cds-surface-popover: #30302e;
+    --cds-border: #474640;
+    --cds-shadow-popover: 0 10px 28px rgba(0, 0, 0, 0.45);
+    --cds-text-secondary: #c3c0b6;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+    --shadow-2: 0 10px 28px rgba(0, 0, 0, 0.45);
+    --ring: 0 0 0 3px rgba(226, 232, 240, 0.3);
+  }
+}
+
+:root[data-theme="dark"] {
+  --page-bg: #262624;
+  --color-bg: #30302e;
+  --color-panel: #3a3935;
+  --color-border-line: #474640;
+  --color-border-strong: #5a5952;
+  --color-fg: #f5f4ee;
+  --color-fg-2: #c3c0b6;
+  --color-fg-muted: #9a988f;
+  --color-accent: #cbd5e1;
+  --color-accent-soft: #343a44;
+  --color-on-accent: #1f1e1d;
+  --check-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M1.6 5.2l2.2 2.2 4.6-4.8' fill='none' stroke='%231f1e1d' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --color-ok: #55b884;
+  --color-warn: #d9962e;
+  --color-bad: #e0605a;
+  --cds-chart-grid: #3e3d39;
+  --cds-chart-axis: #5a5952;
+  --cds-chart-reference: #8a877f;
+  --el-Y: #199e70;
+  --el-Dy: #9085e9;
+  --el-Tb: #e277b5;
+  --el-Sm: #c98500;
+  --el-Sc: #3987e5;
+  --el-NdPr: #c9955d;
+  --el-LaCe: #9fb0c2;
+  --el-Gd: #b3c43a;
+  --el-Lu: #3dbac2;
+  --el-HRE: #b5b0a8;
+  --el-other: #8a877f;
+  --cds-surface-popover: #30302e;
+  --cds-border: #474640;
+  --cds-shadow-popover: 0 10px 28px rgba(0, 0, 0, 0.45);
+  --cds-text-secondary: #c3c0b6;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-2: 0 10px 28px rgba(0, 0, 0, 0.45);
+  --ring: 0 0 0 3px rgba(226, 232, 240, 0.3);
+}

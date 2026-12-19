@@ -1,0 +1,73 @@
+// ---- tabs ----
+// country names shown as flag emoji on the timeline and world map tabs; several countries joined with 「・」 become several flags
+const yfFlags = { 'オーストラリア': '🇦🇺', 'マレーシア': '🇲🇾', '米国': '🇺🇸', 'ブラジル': '🇧🇷', 'ベトナム': '🇻🇳', 'フランス': '🇫🇷', 'ナミビア': '🇳🇦', '日本': '🇯🇵', 'インド': '🇮🇳', 'カザフスタン': '🇰🇿', 'ラオス': '🇱🇦', 'カンボジア': '🇰🇭', '中国': '🇨🇳' };
+window.yfFlag = (country) => String(country || '').split('・').map((c) => yfFlags[c] || c).join('');
+// element theme colours (css/tokens.css --el-*). Keys as in the data: Y, Dy, Tb, Sm, Sc, NdPr, LaCe, Gd, Lu, HRE, and NdFeB
+// (NdFeB磁石・合金: magnets, alloy and NdPr metal, kept apart from NdPr oxide); 'Dy+Tb' takes its first element; anything else is 'other'
+const yfElKeys = ['Y', 'Dy', 'Tb', 'Sm', 'Sc', 'NdPr', 'LaCe', 'Gd', 'Lu', 'HRE', 'NdFeB'];
+window.yfElKey = (e) => { const t = String(e || '').split('+')[0]; return yfElKeys.includes(t) ? t : 'other'; };
+window.yfElColor = (e) => 'var(--el-' + window.yfElKey(e) + ')';
+// element flag「● Dy」: kind '' = 生産中・実績あり, 'sched' = 予定・目標あり, 'spec' = 計画段階 (window.yfElKindCls)
+window.yfElFlag = (e, label, kind) => {
+  const f = document.createElement('span');
+  f.className = 'yf-flag' + (kind ? ' ' + kind : '');
+  f.dataset.el = window.yfElKey(e);
+  f.textContent = label;
+  return f;
+};
+// who is behind a project, for the map's notes and cards: Lynas sites say Lynas (plus the Japanese side, JARE = 双日・JOGMEC,
+// where the project's 「日本の関与」 names it); other projects name the Japanese side from jp_projects.jp_actors
+window.yfWho = (p) => {
+  if (!p) return '';
+  if (p.group === 'Lynas') return 'Lynas' + (p.jp_actors ? '＋' + p.jp_actors : '');
+  return p.jp_actors || yfT(p.group);
+};
+// production stage of an element at a project, the same three kinds as the timeline's production markers:
+//  'done'  生産中・実績あり / 'sched' 生産開始の予定・目標あり / 'spec' 計画段階（契約前・技術的課題あり）
+// (an element still listed as planned at a producing site is 'sched'; an unconfirmed project whose production start is on
+// record as done on the timeline counts as 'done'). Used by the element flags on 元素ごとの案件 and the world map.
+window.yfElKind = (p, e) => {
+  const planned = String(p.el_planned || '').split('|').filter(Boolean);
+  if (p.prod_kind === 'actual') return planned.includes(e) ? 'sched' : 'done';
+  if (p.prod_kind === 'planned') return 'sched';
+  const J = dash.data('jp_events');
+  if (p.prod_kind === 'unknown' && J.status === 'ok' && J.data.some((r) => r.project === p.id && r.milestone === 'production' && r.status === 'done')) return 'done';
+  return 'spec';
+};
+// a demand ratio as a whole percent, rounded half up: 99.97% shows as 100%
+window.yfPct = (x) => Math.round(x * 100) + '%';
+// demand counts as met when the ratio shows as 100% or more, so the tables, the charts and 脱中国化の達成見込み agree
+window.yfMet = (total, dem) => !!dem && Math.round(total / dem * 100) >= 100;
+window.yfElKindCls = { done: '', sched: 'sched', spec: 'spec' };
+// policy_events.kind → flag label
+window.yfKindLabel = (kind) => yfT({ '日本政策': '🇯🇵 政策', '中国規制': '🇨🇳 規制' }[kind] || kind);
+window.yfTabs = window.yfTabs || {};
+window.yfShowTab = (name) => {
+  const secs = document.querySelectorAll('.yf section[data-tab]');
+  if (!secs.length) return;
+  let found = false;
+  secs.forEach((s) => { if (s.dataset.tab === name) found = true; });
+  if (!found) name = 'report';
+  secs.forEach((s) => { s.hidden = s.dataset.tab !== name; });
+  document.querySelectorAll('.yf [data-tab-btn]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tabBtn === name)));
+  window.yfTabs.current = name;
+  dash.setLink(name);
+};
+document.querySelectorAll('.yf [data-tab-btn]').forEach((b) => {
+  b.addEventListener('click', () => { window.yfShowTab(b.dataset.tabBtn); window.scrollTo({ top: 0 }); });
+});
+(() => {
+  const h = (location.hash || '').replace('#', '');
+  if (['report', 'timeline', 'elements', 'map', 'forecast', 'decouple'].includes(h)) window.yfShowTab(h);
+})();
+window.addEventListener('beforeprint', () => {
+  document.querySelectorAll('.yf section[data-tab]').forEach((s) => { s.hidden = false; });
+});
+window.addEventListener('afterprint', () => { window.yfShowTab(window.yfTabs.current || 'report'); });
+
+dash.calc('project_count', {
+  title: '地図に載せた案件数',
+  description: '案件一覧の行数',
+  inputs: ['jp_projects'],
+  fn: (projects) => projects.length,
+});

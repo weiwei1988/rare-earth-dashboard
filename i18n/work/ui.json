@@ -1,0 +1,1234 @@
+{
+"レアアース供給ダッシュボード": [
+"Rare Earth Supply Dashboard",
+"稀土供应仪表板"
+],
+"重要鉱物の安定調達": [
+"Securing critical minerals",
+"重要矿产的稳定采购"
+],
+"ページの切り替え": [
+"Switch page",
+"切换页面"
+],
+"全体報告書": [
+"Full report",
+"综合报告"
+],
+"タイムライン": [
+"Timeline",
+"时间线"
+],
+"元素ごとの案件": [
+"Projects by element",
+"各元素的项目"
+],
+"世界地図": [
+"World map",
+"世界地图"
+],
+"供給予測": [
+"Supply forecast",
+"供应预测"
+],
+"脱中国化の達成見込み": [
+"Outlook for decoupling from China",
+"去中国化的实现前景"
+],
+"日本の官民が海外で進めているレアアース関係のプロジェクトのタイムライン": [
+"Timeline of overseas rare earth projects pursued by Japan's public and private sectors",
+"日本官民在海外推进的稀土相关项目时间线"
+],
+"出典：Lynasの四半期報告とASX発表、JOGMEC・各社の発表、報道 ／ ◉＝生産開始、◎＝生産開始の予定・目標 ／ 点をクリックすると関連する元素のフラグと下に詳細を表示（図の何もないところをクリックすると解除） ／ 右上の＋・－で拡大縮小、ドラッグで左右に移動 ／ 並べ方はLynasと官民案件の両方に効きます（官民案件の工程の区分は、出来事の内容から振り分けたもの）": [
+"Sources: Lynas quarterly reports and ASX announcements, JOGMEC and company releases, news reports / ◉ = production start, ◎ = planned or targeted production start / Click a point to show its element flags and details below (click an empty part of the chart to clear) / Zoom with + and − at top right, drag to scroll / The grouping applies to both Lynas and the public-private projects (the process stage of public-private projects was assigned from the content of each event)",
+"来源：Lynas季度报告和ASX公告、JOGMEC及各公司发布、新闻报道 ／ ◉＝投产，◎＝计划或目标投产 ／ 点击圆点可显示相关元素标签，并在下方显示详情（点击图中空白处取消） ／ 用右上角的＋・－缩放，拖动可左右移动 ／ 排列方式同时适用于Lynas和官民项目（官民项目的工序分类是根据事件内容划分的）"
+],
+"期間": [
+"Period",
+"期间"
+],
+"表示期間": [
+"Period shown",
+"显示期间"
+],
+"全期間": [
+"All years",
+"全部期间"
+],
+"並べ方": [
+"Group by",
+"排列方式"
+],
+"Lynasと官民案件の並べ方": [
+"How Lynas and public-private projects are grouped",
+"Lynas与官民项目的排列方式"
+],
+"拠点別": [
+"Site",
+"按据点"
+],
+"工程別": [
+"Process",
+"按工序"
+],
+"元素別": [
+"Element",
+"按元素"
+],
+"表示": [
+"Show",
+"显示"
+],
+"表示する系列": [
+"Series shown",
+"显示的系列"
+],
+"日本の官民案件": [
+"Japanese public-private projects",
+"日本官民项目"
+],
+"政策・規制": [
+"Policy & regulation",
+"政策・管制"
+],
+"◉ 生産開始だけ": [
+"◉ Production starts only",
+"◉ 仅显示投产"
+],
+"JOGMEC・商社（海外）": [
+"JOGMEC & trading houses (overseas)",
+"JOGMEC・商社（海外）"
+],
+"日本国内": [
+"Japan (domestic)",
+"日本国内"
+],
+"日本の政策": [
+"Japanese policy",
+"日本政策"
+],
+"中国の規制": [
+"Chinese controls",
+"中国管制"
+],
+"生産開始（実績）": [
+"Production start (actual)",
+"投产（实绩）"
+],
+"生産開始の予定・目標": [
+"Production start (planned / target)",
+"投产（计划・目标）"
+],
+"生産開始見込み（契約前・技術的課題あり）": [
+"Expected production start (pre-contract / technical hurdles)",
+"预计投产（签约前・存在技术难题）"
+],
+"その他イベント（契約・出資・建設・試運転）": [
+"Other events (contracts, investment, construction, trial runs)",
+"其他事件（合同・出资・建设・试运行）"
+],
+"期間（予定の幅）": [
+"Period (planned range)",
+"期间（计划幅度）"
+],
+"最短目標でずれ込む公算が大きい（印の後ろの帯）": [
+"Earliest target, likely to slip (band after the marker)",
+"为最早目标，推迟可能性大（标记后的色带）"
+],
+"生産開始の点の上は関連元素のフラグ（塗り＝実績、破線＝予定・目標・見込み、色は元素ごと、HRE＝重希土類全般）": [
+"Above each production start are flags of the elements concerned (filled = actual, dashed = planned / target / expected; one colour per element; HRE = heavy rare earths in general)",
+"投产点上方为相关元素标签（实心＝实绩，虚线＝计划・目标・预计，颜色按元素区分，HRE＝重稀土整体）"
+],
+"タイムラインの拡大・縮小": [
+"Zoom the timeline",
+"时间线缩放"
+],
+"拡大": [
+"Zoom in",
+"放大"
+],
+"縮小": [
+"Zoom out",
+"缩小"
+],
+"全体表示": [
+"Show all",
+"显示全部"
+],
+"全体": [
+"All",
+"全部"
+],
+"表示中の出来事（日付順）": [
+"Events shown (by date)",
+"显示中的事件（按日期）"
+],
+"上の期間・系列の絞り込みがそのまま反映されます。［ ］内は関連する元素です。行をクリックすると上の詳細に表示します。": [
+"The period and series filters above apply here. Elements concerned are in [ ]. Click a row to show it in the details above.",
+"上方的期间・系列筛选会直接反映在这里。［ ］内为相关元素。点击某行可在上方显示详情。"
+],
+"生産開始（◉ 実績・◎ 予定・見込み）": [
+"Production start (◉ actual, ◎ planned / expected)",
+"投产（◉ 实绩・◎ 计划・预计）"
+],
+"どの案件がどの希土類を生産できるのか？": [
+"Which project can produce which rare earth?",
+"哪个项目能生产哪种稀土？"
+],
+"生産開始・区分・状態の絞り込みは、世界地図と共通です（生産開始の期間はタイムラインの期間とも連動）。生産開始で期間を絞ると、その期間に生産開始（実績・予定・目標・見込み。元素ごとの初生産を含む）がある案件だけを表示します ／ 見出しの件数も絞り込み後の案件で数えます": [
+"The production start, category and status filters are shared with the world map (the production start period is also linked to the timeline period). Filtering by period shows only projects with a production start (actual, planned, targeted or expected, including the first output of each element) in that period / The counts in the headings are of the filtered projects",
+"投产・类别・状态的筛选与世界地图共用（投产期间也与时间线的期间联动）。按投产期间筛选时，只显示在该期间内有投产（实绩・计划・目标・预计，包括各元素的首次生产）的项目 ／ 表头的数量也按筛选后的项目计算"
+],
+"生産開始": [
+"Production start",
+"投产"
+],
+"生産開始の時期で絞り込む": [
+"Filter by production start",
+"按投产时间筛选"
+],
+"区分": [
+"Category",
+"类别"
+],
+"区分で絞り込む": [
+"Filter by category",
+"按类别筛选"
+],
+"状態": [
+"Status",
+"状态"
+],
+"状態で絞り込む": [
+"Filter by status",
+"按状态筛选"
+],
+"生産開始（実績あり）": [
+"Production started (actual)",
+"已投产（有实绩）"
+],
+"生産開始の予定・目標値あり": [
+"Production start planned / targeted",
+"有计划・目标投产时间"
+],
+"探査・計画中など": [
+"Exploration, planning, etc.",
+"勘探・规划中等"
+],
+"表の凡例": [
+"Table legend",
+"表格图例"
+],
+"凡例（例）": [
+"Legend (examples)",
+"图例（示例）"
+],
+"生産中・実績あり": [
+"In production / actual output",
+"生产中・有实绩"
+],
+"生産開始の予定・目標あり": [
+"Production start planned / targeted",
+"有计划・目标投产时间"
+],
+"計画段階（契約前・技術的課題あり）": [
+"Planning stage (pre-contract / technical hurdles)",
+"规划阶段（签约前・存在技术难题）"
+],
+"＝元素別の計画能力（公表値）": [
+"= planned capacity by element (published figure)",
+"＝各元素的规划产能（公开数值）"
+],
+"＝DyとTbの合計の能力": [
+"= combined capacity for Dy and Tb",
+"＝Dy与Tb的合计产能"
+],
+"日本向け 250t": [
+"Japan 250t",
+"面向日本 250t"
+],
+"＝そのうち日本向けの量（契約・報道）": [
+"= of which the amount for Japan (contracts, reports)",
+"＝其中面向日本的数量（合同・报道）"
+],
+"◉ 2025年5月": [
+"◉ May 2025",
+"◉ 2025年5月"
+],
+"＝その元素の生産開始（◉実績・◎予定。元素ごとに時期が異なるLynas Malaysiaだけに記載）": [
+"= production start of that element (◉ actual, ◎ planned; given only for Lynas Malaysia, where it differs by element)",
+"＝该元素的投产时间（◉实绩・◎计划。仅标注于各元素投产时间不同的Lynas Malaysia）"
+],
+"＝その案件の対象外": [
+"= not produced by that project",
+"＝不属于该项目范围"
+],
+"案件名をクリック → 世界地図でその案件を表示": [
+"Click a project name → shown on the world map",
+"点击项目名称 → 在世界地图上显示该项目"
+],
+"日本の官民レアアース案件のマッピング": [
+"Map of Japan's public-private rare earth projects",
+"日本官民稀土项目分布图"
+],
+"地図の印・枠・カードをクリックすると下に詳細を表示（地図の何もないところをクリックすると解除） ／ 右上の＋・－で拡大縮小、ドラッグで移動 ／ 期間で絞ると、その期間に生産開始（実績・予定・目標・見込み。元素ごとの初生産を含む）がある案件だけを表示し、生産開始時期が未定の案件は「全期間」のときだけ表示（絞り込みは「元素ごとの案件」と共通、期間の選択はタイムラインとも連動） ／ 位置は概略": [
+"Click a marker, box or card to show details below (click an empty part of the map to clear) / Zoom with + and − at top right, drag to move / Filtering by period shows only projects with a production start (actual, planned, targeted or expected, including the first output of each element) in that period; projects with no production date are shown only under \"All years\" (the filters are shared with \"Projects by element\", and the period is linked to the timeline) / Locations are approximate",
+"点击地图上的标记・方框・卡片，可在下方显示详情（点击地图空白处取消） ／ 用右上角的＋・－缩放，拖动可移动 ／ 按期间筛选时，只显示在该期间内有投产（实绩・计划・目标・预计，包括各元素的首次生产）的项目，投产时间未定的项目仅在选择“全部期间”时显示（筛选与“各元素的项目”共用，期间选择也与时间线联动） ／ 位置为大致位置"
+],
+"地図を全体表示に戻す": [
+"Reset the map view",
+"地图恢复全图显示"
+],
+"枠＝案件名・国／段階・生産開始": [
+"Box = project name, country / stage, production start",
+"方框＝项目名称・国家／阶段・投产"
+],
+"元素フラグ（色は元素ごと、例）：": [
+"Element flags (one colour per element, examples):",
+"元素标签（颜色按元素区分，示例）："
+],
+"地図の拡大・縮小": [
+"Zoom the map",
+"地图缩放"
+],
+"日本向け供給量の積み上げ予測（2026〜2032年）": [
+"Stacked forecast of supply for Japan (2026–2032)",
+"面向日本供应量的累计预测（2026〜2032年）"
+],
+"Lynas・MP Materials・Caremagの日本向け分、その他の非中国産を年ごとに積み上げた供給予測": [
+"A supply forecast that stacks, year by year, the shares for Japan from Lynas, MP Materials and Caremag and other non-Chinese supply",
+"将Lynas・MP Materials・Caremag面向日本的部分及其他非中国产供应逐年累加的供应预测"
+],
+"予測は「能力 × 日本向け比率 × 各年の稼働率」。能力と比率は公表値（MP Materialsの全元素とCaremagのNdPrは、日本向け比率が非公表のため仮定）、稼働率は開示された開始時期をもとにした仮定です ／ 見通し未確定の案件（Lofdal・Carina）と中国産迂回輸入分（Y）は、上のチェックを入れたときだけ積み上げます ／ 元素ごとのグラフでは2027年以降の棒を薄い色で表示": [
+"Forecast = capacity × share for Japan × utilization in each year. Capacity and share are published figures (for all elements of MP Materials and NdPr of Caremag the share for Japan is not disclosed, so it is assumed); utilization is an assumption based on the disclosed start dates / Projects with an uncertain outlook (Lofdal, Carina) and re-routed imports of Chinese origin (Y) are stacked only when ticked above / In the per-element charts, bars from 2027 on are shown in a lighter colour",
+"预测＝“产能 × 面向日本比例 × 各年开工率”。产能和比例为公开数值（MP Materials的所有元素及Caremag的NdPr，面向日本的比例未公开，因此为假设），开工率为基于已公开投产时间的假设 ／ 前景未定的项目（Lofdal・Carina）和中国产迂回进口部分（Y）仅在勾选上方选项时累加 ／ 各元素图表中2027年以后的柱子以浅色显示"
+],
+"元素": [
+"Element",
+"元素"
+],
+"積み上げに含める": [
+"Include in the stack",
+"计入累加"
+],
+"積み上げに含めるもの": [
+"What to include in the stack",
+"计入累加的项目"
+],
+"見通し未確定の案件（Lofdal・Carina）": [
+"Projects with uncertain outlook (Lofdal, Carina)",
+"前景未定的项目（Lofdal・Carina）"
+],
+"中国産迂回輸入分（Y）": [
+"Re-routed imports of Chinese origin (Y)",
+"中国产迂回进口部分（Y）"
+],
+"の需要（t/年）": [
+" demand (t/yr)",
+"的需求（t/年）"
+],
+"未入力": [
+"not set",
+"未输入"
+],
+"パラメータ（悲観・基本・楽観）": [
+"Parameters (pessimistic, base, optimistic)",
+"参数（悲观・基准・乐观）"
+],
+"開く": [
+"Open",
+"展开"
+],
+"供給源ごとに、楽観・基本・悲観の3行で日本向け比率と各年の稼働率を、＋・−ボタンか数字の入力で変えられます。能力（t/年）は3シナリオ共通なので、1つの欄で変えます。変えた値は、この元素のグラフ・表・感度分析と、「全体」のグラフ・表、脱中国化の達成見込みにすぐ反映されます。変えた欄は色が付き、マウスを重ねると元の前提を表示します。": [
+"For each source, change the share for Japan and the utilization in each year on three rows (optimistic, base, pessimistic) with the + / − buttons or by typing a number. Capacity (t/yr) is common to the three scenarios, so it has one field. Changes are reflected at once in this element's chart, table and sensitivity analysis, in the \"All\" chart and table, and in the outlook for decoupling from China. Changed fields are coloured; hover to see the original assumption.",
+"可按供应来源，在乐观・基准・悲观三行中，用＋・−按钮或输入数字修改面向日本比例和各年开工率。产能（t/年）三种情景通用，因此只有一个输入框。修改后的数值会立即反映在该元素的图表・表格・敏感性分析，以及“全部”的图表・表格和去中国化实现前景中。修改过的输入框会着色，鼠标悬停可显示原始假设。"
+],
+"上の元素ボタン（Y・Dy・Tb・Sm・NdPr）で元素を選ぶと、その元素の前提を調整できます。元素ごとに調整した結果は、この「全体」のグラフと表にも反映されます。": [
+"Choose an element with the buttons above (Y, Dy, Tb, Sm, NdPr) to adjust its assumptions. Adjustments made per element are also reflected in this \"All\" chart and table.",
+"用上方的元素按钮（Y・Dy・Tb・Sm・NdPr）选择元素后，即可调整该元素的假设。按元素调整的结果也会反映在“全部”的图表和表格中。"
+],
+"すべて元の前提に戻す": [
+"Reset all assumptions",
+"全部恢复原始假设"
+],
+"元素別：日本の年間需要に対して非中国の供給がどこまで届くか": [
+"By element: how far non-Chinese supply goes toward Japan's annual demand",
+"按元素：非中国供应能满足日本年需求的程度"
+],
+"日本の年間需要（t/年）": [
+"Japan's annual demand (t/yr)",
+"日本年需求（t/年）"
+],
+"需要の出典（酸化物t）：Y 1,400t・Sm 80tは新金属協会「日本のレアアース需要推移」の2024年値。NdPr（ネオジム・ジジム）6,500tは同協会が発表した2025年の国内需要（2024年は5,500t）。Dy 108.8t・Tb 85.8tは中国税関の酸化ジスプロシウム（28469015）・酸化テルビウム（28469016）の対日輸出（製品重量）の2020〜2024年の最大値（どちらも2023年）で、国内需要の代わりに使っています（「対日禁輸鉱物ファクトチェック」アーティファクトの数値）。Gd（ガドリニウム）は中国税関で他の元素とまとめた番号（28469019：Sm・Gd・Er・Yb・Scなどの酸化物）にしか入っておらず、日本の需要の代わりになる数字がないため、予測から外しました。": [
+"Demand sources (t of oxide): Y 1,400t and Sm 80t are the 2024 values of the Japan Society of Newer Metals' \"Rare earth demand in Japan\". NdPr (neodymium/didymium) 6,500t is the 2025 domestic demand published by the same society (5,500t in 2024). Dy 108.8t and Tb 85.8t are the maximum of China's customs exports to Japan of dysprosium oxide (28469015) and terbium oxide (28469016) (product weight) in 2020–2024 (both in 2023), used in place of domestic demand (figures from the \"Fact check on minerals embargoed to Japan\" artifact). Gd (gadolinium) appears in China's customs data only under a code shared with other elements (28469019: oxides of Sm, Gd, Er, Yb, Sc, etc.), and there is no figure to stand in for Japan's demand, so it is left out of the forecast.",
+"需求来源（氧化物t）：Y 1,400t・Sm 80t为新金属协会《日本稀土需求变化》的2024年数值。NdPr（钕・镨钕）6,500t为该协会公布的2025年国内需求（2024年为5,500t）。Dy 108.8t・Tb 85.8t为中国海关氧化镝（28469015）・氧化铽（28469016）对日出口（产品重量）在2020〜2024年间的最大值（均为2023年），用作国内需求的替代值（“对日禁运矿产事实核查”数据）。Gd（钆）在中国海关数据中只包含在与其他元素合并的编码（28469019：Sm・Gd・Er・Yb・Sc等的氧化物）中，没有可替代日本需求的数字，因此未纳入预测。"
+],
+"元素・年別の需要比（%）": [
+"Share of demand by element and year (%)",
+"按元素・年份的需求比（%）"
+],
+"需要（t/年）": [
+"Demand (t/yr)",
+"需求（t/年）"
+],
+"年別の内訳（t/年）": [
+"Breakdown by year (t/yr)",
+"按年份明细（t/年）"
+],
+"内訳": [
+"Breakdown",
+"明细"
+],
+"時系列感度分析": [
+"Sensitivity analysis over time",
+"时序敏感性分析"
+],
+"すべての前提を基本シナリオに置いたうえで、1つの供給源の1つの前提（日本向け比率・稼働率・能力）だけを悲観または楽観に変えたとき、需要比が年ごとにどう動くかを示します。基本の線から離れる前提ほど、結果を大きく左右します（離れ方の大きい順に並べています）。最初の「すべて悲観・すべて楽観」は参考です。上の元素ボタンで元素を選ぶと、その元素だけを表示します。点にマウスを重ねると、その年の値を表示します。": [
+"With every assumption at the base scenario, this shows how the share of demand moves year by year when one assumption of one source (share for Japan, utilization or capacity) is set to pessimistic or optimistic. The further an assumption moves from the base line, the more it drives the result (sorted from the largest). The first, \"All pessimistic / all optimistic\", is for reference. Choose an element with the buttons above to show only that element. Hover over a point to see that year's value.",
+"在所有假设均为基准情景的前提下，只将某一供应来源的一项假设（面向日本比例・开工率・产能）改为悲观或乐观时，显示需求比逐年如何变化。偏离基准线越远的假设，对结果影响越大（按偏离程度从大到小排列）。第一项“全部悲观・全部乐观”仅供参考。用上方的元素按钮选择元素，则只显示该元素。鼠标悬停在点上可显示该年的数值。"
+],
+"基本": [
+"Base",
+"基准"
+],
+"悲観に変えたとき": [
+"Set to pessimistic",
+"改为悲观时"
+],
+"楽観に変えたとき": [
+"Set to optimistic",
+"改为乐观时"
+],
+"需要100%": [
+"Demand 100%",
+"需求100%"
+],
+"この元素の前提（悲観・基本・楽観）": [
+"Assumptions for this element (pessimistic, base, optimistic)",
+"该元素的假设（悲观・基准・乐观）"
+],
+"前提（全元素、悲観・基本・楽観）": [
+"Assumptions (all elements; pessimistic, base, optimistic)",
+"假设（全部元素，悲观・基准・乐观）"
+],
+"非中国供給から見る脱中国化の時期": [
+"When decoupling from China happens, judged from non-Chinese supply",
+"从非中国供应看去中国化的时间"
+],
+"見通しが立っていないLofdal（ナミビア）とCarina（ブラジル）を積み上げた判定です。稼働開始の時期と日本向けの量はすべて仮定で、南鳥島沖のレアアース泥は元素比率が不明なため含めていません。": [
+"This judgement stacks Lofdal (Namibia) and Carina (Brazil), whose outlook is not settled. Their start dates and amounts for Japan are all assumptions; the rare earth mud off Minamitorishima is left out because its element ratios are unknown.",
+"此判定累加了前景尚未明朗的Lofdal（纳米比亚）和Carina（巴西）。投产时间和面向日本的数量均为假设，南鸟岛海域的稀土泥因元素比例不明而未计入。"
+],
+"Lynas（日本向け）": [
+"Lynas (for Japan)",
+"Lynas（面向日本）"
+],
+"MP Materials（日本向け）": [
+"MP Materials (for Japan)",
+"MP Materials（面向日本）"
+],
+"Caremag（日本向け）": [
+"Caremag (for Japan)",
+"Caremag（面向日本）"
+],
+"Lofdal（見通し未確定）": [
+"Lofdal (uncertain outlook)",
+"Lofdal（前景未定）"
+],
+"Carina（見通し未確定）": [
+"Carina (uncertain outlook)",
+"Carina（前景未定）"
+],
+"需要の100%に届く": [
+"Reaches 100% of demand",
+"达到需求的100%"
+],
+"データの出典": [
+"Data sources",
+"数据来源"
+],
+"中国産": [
+"Chinese origin",
+"中国产"
+],
+"日本向け供給の年別予測（元素・シナリオ・供給源別）": [
+"Yearly forecast of supply for Japan (by element, scenario and source)",
+"面向日本供应的年度预测（按元素・情景・供应来源）"
+],
+"能力 × 日本向け比率 × 各年の稼働率。total は非中国の合計。中国産の迂回輸入分（source が「中国産」で始まる行）は cn に分けて total には含めない": [
+"Capacity × share for Japan × utilization in each year. total is the non-Chinese total. Re-routed imports of Chinese origin (rows whose source begins with 中国産) go into cn and are not in total",
+"产能 × 面向日本比例 × 各年开工率。total为非中国合计。中国产迂回进口部分（source以“中国产”开头的行）单列为cn，不计入total"
+],
+"Lofdal（日本向け、見通し未確定）": [
+"Lofdal (for Japan, uncertain outlook)",
+"Lofdal（面向日本，前景未定）"
+],
+"Carina（日本向け、見通し未確定）": [
+"Carina (for Japan, uncertain outlook)",
+"Carina（面向日本，前景未定）"
+],
+"その他の非中国産": [
+"Other non-Chinese supply",
+"其他非中国产"
+],
+"悲観": [
+"Pessimistic",
+"悲观"
+],
+"楽観": [
+"Optimistic",
+"乐观"
+],
+"中国産迂回輸入分": [
+"Re-routed imports of Chinese origin",
+"中国产迂回进口部分"
+],
+"需要": [
+"Demand",
+"需求"
+],
+"悲観〜楽観の幅（点＝基本）": [
+"Pessimistic–optimistic range (dot = base)",
+"悲观〜乐观幅度（点＝基准）"
+],
+"予測データを読み込めませんでした。": [
+"Could not load the forecast data.",
+"无法读取预测数据。"
+],
+"日本向け供給量の年別積み上げ予測（基本シナリオと悲観〜楽観の幅）": [
+"Yearly stacked forecast of supply for Japan (base scenario and pessimistic–optimistic range)",
+"面向日本供应量的年度累计预测（基准情景及悲观〜乐观幅度）"
+],
+"{y}年": [
+"{y}",
+"{y}年"
+],
+"楽観 ": [
+"Optimistic ",
+"乐观 "
+],
+"悲観 ": [
+"Pessimistic ",
+"悲观 "
+],
+"{y}年（{sc}シナリオ）": [
+"{y} ({sc} scenario)",
+"{y}年（{sc}情景）"
+],
+"非中国の合計：": [
+"Non-Chinese total: ",
+"非中国合计："
+],
+"合計：": [
+"Total: ",
+"合计："
+],
+"非中国の需要比：": [
+"Non-Chinese share of demand: ",
+"非中国需求比："
+],
+"需要比：": [
+"Share of demand: ",
+"需求比："
+],
+"中国産迂回輸入分：": [
+"Re-routed imports of Chinese origin: ",
+"中国产迂回进口部分："
+],
+"中国産を含む合計：": [
+"Total incl. Chinese origin: ",
+"含中国产合计："
+],
+"（需要比 {p}）": [
+" ({p} of demand)",
+"（需求比 {p}）"
+],
+"3シナリオ（中国産を含む）：悲観 {lo} t ／ 基本 {mid} t ／ 楽観 {hi} t": [
+"3 scenarios (incl. Chinese origin): pessimistic {lo} t / base {mid} t / optimistic {hi} t",
+"三种情景（含中国产）：悲观 {lo} t ／ 基准 {mid} t ／ 乐观 {hi} t"
+],
+"3シナリオ：悲観 {lo} t ／ 基本 {mid} t ／ 楽観 {hi} t": [
+"3 scenarios: pessimistic {lo} t / base {mid} t / optimistic {hi} t",
+"三种情景：悲观 {lo} t ／ 基准 {mid} t ／ 乐观 {hi} t"
+],
+"需要 ": [
+"Demand ",
+"需求 "
+],
+"合計": [
+"Total",
+"合计"
+],
+"悲観〜楽観": [
+"Pessimistic–optimistic",
+"悲观〜乐观"
+],
+"需要比": [
+"Share of demand",
+"需求比"
+],
+"t/年": [
+"t/yr",
+"t/年"
+],
+"毎年{p}%": [
+"{p}% every year",
+"每年{p}%"
+],
+"3シナリオとも": [
+"all 3 scenarios: ",
+"三种情景均为"
+],
+"能力 {cap} × 日本向け {share} × 稼働率（{y0}→{y1}年：{ramp}）。": [
+"capacity {cap} × for Japan {share} × utilization ({y0}→{y1}: {ramp}). ",
+"产能 {cap} × 面向日本 {share} × 开工率（{y0}→{y1}年：{ramp}）。"
+],
+"Y（イットリウム）": [
+"Y (yttrium)",
+"Y（钇）"
+],
+"Dy（ジスプロシウム）": [
+"Dy (dysprosium)",
+"Dy（镝）"
+],
+"Tb（テルビウム）": [
+"Tb (terbium)",
+"Tb（铽）"
+],
+"Sm（サマリウム）": [
+"Sm (samarium)",
+"Sm（钐）"
+],
+"NdPr（ネオジム・プラセオジム）": [
+"NdPr (neodymium-praseodymium)",
+"NdPr（钕・镨）"
+],
+"元素ごとの日本の年間需要に対する非中国供給の割合（{y0}〜{y1}年、基本シナリオの供給源別の積み上げと悲観〜楽観の幅）": [
+"Non-Chinese supply as a share of Japan's annual demand by element ({y0}–{y1}; base-scenario stack by source and pessimistic–optimistic range)",
+"按元素的非中国供应占日本年需求的比例（{y0}〜{y1}年，基准情景按供应来源累加及悲观〜乐观幅度）"
+],
+"需要 {n} t/年": [
+"Demand {n} t/yr",
+"需求 {n} t/年"
+],
+"需要データなし": [
+"No demand data",
+"无需求数据"
+],
+"{y}年（{sc}）": [
+"{y} ({sc})",
+"{y}年（{sc}）"
+],
+"合計 {a} t ／ 需要 {b} t ＝ {p}": [
+"Total {a} t / demand {b} t = {p}",
+"合计 {a} t ／ 需求 {b} t ＝ {p}"
+],
+"3シナリオの需要比（中国産を含む）：悲観 {lo} ／ 基本 {mid} ／ 楽観 {hi}": [
+"Share of demand in 3 scenarios (incl. Chinese origin): pessimistic {lo} / base {mid} / optimistic {hi}",
+"三种情景的需求比（含中国产）：悲观 {lo} ／ 基准 {mid} ／ 乐观 {hi}"
+],
+"3シナリオの需要比：悲観 {lo} ／ 基本 {mid} ／ 楽観 {hi}": [
+"Share of demand in 3 scenarios: pessimistic {lo} / base {mid} / optimistic {hi}",
+"三种情景的需求比：悲观 {lo} ／ 基准 {mid} ／ 乐观 {hi}"
+],
+"中国産を含む合計 {a} t ＝ {p}": [
+"Total incl. Chinese origin {a} t = {p}",
+"含中国产合计 {a} t ＝ {p}"
+],
+"Y（中国産迂回分を含む）": [
+"Y (incl. re-routed Chinese origin)",
+"Y（含中国产迂回部分）"
+],
+"日本向け比率": [
+"Share for Japan",
+"面向日本比例"
+],
+"稼働率": [
+"Utilization",
+"开工率"
+],
+"能力": [
+"Capacity",
+"产能"
+],
+"（日本向け）": [
+" (for Japan)",
+"（面向日本）"
+],
+"参考": [
+"Reference",
+"参考"
+],
+"すべて悲観・すべて楽観": [
+"All pessimistic / all optimistic",
+"全部悲观・全部乐观"
+],
+"前提データを読み込めませんでした。": [
+"Could not load the assumption data.",
+"无法读取假设数据。"
+],
+"{y}年の基本 {p}（{t} t）": [
+"{y} base {p} ({t} t)",
+"{y}年基准 {p}（{t} t）"
+],
+"{y}年：悲観 {a}・基本 {b}・楽観 {c}": [
+"{y}: pessimistic {a}, base {b}, optimistic {c}",
+"{y}年：悲观 {a}・基准 {b}・乐观 {c}"
+],
+"{name}：{what}を悲観・楽観に変えたときの需要比の推移": [
+"{name}: share of demand over time when {what} is set to pessimistic / optimistic",
+"{name}：将{what}改为悲观・乐观时需求比的变化"
+],
+"{y}年 {nm}：{p}（{t} t）": [
+"{y} {nm}: {p} ({t} t)",
+"{y}年 {nm}：{p}（{t} t）"
+],
+"日本向け比率（%）": [
+"Share for Japan (%)",
+"面向日本比例（%）"
+],
+"{y}年の稼働率（%）": [
+"Utilization in {y} (%)",
+"{y}年开工率（%）"
+],
+"{n}項目を調整中": [
+"{n} adjusted",
+"调整中 {n} 项"
+],
+"減らす": [
+"Decrease",
+"减少"
+],
+"増やす": [
+"Increase",
+"增加"
+],
+"{sc}の{label}（元の前提 {base}）": [
+"{label}, {sc} (original assumption {base})",
+"{sc}的{label}（原始假设 {base}）"
+],
+"3シナリオ共通": [
+"All 3 scenarios",
+"三种情景通用"
+],
+"この元素を元に戻す": [
+"Reset this element",
+"恢复此元素"
+],
+"供給源": [
+"Source",
+"供应来源"
+],
+"能力（t/年）": [
+"Capacity (t/yr)",
+"产能（t/年）"
+],
+"シナリオ": [
+"Scenario",
+"情景"
+],
+"← 各年の稼働率（%）": [
+"← utilization in each year (%)",
+"← 各年开工率（%）"
+],
+"（見通し未確定）": [
+" (uncertain outlook)",
+"（前景未定）"
+],
+"{n}項目": [
+"{n} item(s)",
+"{n}项"
+],
+"調整中：": [
+"Adjusted: ",
+"调整中："
+],
+"、": [
+", ",
+"、"
+],
+"閉じる": [
+"Close",
+"收起"
+],
+"JOGMEC・商社": [
+"JOGMEC & trading houses",
+"JOGMEC・商社"
+],
+"NdFeB磁石": [
+"NdFeB magnets",
+"NdFeB磁体"
+],
+"対象元素は未定": [
+"Elements not decided",
+"目标元素未定"
+],
+"関係する元素の計画能力": [
+"Planned capacity of the elements concerned",
+"相关元素的规划产能"
+],
+"元素別の計画能力": [
+"Planned capacity by element",
+"各元素的规划产能"
+],
+"能力データを読み込めませんでした。": [
+"Could not load the capacity data.",
+"无法读取产能数据。"
+],
+"関係する元素の能力は、公表値を確認できていません。": [
+"No published capacity has been found for the elements concerned.",
+"尚未确认相关元素产能的公开数值。"
+],
+"元素別の能力は、公表値を確認できていません。": [
+"No published capacity by element has been found.",
+"尚未确认各元素产能的公开数值。"
+],
+"日本向け": [
+"for Japan",
+"面向日本"
+],
+"実績": [
+"actual",
+"实绩"
+],
+"予定・目標": [
+"planned / target",
+"计划・目标"
+],
+"見込み・契約前・技術的課題あり": [
+"expected, pre-contract, technical hurdles",
+"预计・签约前・存在技术难题"
+],
+"稼働・実績あり": [
+"Operating / actual output",
+"运营中・有实绩"
+],
+"計画・建設・探査": [
+"Planning / construction / exploration",
+"规划・建设・勘探"
+],
+"不確実・未確認": [
+"Uncertain / unconfirmed",
+"不确定・未确认"
+],
+"生産開始 ": [
+"Production start ",
+"投产 "
+],
+"Lynasと日本の官民レアアース案件の所在地を示す世界地図": [
+"World map of the locations of Lynas and Japan's public-private rare earth projects",
+"显示Lynas及日本官民稀土项目所在地的世界地图"
+],
+"地図のデータを読み込めませんでした。": [
+"Could not load the map data.",
+"无法读取地图数据。"
+],
+"地図の印か下のカードを選ぶと、ここに詳細と関連する出来事を表示します。": [
+"Choose a marker on the map or a card below to show details and related events here.",
+"选择地图上的标记或下方卡片，可在此显示详情及相关事件。"
+],
+"所在地": [
+"Location",
+"所在地"
+],
+"日本の関与": [
+"Japanese involvement",
+"日本的参与"
+],
+"対象元素": [
+"Elements",
+"目标元素"
+],
+"段階": [
+"Stage",
+"阶段"
+],
+"詳細": [
+"Details",
+"详情"
+],
+"出典": [
+"Source",
+"来源"
+],
+"関連する出来事（クリックでタイムラインへ）": [
+"Related events (click to go to the timeline)",
+"相关事件（点击跳转到时间线）"
+],
+"地図でこの場所に寄る": [
+"Zoom to this place on the map",
+"在地图上放大此处"
+],
+"案件一覧を読み込めませんでした。": [
+"Could not load the project list.",
+"无法读取项目列表。"
+],
+"絞り込みに当てはまる案件はありません。": [
+"No project matches the filters.",
+"没有符合筛选条件的项目。"
+],
+"生産開始：": [
+"Production start: ",
+"投产："
+],
+"案件データを読み込めませんでした。": [
+"Could not load the project data.",
+"无法读取项目数据。"
+],
+"この絞り込みに当てはまる案件はありません。": [
+"No project matches these filters.",
+"没有符合此筛选条件的项目。"
+],
+"案件": [
+"Project",
+"项目"
+],
+"実績{a}・予定{b}・計画{c}": [
+"actual {a} · planned {b} · plan {c}",
+"实绩{a}・计划{b}・规划{c}"
+],
+"重希土類（全般）：元素を特定しない重希土類": [
+"Heavy rare earths (general): heavy rare earths not tied to one element",
+"重稀土（整体）：未指定具体元素的重稀土"
+],
+"NdFeB磁石・合金（NdPr金属を含む）。酸化物のNdPrとは分けて数える": [
+"NdFeB magnets and alloy (incl. NdPr metal), counted apart from NdPr oxide",
+"NdFeB磁体・合金（含NdPr金属）。与氧化物NdPr分开计算"
+],
+"世界地図でこの案件を表示": [
+"Show this project on the world map",
+"在世界地图上显示该项目"
+],
+"豪州の{names}の精鉱を、ここで分離・精製": [
+"Refines concentrate from {names} (Australia)",
+"澳大利亚{names}的精矿在此分离・精炼"
+],
+"日本向け ": [
+"Japan ",
+"面向日本 "
+],
+"{y}年までに届かない": [
+"Not reached by {y}",
+"{y}年前无法达到"
+],
+"生産中（{y}年より前から）": [
+"In production (since before {y})",
+"生产中（{y}年以前起）"
+],
+"{y}年下期": [
+"H2 {y}",
+"{y}年下半年"
+],
+"{y}年上期": [
+"H1 {y}",
+"{y}年上半年"
+],
+"：日本向けの生産開始": [
+": production for Japan begins",
+"：面向日本投产"
+],
+"供給（中国産迂回分を含む）が需要の100%に届く": [
+"Supply (incl. re-routed Chinese origin) reaches 100% of demand",
+"供应（含中国产迂回部分）达到需求的100%"
+],
+"非中国の供給が需要の100%に届く": [
+"Non-Chinese supply reaches 100% of demand",
+"非中国供应达到需求的100%"
+],
+"元素ごとの、日本向け非中国供給の生産開始時期と、需要の100%に届く時期（楽観・基本・悲観、半期単位）": [
+"By element: when non-Chinese supply for Japan starts and when it reaches 100% of demand (optimistic, base, pessimistic; by half-year)",
+"按元素：面向日本的非中国供应投产时间及达到需求100%的时间（乐观・基准・悲观，以半年为单位）"
+],
+"上": [
+"H1",
+"上"
+],
+"下": [
+"H2",
+"下"
+],
+"届かない": [
+"Not reached",
+"无法达到"
+],
+"{y}年まで": [
+"by {y}",
+"{y}年前"
+],
+"3シナリオとも ": [
+"All 3 scenarios: ",
+"三种情景均为 "
+],
+"楽観・基本": [
+"Optimistic & base",
+"乐观・基准"
+],
+"基本・悲観": [
+"Base & pessimistic",
+"基准・悲观"
+],
+"［ ］内は関連する元素です。": [
+"Elements concerned are in [ ].",
+"［ ］内为相关元素。"
+],
+"🇯🇵 政策": [
+"🇯🇵 Policy",
+"🇯🇵 政策"
+],
+"🇨🇳 規制": [
+"🇨🇳 Control",
+"🇨🇳 管制"
+],
+"重希土類（全般）": [
+"Heavy rare earths (general)",
+"重稀土（整体）"
+],
+"Mt Weld 鉱山": [
+"Mt Weld mine",
+"Mt Weld 矿山"
+],
+"Kalgoorlie 処理施設": [
+"Kalgoorlie processing plant",
+"Kalgoorlie 处理设施"
+],
+"Kelantan州の鉱床開発": [
+"Deposit development in Kelantan",
+"Kelantan州矿床开发"
+],
+"JARE（双日・JOGMEC）": [
+"JARE (Sojitz, JOGMEC)",
+"JARE（双日・JOGMEC）"
+],
+"Seadrift 工場（計画）": [
+"Seadrift plant (planned)",
+"Seadrift 工厂（计划）"
+],
+"Caldeira（Meteoric買収案件）": [
+"Caldeira (Meteoric acquisition)",
+"Caldeira（收购Meteoric项目）"
+],
+"LS Eco Energy 金属工場（計画）": [
+"LS Eco Energy metal plant (planned)",
+"LS Eco Energy 金属工厂（计划）"
+],
+"探査・事業化調査": [
+"Exploration & feasibility studies",
+"勘探・可行性研究"
+],
+"採掘": [
+"Mining",
+"开采"
+],
+"選鉱": [
+"Beneficiation",
+"选矿"
+],
+"分解・浸出": [
+"Cracking & leaching",
+"分解・浸出"
+],
+"分離・精製": [
+"Separation & refining",
+"分离・精炼"
+],
+"金属・磁石": [
+"Metal & magnets",
+"金属・磁体"
+],
+"契約・権益": [
+"Contracts & stakes",
+"合同・权益"
+],
+"規制・許認可": [
+"Regulation & permits",
+"管制・许可"
+],
+"Lynas・官民案件（工程別）": [
+"Lynas & public-private projects (by process)",
+"Lynas・官民项目（按工序）"
+],
+"工程の区分なし": [
+"No process assigned",
+"无工序分类"
+],
+"Lynas・官民案件（元素別）": [
+"Lynas & public-private projects (by element)",
+"Lynas・官民项目（按元素）"
+],
+"元素の特定なし": [
+"No specific element",
+"未指定元素"
+],
+"Lynas・官民案件（拠点別）": [
+"Lynas & public-private projects (by site)",
+"Lynas・官民项目（按据点）"
+],
+"🇯🇵 政策・🇨🇳 規制": [
+"🇯🇵 Policy · 🇨🇳 Controls",
+"🇯🇵 政策・🇨🇳 管制"
+],
+"Lynasの工程・元素別の進捗と、日本の官民レアアース案件、政策・規制の出来事を並べた時系列図": [
+"Timeline of Lynas's progress by process and element, Japan's public-private rare earth projects, and policy and regulatory events",
+"按工序・元素排列Lynas进展、日本官民稀土项目及政策・管制事件的时序图"
+],
+"タイムラインのデータを読み込めませんでした。": [
+"Could not load the timeline data.",
+"无法读取时间线数据。"
+],
+"今日": [
+"Today",
+"今天"
+],
+"図の点、または下の一覧の行をクリックすると、ここに詳細と出典を表示します。": [
+"Click a point in the chart or a row in the list below to show details and sources here.",
+"点击图中的点或下方列表中的行，可在此显示详情和来源。"
+],
+"見込み（契約前・技術的課題あり）": [
+"expected (pre-contract / technical hurdles)",
+"预计（签约前・存在技术难题）"
+],
+"◉ 生産開始": [
+"◉ Production start",
+"◉ 投产"
+],
+"◎ 生産開始見込み（契約前・技術的課題あり）": [
+"◎ Expected production start (pre-contract / technical hurdles)",
+"◎ 预计投产（签约前・存在技术难题）"
+],
+"◎ 生産開始（予定・目標）": [
+"◎ Production start (planned / target)",
+"◎ 投产（计划・目标）"
+],
+"工程：": [
+"Process: ",
+"工序："
+],
+"見通し：": [
+"Outlook: ",
+"前景："
+],
+"関連する元素": [
+"Elements concerned",
+"相关元素"
+],
+"特定の元素に限らない": [
+"Not specific to an element",
+"不限于特定元素"
+],
+"出典：": [
+"Source: ",
+"来源："
+],
+"一覧を読み込めませんでした。": [
+"Could not load the list.",
+"无法读取列表。"
+],
+"（更新 {d}）": [
+" (updated {d})",
+"（更新 {d}）"
+],
+"元資料": [
+"original",
+"原始资料"
+],
+"（読み込めませんでした）": [
+" (could not be loaded)",
+"（无法读取）"
+],
+"Mt Weld（豪州WA）": [
+"Mt Weld (Western Australia)",
+"Mt Weld（澳大利亚西澳州）"
+],
+"Kuantan（マレーシア）": [
+"Kuantan (Malaysia)",
+"Kuantan（马来西亚）"
+],
+"Kalgoorlie（豪州WA）": [
+"Kalgoorlie (Western Australia)",
+"Kalgoorlie（澳大利亚西澳州）"
+],
+"Seadrift（米テキサス）": [
+"Seadrift (Texas, US)",
+"Seadrift（美国得克萨斯州）"
+],
+"Kelantan（マレーシア）": [
+"Kelantan (Malaysia)",
+"Kelantan（马来西亚）"
+],
+"Caldeira（ブラジル）": [
+"Caldeira (Brazil)",
+"Caldeira（巴西）"
+],
+"日本（JARE）": [
+"Japan (JARE)",
+"日本（JARE）"
+],
+"レアアース泥": [
+"Rare earth mud",
+"稀土泥"
+],
+"t/日": [
+"t/day",
+"t/日"
+],
+"RE酸化物": [
+"RE oxides",
+"稀土氧化物"
+],
+"RE（対日出荷）": [
+"RE (shipped to Japan)",
+"稀土（对日出货）"
+],
+"t（2024年）": [
+"t (2024)",
+"t（2024年）"
+],
+"混合炭酸希土": [
+"Mixed rare earth carbonate",
+"混合碳酸稀土"
+],
+"TREI（日本向け）": [
+"TREI (for Japan)",
+"TREI（面向日本）"
+],
+"Lofdal（日本向け）": [
+"Lofdal (for Japan)",
+"Lofdal（面向日本）"
+],
+"Carina（日本向け）": [
+"Carina (for Japan)",
+"Carina（面向日本）"
+],
+"その他": [
+"Other",
+"其他"
+],
+"2019〜2029": [
+"2019–2029",
+"2019〜2029"
+],
+"2025〜2029": [
+"2025–2029",
+"2025〜2029"
+],
+"Language / 言語 / 语言": [
+"Language / 言語 / 语言",
+"Language / 言語 / 语言"
+],
+"・": [
+", ",
+"・"
+],
+"La・Ce": [
+"La/Ce",
+"La・Ce"
+],
+"［": [
+"[",
+"［"
+],
+"］": [
+"]",
+"］"
+]
+}
