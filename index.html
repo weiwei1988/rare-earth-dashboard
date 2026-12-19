@@ -3,29 +3,42 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>レアアース供給ダッシュボード</title>
-<meta name="description" content="日本の官民が関わる非中国産レアアースの案件を整理し、どの元素がいつ国内需要を満たせるかを2026〜2032年について試算したダッシュボード。日本語・English・中文。">
-<!-- link preview on X and other services (absolute URLs are required; the image is made from social/card.html) -->
+<title>レアアース供給未来シミュレーション</title>
+<meta name="description" content="日本の官民が関わる非中国産レアアースの案件を整理し、どの元素がいつ国内需要を満たせるかを2026〜2032年について試算したシミュレーション。日本語・English・中文。">
+<!-- link preview on X and other services (absolute URLs are required; the images are made from social/card.html).
+     en/index.html and zh/index.html are made from this file by i18n/pages.py, each with its own title, text and image -->
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="レアアース供給ダッシュボード">
-<meta property="og:title" content="非中国産レアアースは、いつ日本の需要を満たすか｜レアアース供給ダッシュボード">
-<meta property="og:description" content="日本の官民が関わる非中国産レアアースの案件を整理し、どの元素がいつ国内需要を満たせるかを2026〜2032年について試算したダッシュボード。日本語・English・中文。">
+<meta property="og:site_name" content="レアアース供給未来シミュレーション">
+<meta property="og:title" content="レアアース供給未来シミュレーション｜非中国産レアアースは、いつ日本の需要を満たすか">
+<meta property="og:description" content="日本の官民が関わる非中国産レアアースの案件を整理し、どの元素がいつ国内需要を満たせるかを2026〜2032年について試算したシミュレーション。日本語・English・中文。">
 <meta property="og:url" content="https://weiwei1988.github.io/rare-earth-dashboard/">
 <meta property="og:locale" content="ja_JP">
-<meta property="og:image" content="https://weiwei1988.github.io/rare-earth-dashboard/social/card.png">
+<meta property="og:image" content="https://weiwei1988.github.io/rare-earth-dashboard/social/card-ja.png">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="2400">
 <meta property="og:image:height" content="1260">
 <meta property="og:image:alt" content="元素ごとに非中国産の供給が日本の国内需要に届く年の試算。基本シナリオでSm 2026年、Dy 2028年、NdPr 2029年、Y 2031年（中国産の迂回輸入分を含む）、Tb 2031年。">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="alternate" hreflang="ja" href="https://weiwei1988.github.io/rare-earth-dashboard/">
+<link rel="alternate" hreflang="en" href="https://weiwei1988.github.io/rare-earth-dashboard/en/">
+<link rel="alternate" hreflang="zh-Hans" href="https://weiwei1988.github.io/rare-earth-dashboard/zh/">
 <link rel="stylesheet" href="css/tokens.css">
 <link rel="stylesheet" href="css/runtime.css">
 <link rel="stylesheet" href="css/app.css">
 <script>
-if (/[?&]embed=/.test(location.search)) document.documentElement.classList.add('yf-embed'); // a report figure window (js/page/report.js)
-else ['data/datasets.json', 'js/page/order.json'].forEach((f) => { // fetched by js/main.mjs; a figure window gets them from the report
-  const l = document.createElement('link'); l.rel = 'preload'; l.as = 'fetch'; l.crossOrigin = 'anonymous'; l.href = f; document.head.append(l);
-});
+(() => {
+  const doc = document.documentElement, page = doc.dataset.pageLang; // 'en' / 'zh' in en/index.html and zh/index.html
+  const q = new URLSearchParams(location.search);
+  if (q.has('embed')) { doc.classList.add('yf-embed'); return; } // a report figure window (js/page/report.js)
+  if (!page) { // an older address (?lang=en), or English / Chinese chosen before: go to that language's page
+    let l = q.get('lang');
+    try { l = l || localStorage.getItem('yfLang'); } catch {}
+    if (l === 'en' || l === 'zh') { q.delete('lang'); location.replace(l + '/' + (q.size ? '?' + q : '') + location.hash); return; }
+  }
+  ['data/datasets.json', 'js/page/order.json'].forEach((f) => { // fetched by js/main.mjs; a figure window gets them from the report
+    const l = document.createElement('link'); l.rel = 'preload'; l.as = 'fetch'; l.crossOrigin = 'anonymous'; l.href = (page ? '../' : '') + f; document.head.append(l);
+  });
+})();
 </script>
 <link rel="modulepreload" href="js/main.mjs">
 <link rel="modulepreload" href="js/dash-runtime.mjs">
@@ -37,7 +50,7 @@ else ['data/datasets.json', 'js/page/order.json'].forEach((f) => { // fetched by
 <div id="dash-root">
 <div class="yf" lang="ja">
 <header class="yf-appbar">
-<div class="yf-brand"><span class="yf-brand-eyebrow">重要鉱物の安定調達</span><span class="yf-brand-name">レアアース供給ダッシュボード</span></div>
+<div class="yf-brand"><span class="yf-brand-eyebrow">重要鉱物の安定調達</span><span class="yf-brand-name">レアアース供給未来シミュレーション</span></div>
 <nav class="yf-tabs" role="tablist" aria-label="ページの切り替え">
 <button type="button" role="tab" data-tab-btn="report" aria-selected="true">全体報告書</button>
 <button type="button" role="tab" data-tab-btn="timeline" aria-selected="false">タイムライン</button>

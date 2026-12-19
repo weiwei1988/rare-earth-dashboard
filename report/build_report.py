@@ -6,7 +6,7 @@ usage: python3 report/build_report.py            -> builds ja, en and zh in one 
   ja: report/note_draft_v2.md (title and body) -> the part of index.html between
       <!-- report:start --> and <!-- report:end -->
   en / zh: body from report/note_article.<lang>.html, title from the "name" field of
-      report/note_article.<lang>.json -> report/section.<lang>.html, which js/i18n.mjs puts into the tab
+      report/note_article.<lang>.json -> report/section.<lang>.html, which i18n/pages.py puts into <lang>/index.html
 Figures 2-9 become live windows onto the other tabs (js/page/report.js); figure 1 is report/img/fig1-<lang>-<light|dark>.png.
 """
 import html
@@ -331,3 +331,5 @@ def main():
 
 if __name__ == '__main__':
     main()
+    import subprocess
+    subprocess.run([sys.executable, ROOT / 'i18n/pages.py'], check=True, stdout=subprocess.DEVNULL)  # en/index.html, zh/index.html

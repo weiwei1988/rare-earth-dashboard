@@ -4,6 +4,8 @@ import { createDash } from './dash-runtime.mjs';
 import { initI18n, pickLang, translateData } from './i18n.mjs';
 
 const root = document.getElementById('dash-root');
+// paths below are from the project folder, whichever page is open (index.html, en/index.html, zh/index.html)
+const at = (path) => new URL('../' + path, import.meta.url).href;
 
 // errors are listed at the top of the page while developing
 const errBox = document.createElement('div');
@@ -23,14 +25,14 @@ const shared = (() => {
 })();
 
 async function getJSON(url) {
-  const res = await fetch(url);
+  const res = await fetch(at(url));
   if (!res.ok) throw new Error(`${url}: HTTP ${res.status}`);
   return res.json();
 }
 
 // start downloading the page scripts; they run later, once the data is there
 const preload = (order) => {
-  order.forEach((src) => { const l = document.createElement('link'); l.rel = 'preload'; l.as = 'script'; l.href = src; document.head.append(l); });
+  order.forEach((src) => { const l = document.createElement('link'); l.rel = 'preload'; l.as = 'script'; l.href = at(src); document.head.append(l); });
   return order;
 };
 
@@ -39,7 +41,7 @@ function loadScript(src) {
   return new Promise((resolve, reject) => {
     const s = document.createElement('script');
     s.async = false;
-    s.src = src;
+    s.src = at(src);
     s.onload = resolve;
     s.onerror = () => reject(new Error(`could not load ${src}`));
     document.body.appendChild(s);

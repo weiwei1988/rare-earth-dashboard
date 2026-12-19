@@ -18,3 +18,6 @@ for part, files in (('ui', [ROOT / 'work/ui.json']), ('data', sorted((ROOT / 'wo
         out.parent.mkdir(exist_ok=True)
         out.write_text(json.dumps({k: v[i] for k, v in d.items()}, ensure_ascii=False, indent=0), encoding='utf-8')
     print(part, len(d))
+
+import pages  # noqa: E402  (i18n/pages.py: en/index.html, zh/index.html)
+pages.main()

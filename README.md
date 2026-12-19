@@ -1,10 +1,12 @@
-# レアアース供給ダッシュボード
+# レアアース供給未来シミュレーション
+
+**Future Rare Earth Supply Simulation ／ 稀土供应未来模拟**
 
 日本の官民が関わる**非中国産レアアース**の供給案件を整理し、「いつ、どの元素が、日本の国内需要を満たせるか」を2026〜2032年について試算するダッシュボードです。日本語・English・中文の3言語に対応しています。
 
 *An interactive dashboard on Japan's non-Chinese rare earth supply: projects, timeline, map, and a 2026–2032 supply simulation by element. Available in Japanese, English and Chinese.*
 
-**公開版 / Live site: https://weiwei1988.github.io/rare-earth-dashboard/**
+**公開版 / Live site: [日本語](https://weiwei1988.github.io/rare-earth-dashboard/) ／ [English](https://weiwei1988.github.io/rare-earth-dashboard/en/) ／ [中文](https://weiwei1988.github.io/rare-earth-dashboard/zh/)**
 
 ## 目的
 
@@ -38,7 +40,7 @@ npm start
 
 ブラウザで http://localhost:5173/ を開きます。ポートを変えるときは `PORT=8080 npm start` です。
 
-- **言語**：右上の「日本語／English／中文」で切り替えます。URLに `?lang=en` や `?lang=zh` を付けても切り替わります。
+- **言語**：右上の「日本語／English／中文」で切り替えます。英語版は `/en/`、中国語版は `/zh/` という別のURLになり、SNSに貼るとその言語のサムネイルが出ます。以前の `?lang=en`・`?lang=zh` のURLは、新しいURLに移動します。
 - **タブを直接開く**：URLの末尾に `#map` のように付けます。使えるのは `#report`・`#timeline`・`#elements`・`#map`・`#forecast`・`#decouple` です。
 - **テーマ**：ライト／ダークはOSの設定に従います。
 - `index.html` をファイルとして直接開くと、データを読み込めず表示されません。必ずサーバー経由で開いてください。
@@ -47,6 +49,7 @@ npm start
 
 ```
 index.html               ページの骨組み（6つのタブ。日本語の報告書本文を含む）
+en/, zh/                 英語版・中国語版のページ（index.html から生成。直接編集しない）
 server.mjs               依存なしのローカル用サーバー
 css/
   tokens.css             色・フォント・余白（ライト／ダーク）
@@ -64,6 +67,7 @@ i18n/
   work/                  訳の編集用ファイル（日本語 → [英語, 中国語]）
   en/, zh/               生成された辞書（直接編集しない）
   build.py, extract.py   辞書の生成、未訳の確認
+  pages.py               en/・zh/ のページの生成（題名・説明・サムネイルの指定を含む）
 report/
   note_draft_v2.md       報告書の原稿（日本語）
   note_article.*.html    報告書の原稿（英語・中国語）。題名は同名の .json
@@ -71,7 +75,7 @@ report/
   section.*.html         生成された報告書（直接編集しない）
   img/                   図1の画像（言語・テーマ別）
   LICENSE.md             報告書の文章と図1の画像の著作権（MITの対象外）
-social/                  SNSに貼ったときのサムネイル（card.png と、その元の card.html）
+social/                  SNSに貼ったときのサムネイル（card-ja.png・card-en.png・card-zh.png と、その元の card.html）
 tests/smoke.mjs          全タブを開いてエラーの有無を調べるテスト
 LICENSE                  MITライセンス（報告書の文章と図1の画像を除く）
 vendor/                  d3 v7.9.2（オフラインでも動くよう同梱）
@@ -83,16 +87,17 @@ vendor/                  d3 v7.9.2（オフラインでも動くよう同梱）
 |---|---|---|
 | 報告書の本文 | `report/note_draft_v2.md`、`report/note_article.{en,zh}.html` | `python3 report/build_report.py` |
 | 画面の文言・データの訳 | `i18n/work/*.json` | `python3 i18n/build.py` |
+| ページの骨組み | `index.html` | `python3 i18n/pages.py`（英語版・中国語版に反映） |
 | データ | `data/*.json` | なし（訳が必要なら `python3 i18n/extract.py` で未訳を確認） |
 | 色・フォント | `css/tokens.css` | なし |
-| SNSのサムネイル | `social/card.html`（試算の年は手で書き写したもの） | 下の手順で `social/card.png` を撮り直す |
+| SNSのサムネイル | `social/card.html`（試算の年は手で書き写したもの） | 下の手順で3言語とも撮り直す |
 
 編集後はブラウザを再読み込みしてください。
 
 サムネイルの撮り直し（`npm start` で起動した状態で。macOSのChromeの例）：
 
 ```bash
-"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless --window-size=1200,630 --force-device-scale-factor=2 --hide-scrollbars --screenshot=social/card.png http://localhost:5173/social/card.html
+for l in ja en zh; do "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless --window-size=1200,630 --force-device-scale-factor=2 --hide-scrollbars --screenshot=social/card-$l.png "http://localhost:5173/social/card.html?lang=$l"; done
 ```
 
 ## テスト

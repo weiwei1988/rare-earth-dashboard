@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "license": "MIT",
-  "description": "レアアース供給：タイムライン・元素ごとの案件・世界地図・供給予測・脱中国化の達成見込みのローカル版",
+  "description": "レアアース供給未来シミュレーション：タイムライン・元素ごとの案件・世界地図・供給予測・脱中国化の達成見込みのローカル版",
   "type": "module",
   "scripts": {
     "start": "node server.mjs",
