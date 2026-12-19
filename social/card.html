@@ -1,61 +1,72 @@
 <!DOCTYPE html>
-<!-- SNSのサムネイル social/card.png の元。1200×630で表示して撮影する（READMEの「編集のしかた」を参照）。
+<!-- SNSのサムネイル social/card-ja.png・card-en.png・card-zh.png の元。card.html?lang=ja（en・zh）を1200×630で表示して撮影する
+     （READMEの「編集のしかた」を参照）。
      年はダッシュボードの試算（見通し未確定の案件と中国産迂回輸入分を含む。報告書の図7と同じ条件）。
      配色はダークテーマ（下の data-theme を light にするとライト版になる）。
-     試算が変わったら下の ROWS を直して撮り直す。 -->
+     試算が変わったら下の ROWS を直して、3言語とも撮り直す。 -->
 <html lang="ja" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <title>SNSのサムネイル</title>
 <link rel="stylesheet" href="../css/tokens.css">
 <style>
+:root:lang(zh-Hans) { --font-anthropic-sans: "PingFang SC", "Noto Sans SC", sans-serif; --font-anthropic-serif: "Songti SC", "Noto Serif SC", serif; }
 * { box-sizing: border-box; margin: 0; }
-body { width: 1200px; height: 630px; padding: 42px 56px 0; overflow: hidden; position: relative; background: var(--page-bg); color: var(--color-fg); font-family: var(--font-anthropic-sans); }
-.brand { font-size: 25px; font-weight: 600; color: var(--color-accent); display: flex; align-items: center; gap: 12px; }
-.brand::before { content: ""; width: 13px; height: 13px; border-radius: 50%; background: currentColor; }
-h1 { font-family: var(--font-anthropic-serif); font-weight: 600; font-size: 47px; line-height: 1.3; margin: 8px 0 16px; white-space: nowrap; letter-spacing: -0.01em; }
-.cond { position: absolute; right: 56px; top: 47px; font-size: 20px; color: var(--color-fg-2); }
-.nm sup { font-size: 20px; color: var(--color-bad); line-height: 0; }
+body { width: 1200px; height: 630px; padding: 34px 56px 0; overflow: hidden; position: relative; background: var(--page-bg); color: var(--color-fg); font-family: var(--font-anthropic-sans); }
+h1 { font-family: var(--font-anthropic-serif); font-weight: 600; font-size: 60px; line-height: 1.25; white-space: nowrap; letter-spacing: -0.01em; }
+.sub { display: flex; align-items: center; justify-content: space-between; height: 36px; margin: 6px 0 14px; font-size: 25px; font-weight: 600; color: var(--color-accent); white-space: nowrap; }
+.key { display: flex; align-items: center; gap: 9px; font-size: 19px; font-weight: 400; color: var(--color-fg-2); }
+.key .p { width: 32px; height: 19px; border-radius: 10px; background: var(--color-ok); }
+.key .b { width: 42px; height: 11px; border-radius: 6px; background: color-mix(in srgb, var(--color-ok) 32%, var(--color-bg)); margin-left: 10px; }
 .panel { position: relative; height: 398px; background: var(--color-bg); border: 1px solid var(--color-border-line); border-radius: 18px; }
 .panel > * { position: absolute; }
 .col { top: 0; bottom: 0; background: var(--color-panel); opacity: .65; }
-.yr { top: 14px; text-align: center; font-size: 25px; font-weight: 600; color: var(--color-fg-2); }
+.yr { top: 14px; text-align: center; font-size: 25px; font-weight: 600; color: var(--color-fg-2); white-space: nowrap; }
 .yr.no { color: var(--color-bad); }
 .nm { left: 24px; font-size: 25px; line-height: 44px; color: var(--color-fg-2); display: flex; align-items: center; white-space: nowrap; }
 .nm b { color: var(--color-fg); font-size: 32px; width: 88px; }
+.nm sup { font-size: 20px; color: var(--color-bad); line-height: 0; }
 .nm i { width: 14px; height: 14px; border-radius: 50%; margin-right: 10px; }
 .bar { height: 18px; border-radius: 9px; background: color-mix(in srgb, var(--color-ok) 32%, var(--color-bg)); }
 .pill { height: 44px; border-radius: 22px; background: var(--color-ok); color: var(--color-on-accent); font-size: 27px; font-weight: 700; line-height: 44px; text-align: center; font-variant-numeric: tabular-nums; }
-.foot { position: absolute; right: 56px; bottom: 25px; display: flex; align-items: center; gap: 10px; font-size: 20px; color: var(--color-fg-2); }
-.foot .p { width: 34px; height: 20px; border-radius: 10px; background: var(--color-ok); }
-.foot .b { width: 44px; height: 11px; border-radius: 6px; background: color-mix(in srgb, var(--color-ok) 32%, var(--color-bg)); margin-left: 14px; }
+.cond { position: absolute; right: 56px; bottom: 18px; font-size: 19px; line-height: 1.3; color: var(--color-fg-2); white-space: nowrap; }
 </style>
 </head>
 <body>
-<p class="brand">レアアース供給ダッシュボード</p>
-<p class="cond">試算。見通し未確定の案件を含む ／ ＊は中国産の迂回輸入分も含む</p>
-<h1>非中国産レアアースは、いつ日本の需要を満たすか</h1>
+<h1></h1>
+<div class="sub"><span class="q"></span><span class="key"><i class="p"></i><span class="base"></span><i class="b"></i><span class="range"></span></span></div>
 <div class="panel"></div>
-<p class="foot"><i class="p"></i>基本シナリオ<i class="b"></i>楽観〜悲観の幅</p>
+<p class="cond"></p>
 <script>
+const TEXT = {
+  ja: { lang: 'ja', title: 'レアアース供給未来シミュレーション', q: '非中国産レアアースは、いつ日本の需要を満たすか', base: '基本シナリオ', range: '楽観〜悲観の幅', no: '届かず',
+    cond: '試算。見通し未確定の案件を含む ／ ＊は中国産の迂回輸入分も含む', names: ['サマリウム', 'ジスプロシウム', 'ネオジム等', 'イットリウム', 'テルビウム'] },
+  en: { lang: 'en', title: 'Future Rare Earth Supply Simulation', q: 'When will non-Chinese rare earths meet Japan’s demand?', base: 'Base case', range: 'Optimistic–pessimistic', no: 'Not met',
+    cond: 'Simulation. Includes projects with uncertain outlook / * also includes re-routed imports of Chinese origin', names: ['Samarium', 'Dysprosium', 'Neodymium etc.', 'Yttrium', 'Terbium'] },
+  zh: { lang: 'zh-Hans', title: '稀土供应未来模拟', q: '非中国产稀土何时能满足日本的需求？', base: '基准情景', range: '乐观〜悲观的范围', no: '未达到',
+    cond: '模拟结果。含前景未定的项目 ／ ＊另含中国产迂回进口部分', names: ['钐', '镝', '钕等', '钇', '铽'] },
+};
+const T = TEXT[new URLSearchParams(location.search).get('lang')] || TEXT.ja;
 const YEARS = [2026, 2027, 2028, 2029, 2030, 2031, 2032]; // the last column (index 7) = not by 2032
-const ROWS = [ // element, name, 楽観, 基本, 悲観 (null = not by 2032)
-  ['Sm', 'サマリウム', 2026, 2026, 2027],
-  ['Dy', 'ジスプロシウム', 2027, 2028, 2029],
-  ['NdPr', 'ネオジム等', 2026, 2029, null],
-  ['Y', 'イットリウム', 2030, 2031, null],
-  ['Tb', 'テルビウム', 2030, 2031, null],
+const ROWS = [ // element, 楽観, 基本, 悲観 (null = not by 2032)
+  ['Sm', 2026, 2026, 2027],
+  ['Dy', 2027, 2028, 2029],
+  ['NdPr', 2026, 2029, null],
+  ['Y', 2030, 2031, null],
+  ['Tb', 2030, 2031, null],
 ];
+document.documentElement.lang = T.lang;
+for (const [sel, key] of [['h1', 'title'], ['.q', 'q'], ['.base', 'base'], ['.range', 'range'], ['.cond', 'cond']]) document.querySelector(sel).textContent = T[key];
 const panel = document.querySelector('.panel'), X0 = 318, CW = 94;
 const add = (cls, css, text) => { const e = document.createElement('div'); e.className = cls; e.style.cssText = css; if (text) e.textContent = text; panel.append(e); return e; };
 const col = (y) => (y ? YEARS.indexOf(y) : YEARS.length);
 for (let i = 0; i <= YEARS.length; i++) {
   if (i % 2 === 0) add('col', `left:${X0 + i * CW}px;width:${CW}px`);
-  add('yr' + (i === YEARS.length ? ' no' : ''), `left:${X0 + i * CW}px;width:${CW}px`, YEARS[i] ? String(YEARS[i]) : '届かず');
+  add('yr' + (i === YEARS.length ? ' no' : ''), `left:${X0 + i * CW}px;width:${CW}px`, YEARS[i] ? String(YEARS[i]) : T.no);
 }
-ROWS.forEach(([e, name, lo, mid, hi], r) => {
+ROWS.forEach(([e, lo, mid, hi], r) => {
   const y = 66 + r * 65, nm = add('nm', `top:${y}px`);
-  nm.innerHTML = `<i style="background:var(--el-${e})"></i><b>${e}${e === 'Y' ? '<sup>＊</sup>' : ''}</b>${name}`;
+  nm.innerHTML = `<i style="background:var(--el-${e})"></i><b>${e}${e === 'Y' ? '<sup>＊</sup>' : ''}</b>${T.names[r]}`;
   add('bar', `top:${y + 13}px;left:${X0 + col(lo) * CW + 10}px;width:${(col(hi) - col(lo) + 1) * CW - 20}px`);
   add('pill', `top:${y}px;left:${X0 + col(mid) * CW + 4}px;width:${CW - 8}px`, String(mid));
 });

@@ -2,16 +2,18 @@
 // The page is written in Japanese. For another language, i18n/<lang>/*.json map each Japanese string to its translation:
 //   ui.json     text in index.html and in the page scripts (window.t / window.tf)
 //   data.json   the free-text fields of the datasets (titles, details, sources, notes…)
-// The 全体報告書 tab is a whole translated article: report/section.<lang>.html (made by report/build_report.py).
+// The 全体報告書 tab is a whole translated article, already in en/index.html and zh/index.html (made by i18n/pages.py).
 // Category values that the scripts compare (country, group, process, kind, scenario, forecast source, Lynas site…) stay
 // Japanese in the data; the scripts show them through window.t.
 export const LANGS = { ja: '日本語', en: 'English', zh: '中文' };
 const HTML_LANG = { ja: 'ja', en: 'en', zh: 'zh-Hans' };
 
+// the page's own language (en/, zh/); a figure window is told its language by ?lang=
 export function pickLang() {
+  const page = document.documentElement.dataset.pageLang;
+  if (page) return page;
   const q = new URLSearchParams(location.search).get('lang');
   if (q && LANGS[q]) return q;
-  try { const s = localStorage.getItem('yfLang'); if (s && LANGS[s]) return s; } catch {}
   return 'ja';
 }
 
@@ -37,13 +39,11 @@ function dateEn(s) {
   return null;
 }
 
-const getPart = async (url, kind) => { try { const r = await fetch(url); return r.ok ? await r[kind]() : null; } catch { return null; } };
+const getPart = async (url, kind) => { try { const r = await fetch(new URL('../' + url, import.meta.url)); return r.ok ? await r[kind]() : null; } catch { return null; } };
 
 // sharedDict: the dictionary of the report page around a figure window (js/main.mjs)
 export async function initI18n(sharedDict) {
   const lang = pickLang();
-  const embed = document.documentElement.classList.contains('yf-embed'); // a figure window never shows the report itself
-  const section = lang !== 'ja' && !embed ? getPart(`report/section.${lang}.html`, 'text') : null;
   const dict = sharedDict || {};
   if (lang !== 'ja' && !sharedDict) Object.assign(dict, ...await Promise.all(['ui', 'data'].map((part) => getPart(`i18n/${lang}/${part}.json`, 'json'))));
   const t = (s) => {
@@ -80,9 +80,12 @@ export async function initI18n(sharedDict) {
       b.addEventListener('click', () => {
         if (k === lang) return;
         try { localStorage.setItem('yfLang', k); } catch {}
-        const u = new URL(location.href);
-        if (k === 'ja') u.searchParams.delete('lang'); else u.searchParams.set('lang', k);
-        location.href = u.toString();
+        const u = new URL(k === 'ja' ? '../' : `../${k}/`, import.meta.url); // each language has its own address
+        const q = new URLSearchParams(location.search);
+        q.delete('lang');
+        u.search = q.toString();
+        u.hash = location.hash;
+        location.href = u.href;
       });
       sw.appendChild(b);
     });
@@ -90,12 +93,8 @@ export async function initI18n(sharedDict) {
   }
   if (lang === 'ja') return { lang, dict };
 
-  // ---- the 全体報告書 tab: the translated article ----
+  // ---- text written in index.html (the report is in the page's language already) ----
   const rep = document.getElementById('report');
-  const html = await section;
-  if (rep && html) rep.innerHTML = html;
-
-  // ---- text written in index.html ----
   const skip = rep ? (n) => rep.contains(n) : () => false;
   const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   const texts = [];
