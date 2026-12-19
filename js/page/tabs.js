@@ -64,10 +64,3 @@ window.addEventListener('beforeprint', () => {
   document.querySelectorAll('.yf section[data-tab]').forEach((s) => { s.hidden = false; });
 });
 window.addEventListener('afterprint', () => { window.yfShowTab(window.yfTabs.current || 'report'); });
-
-dash.calc('project_count', {
-  title: '地図に載せた案件数',
-  description: '案件一覧の行数',
-  inputs: ['jp_projects'],
-  fn: (projects) => projects.length,
-});

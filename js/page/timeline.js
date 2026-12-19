@@ -1,25 +1,14 @@
 // ---- interactive timeline ----
-window.yfTL = window.yfTL || {
-  range: '2025', group: 'site', showJp: true, showPol: true,
-  els: new Set(['NdPr', 'LaCe', 'Dy', 'Tb', 'Sm', 'Gd', 'Y', 'Lu', 'HRE', 'NdFeB']),
-  sel: null, zoom: null, focusProject: null,
-};
+window.yfTL = { range: '2025', group: 'site', showJp: true, showPol: true, prodOnly: false, sel: null, focusProject: null };
 const yfTLRanges = { all: ['2006-07-01', '2031-01-01'], '2019': ['2019-01-01', '2029-12-31'], '2025': ['2025-01-01', '2029-12-31'] };
 window.yfTLRanges = yfTLRanges; // the world map's 期間 filter uses the same ranges
-// settings kept in memory from an earlier version of this page (it can update while open) may name options that no longer exist
-if (!yfTLRanges[window.yfTL.range]) window.yfTL.range = '2025';
-if (!['site', 'process', 'element'].includes(window.yfTL.group)) window.yfTL.group = 'site';
-if (!(window.yfTL.els instanceof Set)) window.yfTL.els = new Set(['NdPr', 'LaCe', 'Dy', 'Tb', 'Sm', 'Gd', 'Y', 'Lu', 'HRE', 'NdFeB']);
-// NdFeB磁石 became its own key later: a page kept open from before gets it switched on
-if (!window.yfTL.elsNdFeB) { window.yfTL.els.add('NdFeB'); window.yfTL.elsNdFeB = true; }
-const yfHeavy = ['Dy', 'Tb', 'Sm', 'Gd', 'Y', 'Lu'];
 const yfElName = { NdPr: 'NdPr', LaCe: yfT('La・Ce'), Dy: 'Dy', Tb: 'Tb', Sm: 'Sm', Gd: 'Gd', Y: 'Y', Lu: 'Lu', Sc: 'Sc', HRE: yfT('重希土類（全般）'), NdFeB: yfT('NdFeB磁石') };
 const yfEls = (v) => String(v || '').split('|').filter(Boolean);
 // Lynas site → [国名, プロジェクト名]; shown as 「国旗 プロジェクト名」
 const yfSiteParts = (site) => {
   const s = String(site || '');
   const map = [['Mt Weld', 'オーストラリア', 'Mt Weld 鉱山'], ['Kalgoorlie', 'オーストラリア', 'Kalgoorlie 処理施設'], ['Kuantan', 'マレーシア', 'Lynas Malaysia（Kuantan）'],
-    ['Kelantan', 'マレーシア', 'Kelantan州の鉱床開発'], ['日本（JARE）', '日本', 'JARE（双日・JOGMEC）'], ['Seadrift', '米国', 'Seadrift 工場（計画）'],
+    ['Kelantan', 'マレーシア', 'Kelantan州の鉱床開発'], ['Seadrift', '米国', 'Seadrift 工場（計画）'],
     ['Caldeira', 'ブラジル', 'Caldeira（Meteoric買収案件）'], ['Vietnam', 'ベトナム', 'LS Eco Energy 金属工場（計画）']];
   const hit = map.find(([k]) => s.startsWith(k));
   return hit ? [hit[1], yfT(hit[2])] : ['', yfT(s)];
@@ -30,12 +19,6 @@ window.yfParseDate = (s) => {
   if (!s) return null;
   const p = String(s).split('-').map(Number);
   return new Date(Date.UTC(p[0], (p[1] || 1) - 1, p[2] || 1));
-};
-const yfTLElOk = (elStr) => {
-  const st = window.yfTL.els;
-  const toks = String(elStr || '').split('|').filter(Boolean);
-  if (!toks.length) return true;
-  return toks.some((t) => (t === 'HRE' ? (st.has('HRE') || yfHeavy.some((h) => st.has(h))) : st.has(t)));
 };
 window.yfTLItems = () => {
   const s = window.yfTL;
@@ -89,7 +72,6 @@ const yfTLLanes = (items) => {
     if (rest.length) add(yfT('Lynas・官民案件（工程別）'), 'p:-', yfT('工程の区分なし')).items.push(...rest);
   } else if (s.group === 'element') {
     ['NdPr', 'LaCe', 'Dy', 'Tb', 'Sm', 'Gd', 'Y', 'Lu', 'HRE', 'NdFeB'].forEach((el) => {
-      if (!s.els.has(el)) return;
       const its = proj.filter((i) => String(i.r.elements).split('|').includes(el));
       if (its.length) add(yfT('Lynas・官民案件（元素別）'), 'e:' + el, yfElName[el]).items.push(...its);
     });
@@ -266,17 +248,16 @@ dash.draw('tl-chart', {
         }
         const isProd = it.r.milestone === 'production';
         const cx0 = x(it.d);
-        let c;
         if (isProd) {
           // ◉ = production started, ◎ = planned / target production start
-          c = grp.append('circle').attr('cx', cx0).attr('cy', cy).attr('r', 8.5).style('fill', 'var(--color-bg)').style('stroke', col).style('stroke-width', 2)
+          grp.append('circle').attr('cx', cx0).attr('cy', cy).attr('r', 8.5).style('fill', 'var(--color-bg)').style('stroke', col).style('stroke-width', 2)
             .style('stroke-dasharray', (st === 'uncertain' || st === 'speculative') ? '2.5 2' : null);
           if (st === 'done') grp.append('circle').attr('cx', cx0).attr('cy', cy).attr('r', 4.5).style('fill', col);
           else grp.append('circle').attr('cx', cx0).attr('cy', cy).attr('r', 4).style('fill', 'none').style('stroke', col).style('stroke-width', 1.6)
             .style('stroke-dasharray', st === 'speculative' ? '2 1.6' : null);
         } else {
           // small ● = other events (contracts, investment, construction, trial runs)
-          c = grp.append('circle').attr('cx', cx0).attr('cy', cy).attr('r', 4).style('stroke', col).style('stroke-width', 1.6).style('fill', col);
+          grp.append('circle').attr('cx', cx0).attr('cy', cy).attr('r', 4).style('stroke', col).style('stroke-width', 1.6).style('fill', col);
         }
         if (selected) grp.append('circle').attr('cx', cx0).attr('cy', cy).attr('r', isProd ? 13 : 9).style('fill', 'none').style('stroke', 'var(--color-fg)').style('stroke-width', 1.5);
         const pick = () => window.yfTLPick(it.key);
@@ -292,7 +273,6 @@ dash.draw('tl-chart', {
           if (tx + tw > el.clientWidth) tx = cx0 - rr - 6 - tw;
           m.tip.style('left', Math.max(0, tx) + 'px').style('top', Math.max(0, cy - th / 2) + 'px');
         }).on('pointerleave', () => m.tip.style('display', 'none'));
-        c.attr('data-k', it.key);
       });
     });
     // element flags on the selected event
@@ -468,7 +448,6 @@ const yfTLSync = () => {
   document.querySelectorAll('#tl-controls [data-group]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.group === s.group)));
   document.querySelectorAll('[data-tl-flagnote]').forEach((n) => { n.hidden = s.group === 'element'; });
   document.querySelectorAll('#tl-controls [data-show]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.show === 'jp' ? s.showJp : b.dataset.show === 'prod' ? !!s.prodOnly : s.showPol)));
-  document.querySelectorAll('#tl-elements [data-el]').forEach((b) => b.setAttribute('aria-pressed', String(s.els.has(b.dataset.el))));
   ['tl-chart', 'tl-detail', 'tl-list'].forEach((n) => dash.draw(n));
   if (window.yfProjRedraw) window.yfProjRedraw(); // the world map and 元素ごとの案件 share this period
 };
@@ -477,11 +456,6 @@ document.querySelectorAll('#tl-controls [data-range]').forEach((b) => b.addEvent
 document.querySelectorAll('#tl-controls [data-group]').forEach((b) => b.addEventListener('click', () => { window.yfTL.group = b.dataset.group; yfTLSync(); }));
 document.querySelectorAll('#tl-controls [data-show]').forEach((b) => b.addEventListener('click', () => {
   if (b.dataset.show === 'jp') window.yfTL.showJp = !window.yfTL.showJp; else if (b.dataset.show === 'prod') window.yfTL.prodOnly = !window.yfTL.prodOnly; else window.yfTL.showPol = !window.yfTL.showPol; yfTLSync();
-}));
-document.querySelectorAll('#tl-elements [data-el]').forEach((b) => b.addEventListener('click', () => {
-  const st = window.yfTL.els, e = b.dataset.el;
-  if (st.has(e)) { if (st.size > 1) st.delete(e); } else st.add(e);
-  yfTLSync();
 }));
 document.querySelectorAll('.yf-zoom [data-tlzoom]').forEach((b) => b.addEventListener('click', () => {
   const z = b.dataset.tlzoom;

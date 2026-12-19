@@ -32,6 +32,7 @@ try {
       const empty = await page.$$eval(`section[data-tab="${tab}"] [data-draw]`, (els) => els.filter((e) => !e.closest('[hidden]') && e.classList.contains('dash-skeleton')).map((e) => e.id || e.dataset.draw));
       if (empty.length) errors.push(`${scheme} ${tab}: not drawn: ${empty.join(', ')}`);
     }
+    await page.click('[data-tab-btn="forecast"]');
     for (const el of ['Y', 'Dy', 'Tb', 'Sm', 'NdPr', 'all']) {
       await page.click(`[data-fel="${el}"]`);
       await page.waitForTimeout(100);

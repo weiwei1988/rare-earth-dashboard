@@ -79,7 +79,7 @@ async function main() {
   );
 
   translateData(datasets, manifest);
-  window.dash = createDash({ datasets, root, onError: showError });
+  window.dash = createDash({ datasets, failed, root, onError: showError });
 
   // a page script that throws at its top level shows up here
   window.addEventListener('error', (ev) => showError(ev.filename ? ev.filename.split('/').pop() : 'script', ev.error || ev.message));

@@ -29,7 +29,6 @@
 .yf-legend { display: flex; flex-wrap: wrap; gap: var(--cds-gap-md); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: var(--cds-gap-sm) 0; }
 .yf-legend .sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
 .yf-legend .sw.ln { width: 16px; height: 0; border-top: 2px dashed var(--cds-chart-reference); border-radius: 0; vertical-align: 3px; }
-.yf-legend .sw.ln2 { width: 3px; height: 12px; background: var(--color-fg); border-radius: 0; }
 .yf-reset { font: inherit; font-size: var(--cds-font-size-caption); font-weight: 500; margin-top: var(--cds-gap-md); padding: 7px 12px; border-radius: var(--cds-radius); border: 1px solid var(--color-border-line); background: var(--color-bg); color: var(--color-fg); box-shadow: var(--shadow); cursor: pointer; }
 .yf-reset:hover { background: var(--color-panel); }
 .yf a { color: var(--color-accent); text-underline-offset: 3px; }
@@ -126,7 +125,6 @@
 [data-el="Y"] { --el: var(--el-Y); } [data-el="Dy"] { --el: var(--el-Dy); } [data-el="Tb"] { --el: var(--el-Tb); } [data-el="Sm"] { --el: var(--el-Sm); } [data-el="Sc"] { --el: var(--el-Sc); } [data-el="NdPr"] { --el: var(--el-NdPr); } [data-el="LaCe"] { --el: var(--el-LaCe); } [data-el="Gd"] { --el: var(--el-Gd); } [data-el="Lu"] { --el: var(--el-Lu); } [data-el="HRE"] { --el: var(--el-HRE); } [data-el="NdFeB"] { --el: var(--el-NdFeB); } [data-el="other"] { --el: var(--el-other); }
 .yf-eldot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--el, var(--color-fg-muted)); flex: none; }
 /* element flag「● Dy」: filled = 生産中・実績あり, solid outline (sched) = 予定・目標あり, dashed outline (spec) = 計画段階 */
-.yf-flag:not([data-el]) { --el: var(--color-fg-muted); }
 .yf-flag { display: inline-flex; align-items: center; gap: 4px; font-size: var(--cds-font-size-caption); font-weight: var(--cds-font-weight-medium); line-height: 1.6; padding: 0 7px 0 6px; border-radius: 999px; border: 1px solid var(--el); background: color-mix(in srgb, var(--el) 16%, var(--color-bg)); color: var(--color-fg); white-space: nowrap; }
 .yf-flag::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--el); flex: none; }
 .yf-pcard .yf-flags { margin: 2px 0; }
@@ -157,7 +155,7 @@
 .yf-pcard .pd b { font-size: var(--cds-font-size-body); font-variant-numeric: tabular-nums; }
 @media print { .yf-appbar, .yf-bar, .yf-reset, .yf-linkbtn { display: none; } .yf section[data-tab] + section[data-tab] { break-before: page; } }
 
-/* 感度分析（トルネード図）: one block per element */
+/* 時系列感度分析: one block per element */
 .yf-tn-block + .yf-tn-block { margin-top: var(--cds-gap-lg); padding-top: var(--cds-gap-md); border-top: 1px solid var(--color-border-line); }
 .yf-tn-h { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 6px; margin: 0 0 4px; font-family: var(--font-anthropic-serif); font-size: 16px; font-weight: var(--cds-font-weight-heading); }
 .yf-tn-h .yf-muted { font-family: var(--font-anthropic-sans); }
@@ -197,7 +195,7 @@
 /* 前提の調整（供給予測）: ± steppers per element × source */
 .yf-adj { background: var(--color-bg); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius-lg); box-shadow: var(--shadow); padding: 12px var(--cds-pad-lg); margin: 0 0 var(--cds-gap-lg); }
 .yf .yf-adj { margin-top: 0; }
-.yf .yf-adj-title { display: flex; align-items: center; gap: 10px; margin: 0 0 6px; font-family: var(--font-anthropic-serif); font-size: 17px; font-weight: var(--cds-font-weight-heading); color: var(--color-fg); }
+.yf .yf-adj-title { display: flex; align-items: center; gap: 10px; margin: 0; font-family: var(--font-anthropic-serif); font-size: 17px; font-weight: var(--cds-font-weight-heading); color: var(--color-fg); }
 .yf-adj-badge { font-family: var(--font-anthropic-sans); font-size: var(--cds-font-size-caption); font-weight: var(--cds-font-weight-medium); color: var(--color-accent); background: var(--color-accent-soft); border-radius: 999px; padding: 2px 10px; }
 .yf-adj-el + .yf-adj-el { margin-top: var(--cds-gap-lg); }
 .yf-adj-h { display: flex; align-items: center; gap: 8px; margin: var(--cds-gap-md) 0 6px; font-weight: var(--cds-font-weight-medium); }
@@ -239,7 +237,6 @@
 .yf-adj-toggle::before { content: ""; width: 6px; height: 6px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(45deg) translate(-1px, -1px); }
 .yf-adj-toggle[aria-expanded="true"]::before { transform: rotate(-135deg) translate(-1px, -1px); }
 .yf-adj-toggle:hover { background: var(--color-accent-soft); }
-.yf .yf-adj-title { margin-bottom: 0; }
 #fc-adj-panel { margin-top: 6px; }
 /* ---- 全体報告書 (report tab): the report text, with figures 2-9 as live windows onto the other tabs (js/page/report.js) ---- */
 .yf-report { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 0 36px; align-items: start; margin-top: var(--cds-gap-lg); }
@@ -262,7 +259,7 @@
 .yf-rbody :is(h2, h3) { font-weight: 700; }
 .yf-rbody h2 { scroll-margin-top: 80px; margin: 52px 0 var(--cds-gap-lg); padding-top: var(--cds-gap-lg); border-top: 1px solid var(--color-border-line); font-size: 22px; }
 .yf-rbody h2:first-child { margin-top: 8px; padding-top: 0; border-top: 0; }
-.yf-rbody h3 { font-family: var(--font-anthropic-serif); font-size: 17px; font-weight: 700; line-height: 1.5; margin: 34px 0 var(--cds-gap-md); }
+.yf-rbody h3 { font-family: var(--font-anthropic-serif); font-size: 17px; line-height: 1.5; margin: 34px 0 var(--cds-gap-md); }
 .yf-rbody strong { font-weight: var(--cds-font-weight-medium); }
 .yf-rbody .yf-rtake { list-style: none; padding: var(--cds-pad-lg) var(--cds-pad-lg) var(--cds-pad-lg) calc(var(--cds-pad-lg) + 4px); background: var(--color-bg); border: 1px solid var(--color-border-line); border-left: 4px solid var(--color-accent); border-radius: var(--cds-radius-lg); box-shadow: var(--shadow); }
 .yf-rbody .yf-rtake li { position: relative; padding-left: 1.1em; }
@@ -298,12 +295,10 @@ html.yf-embed .yf section[data-tab] > :first-child:not(.yf-embed-off) { margin-t
 html.yf-embed:not(.yf-embed-ready) .yf { visibility: hidden; }
 .yf-embed-off { display: none !important; }
 /* ---- language switch (js/i18n.mjs) ---- */
-.yf-appbar { flex-wrap: wrap; }
 .yf-lang { display: inline-flex; gap: 2px; padding: 3px; border-radius: 10px; background: var(--color-panel); }
 .yf-lang button { font: 500 12px/1 var(--font-anthropic-sans); padding: 7px 10px; border: 0; border-radius: 8px; background: transparent; color: var(--color-fg-2); cursor: pointer; }
 .yf-lang button:hover { color: var(--color-fg); }
 .yf-lang button[aria-pressed="true"] { background: var(--color-bg); color: var(--color-fg); box-shadow: var(--shadow); }
-html.yf-embed .yf-lang { display: none; }
 /* Chinese text in Chinese fonts */
 :root:lang(zh-Hans) { --font-anthropic-sans: ui-sans-serif, -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif; --font-anthropic-serif: "Songti SC", "Noto Serif SC", "STSong", "SimSun", Georgia, serif; }
 /* English runs longer than Japanese and Chinese: let the project column and the cells of 元素ごとの案件 wrap so the

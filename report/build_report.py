@@ -141,7 +141,7 @@ def li_html(li):
 
 
 def ref_li(li):
-    """a 注・出典 item: [n] label URL — the URL becomes one link (note split the link text of [1])"""
+    """a 注・出典 item: [n] label URL — the URL becomes one link"""
     t = text_of(li).strip()
     m = re.match(r'\[(\d+)\]\s*(.*)$', t, re.S)
     if not m:
@@ -207,7 +207,7 @@ def build(body):
                             imgs.append(k.attrs.get('src'))
                         find_img(k)
             find_img(b)
-            if not imgs:  # note quote block: the supply formula
+            if not imgs:  # a quote block: the supply formula
                 out.append(f'<div class="yf-formula">{cite(text_of(b).strip())}</div>')
                 continue
             fig_no += 1
@@ -230,7 +230,7 @@ def build(body):
                     f'<figcaption>{capd}</figcaption></figure>')
             else:
                 out.append(
-                    f'<figure class="yf-rfig yf-rembed" id="rep-fig{fig_no}" data-embed="{embed}">'
+                    f'<figure class="yf-rfig yf-rembed" id="rep-fig{fig_no}">'
                     f'<div class="yf-rframe dash-skeleton"><iframe title="{html.escape(cap)}" data-src="index.html?embed={embed}" scrolling="no"></iframe></div>'
                     f'<figcaption><span class="c">{capd}</span><button type="button" class="yf-ropen" data-open="{embed}">{UI['open']}</button></figcaption></figure>')
         else:
@@ -239,7 +239,7 @@ def build(body):
 
 
 def md_to_html(md):
-    """the Japanese manuscript (markdown) -> HTML shaped like the note body, so build() treats both alike.
+    """the Japanese manuscript (markdown) -> HTML shaped like the en / zh manuscripts, so build() treats both alike.
     # title / ## / ### headings, blank-line paragraphs, - and 1. lists (an item's own line breaks are
     indented continuation lines), **bold**, ![alt](src) figures, > the formula box, bare URLs become links,
     <!-- comments --> are dropped."""
