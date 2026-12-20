@@ -383,8 +383,9 @@ dash.draw('tl-detail', (el) => {
   const r = f.r;
   const h = document.createElement('h3'); h.textContent = r.title;
   const st = f.track === 'policy' ? null : r.status;
-  if (st) { const b = document.createElement('span'); b.className = 'yf-st ' + st; b.textContent = yfT({ done: '実績', planned: '予定・目標', uncertain: '不確実・未確認', speculative: '見込み（契約前・技術的課題あり）' }[st] || st); h.appendChild(b); }
-  if (r.milestone === 'production') { const pb = document.createElement('span'); pb.className = 'yf-st prod'; pb.textContent = yfT(r.status === 'done' ? '◉ 生産開始' : r.status === 'speculative' ? '◎ 生産開始見込み（契約前・技術的課題あり）' : '◎ 生産開始（予定・目標）'); h.appendChild(pb); }
+  // one tag: a production start is marked as on the 状態 filter, any other event by whether it has happened
+  if (r.milestone === 'production') h.appendChild(window.yfKindTag(r.status === 'done' ? 'prod' : r.status === 'speculative' ? 'prodspec' : 'prodplan'));
+  else if (st) { const b = document.createElement('span'); b.className = 'yf-st ' + st; b.textContent = yfT({ done: '実績', planned: '予定・目標', uncertain: '不確実・未確認' }[st] || st); h.appendChild(b); }
   const meta = document.createElement('p'); meta.className = 'meta';
   const parts = [r.date_label || r.date];
   if (f.track === 'lynas') parts.push(window.yfSiteLabel(r.site), yfT('工程：') + yfT(r.process));

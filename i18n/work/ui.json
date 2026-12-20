@@ -333,7 +333,7 @@
 ],
 "パラメータ（悲観・基本・楽観）": [
 "Parameters (pessimistic, base, optimistic)",
-"参数（悲观・基准・乐观）"
+"参数（悲观・标准・乐观）"
 ],
 "開く": [
 "Open",
@@ -341,7 +341,7 @@
 ],
 "供給源ごとに、楽観・基本・悲観の3行で日本向け比率と各年の稼働率を、＋・−ボタンか数字の入力で変えられます。能力（t/年）は3シナリオ共通なので、1つの欄で変えます。変えた値は、この元素のグラフ・表・感度分析と、「全体」のグラフ・表、脱中国化の達成見込みにすぐ反映されます。変えた欄は色が付き、マウスを重ねると元の前提を表示します。": [
 "For each source, change the share for Japan and the utilization in each year on three rows (optimistic, base, pessimistic) with the + / − buttons or by typing a number. Capacity (t/yr) is common to the three scenarios, so it has one field. Changes are reflected at once in this element's chart, table and sensitivity analysis, in the \"All\" chart and table, and in the outlook for decoupling from China. Changed fields are coloured; hover to see the original assumption.",
-"可按供应来源，在乐观・基准・悲观三行中，用＋・−按钮或输入数字修改面向日本比例和各年开工率。产能（t/年）三种情景通用，因此只有一个输入框。修改后的数值会立即反映在该元素的图表・表格・敏感性分析，以及“全部”的图表・表格和去中国化实现前景中。修改过的输入框会着色，鼠标悬停可显示原始假设。"
+"可按供应来源，在乐观・标准・悲观三行中，用＋・−按钮或输入数字修改面向日本比例和各年开工率。产能（t/年）三种情景通用，因此只有一个输入框。修改后的数值会立即反映在该元素的图表・表格・敏感性分析，以及“全部”的图表・表格和去中国化实现前景中。修改过的输入框会着色，鼠标悬停可显示原始假设。"
 ],
 "上の元素ボタン（Y・Dy・Tb・Sm・NdPr）で元素を選ぶと、その元素の前提を調整できます。元素ごとに調整した結果は、この「全体」のグラフと表にも反映されます。": [
 "Choose an element with the buttons above (Y, Dy, Tb, Sm, NdPr) to adjust its assumptions. Adjustments made per element are also reflected in this \"All\" chart and table.",
@@ -385,11 +385,11 @@
 ],
 "すべての前提を基本シナリオに置いたうえで、1つの供給源の1つの前提（日本向け比率・稼働率・能力）だけを悲観または楽観に変えたとき、需要比が年ごとにどう動くかを示します。基本の線から離れる前提ほど、結果を大きく左右します（離れ方の大きい順に並べています）。最初の「すべて悲観・すべて楽観」は参考です。上の元素ボタンで元素を選ぶと、その元素だけを表示します。点にマウスを重ねると、その年の値を表示します。": [
 "With every assumption at the base scenario, this shows how the share of demand moves year by year when one assumption of one source (share for Japan, utilization or capacity) is set to pessimistic or optimistic. The further an assumption moves from the base line, the more it drives the result (sorted from the largest). The first, \"All pessimistic / all optimistic\", is for reference. Choose an element with the buttons above to show only that element. Hover over a point to see that year's value.",
-"在所有假设均为基准情景的前提下，只将某一供应来源的一项假设（面向日本比例・开工率・产能）改为悲观或乐观时，显示需求比逐年如何变化。偏离基准线越远的假设，对结果影响越大（按偏离程度从大到小排列）。第一项“全部悲观・全部乐观”仅供参考。用上方的元素按钮选择元素，则只显示该元素。鼠标悬停在点上可显示该年的数值。"
+"在所有假设均为标准情景的前提下，只将某一供应来源的一项假设（面向日本比例・开工率・产能）改为悲观或乐观时，显示需求比逐年如何变化。偏离标准线越远的假设，对结果影响越大（按偏离程度从大到小排列）。第一项“全部悲观・全部乐观”仅供参考。用上方的元素按钮选择元素，则只显示该元素。鼠标悬停在点上可显示该年的数值。"
 ],
 "基本": [
 "Base",
-"基准"
+"标准"
 ],
 "悲観に変えたとき": [
 "Set to pessimistic",
@@ -405,11 +405,11 @@
 ],
 "この元素の前提（悲観・基本・楽観）": [
 "Assumptions for this element (pessimistic, base, optimistic)",
-"该元素的假设（悲观・基准・乐观）"
+"该元素的假设（悲观・标准・乐观）"
 ],
 "前提（全元素、悲観・基本・楽観）": [
 "Assumptions (all elements; pessimistic, base, optimistic)",
-"假设（全部元素，悲观・基准・乐观）"
+"假设（全部元素，悲观・标准・乐观）"
 ],
 "非中国供給から見る脱中国化の時期": [
 "When decoupling from China happens, judged from non-Chinese supply",
@@ -489,7 +489,7 @@
 ],
 "悲観〜楽観の幅（点＝基本）": [
 "Pessimistic–optimistic range (dot = base)",
-"悲观〜乐观幅度（点＝基准）"
+"悲观〜乐观幅度（点＝标准）"
 ],
 "予測データを読み込めませんでした。": [
 "Could not load the forecast data.",
@@ -497,7 +497,7 @@
 ],
 "日本向け供給量の年別積み上げ予測（基本シナリオと悲観〜楽観の幅）": [
 "Yearly stacked forecast of supply for Japan (base scenario and pessimistic–optimistic range)",
-"面向日本供应量的年度累计预测（基准情景及悲观〜乐观幅度）"
+"面向日本供应量的年度累计预测（标准情景及悲观〜乐观幅度）"
 ],
 "{y}年": [
 "{y}",
@@ -545,11 +545,11 @@
 ],
 "3シナリオ（中国産を含む）：悲観 {lo} t ／ 基本 {mid} t ／ 楽観 {hi} t": [
 "3 scenarios (incl. Chinese origin): pessimistic {lo} t / base {mid} t / optimistic {hi} t",
-"三种情景（含中国产）：悲观 {lo} t ／ 基准 {mid} t ／ 乐观 {hi} t"
+"三种情景（含中国产）：悲观 {lo} t ／ 标准 {mid} t ／ 乐观 {hi} t"
 ],
 "3シナリオ：悲観 {lo} t ／ 基本 {mid} t ／ 楽観 {hi} t": [
 "3 scenarios: pessimistic {lo} t / base {mid} t / optimistic {hi} t",
-"三种情景：悲观 {lo} t ／ 基准 {mid} t ／ 乐观 {hi} t"
+"三种情景：悲观 {lo} t ／ 标准 {mid} t ／ 乐观 {hi} t"
 ],
 "需要 ": [
 "Demand ",
@@ -605,7 +605,7 @@
 ],
 "元素ごとの日本の年間需要に対する非中国供給の割合（{y0}〜{y1}年、基本シナリオの供給源別の積み上げと悲観〜楽観の幅）": [
 "Non-Chinese supply as a share of Japan's annual demand by element ({y0}–{y1}; base-scenario stack by source and pessimistic–optimistic range)",
-"按元素的非中国供应占日本年需求的比例（{y0}〜{y1}年，基准情景按供应来源累加及悲观〜乐观幅度）"
+"按元素的非中国供应占日本年需求的比例（{y0}〜{y1}年，标准情景按供应来源累加及悲观〜乐观幅度）"
 ],
 "需要 {n} t/年": [
 "Demand {n} t/yr",
@@ -625,11 +625,11 @@
 ],
 "3シナリオの需要比（中国産を含む）：悲観 {lo} ／ 基本 {mid} ／ 楽観 {hi}": [
 "Share of demand in 3 scenarios (incl. Chinese origin): pessimistic {lo} / base {mid} / optimistic {hi}",
-"三种情景的需求比（含中国产）：悲观 {lo} ／ 基准 {mid} ／ 乐观 {hi}"
+"三种情景的需求比（含中国产）：悲观 {lo} ／ 标准 {mid} ／ 乐观 {hi}"
 ],
 "3シナリオの需要比：悲観 {lo} ／ 基本 {mid} ／ 楽観 {hi}": [
 "Share of demand in 3 scenarios: pessimistic {lo} / base {mid} / optimistic {hi}",
-"三种情景的需求比：悲观 {lo} ／ 基准 {mid} ／ 乐观 {hi}"
+"三种情景的需求比：悲观 {lo} ／ 标准 {mid} ／ 乐观 {hi}"
 ],
 "中国産を含む合計 {a} t ＝ {p}": [
 "Total incl. Chinese origin {a} t = {p}",
@@ -669,11 +669,11 @@
 ],
 "{y}年の基本 {p}（{t} t）": [
 "{y} base {p} ({t} t)",
-"{y}年基准 {p}（{t} t）"
+"{y}年标准 {p}（{t} t）"
 ],
 "{y}年：悲観 {a}・基本 {b}・楽観 {c}": [
 "{y}: pessimistic {a}, base {b}, optimistic {c}",
-"{y}年：悲观 {a}・基准 {b}・乐观 {c}"
+"{y}年：悲观 {a}・标准 {b}・乐观 {c}"
 ],
 "{name}：{what}を悲観・楽観に変えたときの需要比の推移": [
 "{name}: share of demand over time when {what} is set to pessimistic / optimistic",
@@ -794,18 +794,6 @@
 "予定・目標": [
 "planned / target",
 "计划・目标"
-],
-"見込み・契約前・技術的課題あり": [
-"expected, pre-contract, technical hurdles",
-"预计・签约前・存在技术难题"
-],
-"稼働・実績あり": [
-"Operating / actual output",
-"运营中・有实绩"
-],
-"計画・建設・探査": [
-"Planning / construction / exploration",
-"规划・建设・勘探"
 ],
 "不確実・未確認": [
 "Uncertain / unconfirmed",
@@ -937,7 +925,7 @@
 ],
 "元素ごとの、日本向け非中国供給の生産開始時期と、需要の100%に届く時期（楽観・基本・悲観、半期単位）": [
 "By element: when non-Chinese supply for Japan starts and when it reaches 100% of demand (optimistic, base, pessimistic; by half-year)",
-"按元素：面向日本的非中国供应投产时间及达到需求100%的时间（乐观・基准・悲观，以半年为单位）"
+"按元素：面向日本的非中国供应投产时间及达到需求100%的时间（乐观・标准・悲观，以半年为单位）"
 ],
 "上": [
 "H1",
@@ -961,11 +949,11 @@
 ],
 "楽観・基本": [
 "Optimistic & base",
-"乐观・基准"
+"乐观・标准"
 ],
 "基本・悲観": [
 "Base & pessimistic",
-"基准・悲观"
+"标准・悲观"
 ],
 "［ ］内は関連する元素です。": [
 "Elements concerned are in [ ].",
@@ -1090,14 +1078,6 @@
 "◉ 生産開始": [
 "◉ Production start",
 "◉ 投产"
-],
-"◎ 生産開始見込み（契約前・技術的課題あり）": [
-"◎ Expected production start (pre-contract / technical hurdles)",
-"◎ 预计投产（签约前・存在技术难题）"
-],
-"◎ 生産開始（予定・目標）": [
-"◎ Production start (planned / target)",
-"◎ 投产（计划・目标）"
 ],
 "工程：": [
 "Process: ",
