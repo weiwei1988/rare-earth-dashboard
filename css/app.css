@@ -86,6 +86,12 @@
 .yf-detail p { margin: 0 0 var(--cds-gap-xs); }
 .yf-st { display: inline-block; font-size: var(--cds-font-size-caption); font-weight: 400; border-radius: 999px; padding: 0 8px; border: 1px solid currentColor; margin-left: var(--cds-gap-xs); }
 .yf-st.done { color: var(--color-ok); } .yf-st.planned { color: var(--color-warn); } .yf-st.uncertain { color: var(--color-fg-muted); border-style: dashed; }
+/* the state of a production start, with the mark of the 状態 filter */
+.yf-st.kind { border-radius: 10px; line-height: 1.6; }
+.yf-pdetail > .yf-flags { margin-top: 7px; }
+.yf-st.risk { color: var(--color-warn); background: color-mix(in srgb, var(--color-warn) 14%, transparent); font-weight: var(--cds-font-weight-medium); }
+.yf-st.kind .gl { margin-right: 5px; vertical-align: -2.5px; }
+.yf-st.prod { color: var(--color-ok); } .yf-st.prodplan, .yf-st.prodspec { color: var(--color-warn); } .yf-st.other { color: var(--color-fg-muted); } .yf-st.prodspec, .yf-st.other { border-style: dashed; }
 .yf-keys { display: flex; flex-wrap: wrap; gap: var(--cds-gap-md); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: var(--cds-gap-xs) 0 var(--cds-gap-sm); }
 .yf-keys i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; vertical-align: -1px; border: 2px solid var(--color-fg-muted); }
 .yf-keys i.f { background: var(--color-fg-muted); }
@@ -119,11 +125,11 @@
 .yf-pcard .nm { font-weight: var(--cds-font-weight-medium); }
 .yf-pcard .ct { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
 .yf-pcard .sm { font-size: var(--cds-font-size-caption); line-height: 1.6; }
-.yf-pcard .gp { font-size: var(--cds-font-size-caption); display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 4px 8px; }
+.yf-pcard .gp { font-size: var(--cds-font-size-caption); display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: 4px; }
 .yf-pcard .gp .grp { display: flex; align-items: baseline; gap: 5px; min-width: 0; line-height: 1.5; color: var(--color-fg-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.yf-pcard .gp .who { grid-column: 1 / -1; font-weight: var(--cds-font-weight-medium); line-height: 1.5; }
+.yf-pcard .gp .who { font-weight: var(--cds-font-weight-medium); line-height: 1.5; }
 .yf-pcard .gp i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; flex: none; transform: translateY(1px); }
-.yf-pcard .gp .yf-st { white-space: nowrap; margin-left: 0; }
+.yf-pcard .gp .yf-st { justify-self: start; margin-left: 0; }
 .yf-pdetail { margin-top: var(--cds-gap-md); }
 .yf-pdetail dl { display: grid; grid-template-columns: 7.5em 1fr; gap: 4px var(--cds-gap-md); margin: var(--cds-gap-sm) 0; font-size: var(--cds-font-size-caption); }
 .yf-pdetail dt { color: var(--color-fg-muted); }
@@ -160,6 +166,8 @@
 .yf-cap-t td { padding: 3px 10px 3px 0; border-bottom: 1px solid var(--color-border-line); vertical-align: top; line-height: 1.6; }
 .yf-cap-t td.v { white-space: nowrap; text-align: right; font-variant-numeric: tabular-nums; font-weight: var(--cds-font-weight-medium); }
 .yf-cap-t td.b { color: var(--color-fg-muted); }
+/* on a phone: flag, capacity and the part for Japan in one line, the basis below */
+@media (max-width: 700px) { .yf-cap-t tr { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; padding: 4px 0; border-bottom: 1px solid var(--color-border-line); } .yf-cap-t td { padding: 0; border: 0; } .yf-cap-t td.b { flex-basis: 100%; } .yf-cap-t td:empty { display: none; } }
 .yf-pcard .yf-flag { font-size: 11px; padding: 0 6px 0 5px; }
 .yf-keys .gl { display: inline-block; margin-right: 4px; vertical-align: -3px; color: var(--color-fg-muted); }
 .yf-pcard .pd { font-size: var(--cds-font-size-caption); }
@@ -179,7 +187,7 @@
 .yf-mx th.yf-mx-eh { text-align: center; white-space: nowrap; }
 .yf-mx th.yf-mx-eh .yf-eldot { margin-right: 4px; }
 .yf-mx th.yf-mx-eh small { display: block; font-weight: 400; color: var(--color-fg-muted); font-size: 10.5px; }
-.yf-mx td.yf-mx-c { text-align: center; vertical-align: middle; padding: 6px 4px; }
+.yf-mx td.yf-mx-c { text-align: center; vertical-align: top; padding: 8px 4px 6px; } /* the flags of a row stand in one line, however much is written below them */
 .yf-mx td.yf-mx-c.empty { color: var(--color-border-strong); }
 .yf-mx td.yf-mx-c.on.done { background: color-mix(in srgb, var(--el) 9%, transparent); }
 /* three kinds, as on the timeline: filled (done), solid outline (scheduled production start), dashed outline (planning stage) */

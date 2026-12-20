@@ -68,27 +68,32 @@ window.yfCapTable = (pid, onlyEls) => {
   // so the timeline, the map card and 元素ごとの案件 list the same figures for a project
   const rows = d.data.filter((r) => r.project === pid && (!filt || window.yfCapIsAgg(r) || hit(r.element)));
   if (!rows.length) return note(yfT(filt ? '関係する元素の能力は、公表値を確認できていません。' : '元素別の能力は、公表値を確認できていません。'));
-  const tbl = document.createElement('table'); tbl.className = 'yf-cap-t';
-  rows.forEach((r) => {
-    const tr = tbl.insertRow();
-    const a = tr.insertCell();
-    a.appendChild(window.yfElFlag(r.element, yfMapElName[r.element] || yfT(r.element), yfCapKind(r)));
-    const b = tr.insertCell(); b.className = 'v';
-    const n = document.createElement('span');
-    n.textContent = typeof r.capacity === 'number' ? d3.format(',')(r.capacity) : String(r.capacity);
-    if (r.jp) { const j = document.createElement('span'); j.className = 'jp'; j.textContent = yfT('日本向け'); b.append(j, ' '); }
-    b.append(n, ' ' + yfT(r.unit));
-    const c = tr.insertCell(); c.className = 'b'; c.append(r.basis + '　');
+  // one line per element: the whole capacity, the part for Japan (rows with jp) beside it, then what each figure is based on
+  const lines = [];
+  rows.filter((r) => !r.jp).forEach((r) => lines.push({ el: r.element, all: r, jp: rows.find((q) => q.jp && q.element === r.element) }));
+  rows.filter((r) => r.jp && !lines.some((ln) => ln.jp === r)).forEach((r) => lines.push({ el: r.element, jp: r }));
+  const anyJp = lines.some((ln) => ln.jp);
+  const basis = (cell, r) => {
+    const d1 = document.createElement('div'); d1.append(r.basis + '　');
     const u = /^https?:\/\//.test(String(r.url || '')) ? r.url : null;
-    if (u) { const l = document.createElement('a'); l.href = u; l.target = '_blank'; l.rel = 'noopener'; l.textContent = r.source; c.appendChild(l); } else c.append(r.source || '');
+    if (u) { const l = document.createElement('a'); l.href = u; l.target = '_blank'; l.rel = 'noopener'; l.textContent = r.source; d1.appendChild(l); } else d1.append(r.source || '');
+    cell.appendChild(d1);
+  };
+  const tbl = document.createElement('table'); tbl.className = 'yf-cap-t';
+  lines.forEach((ln) => {
+    const tr = tbl.insertRow();
+    tr.insertCell().appendChild(window.yfElFlag(ln.el, yfMapElName[ln.el] || yfT(ln.el), yfCapKind(ln.all || ln.jp)));
+    const v = tr.insertCell(); v.className = 'v'; v.textContent = ln.all ? window.yfCapText(ln.all) : '—';
+    if (anyJp) {
+      const q = tr.insertCell(); q.className = 'v jpv';
+      if (ln.jp) { const t = document.createElement('span'); t.className = 'jp'; t.textContent = yfT('日本向け'); q.append(t, ' ' + window.yfCapText(ln.jp)); }
+    }
+    const b = tr.insertCell(); b.className = 'b';
+    [ln.all, ln.jp].forEach((r) => { if (r) basis(b, r); });
   });
   box.appendChild(tbl);
   return box;
 };
-const yfProdKind = { actual: '実績', planned: '予定・目標', speculative: '見込み・契約前・技術的課題あり', unknown: '', none: '' };
-// the label shown after the production start: a project counted as 生産開始（実績あり） (see yfMapKind) says 実績
-const yfProdLabel = (p) => yfT(yfMapKind(p) === 'prod' ? '実績' : yfProdKind[p.prod_kind] || '');
-const yfStName = { done: '稼働・実績あり', planned: '計画・建設・探査', uncertain: '不確実・未確認' };
 // one filter for the world map and 元素ごとの案件: 区分 (yfMap.grps), 状態 (yfMap.sts) and 生産開始 (the timeline's period, yfTL.range)
 window.yfProjOk = (p) => window.yfMap.grps.has(p.group) && window.yfMap.sts.has(yfMapKind(p)) && yfMapInRange(p.id);
 const yfMapVisible = () => {
@@ -349,10 +354,10 @@ dash.draw('map-detail', (el) => {
   const p = P.status === 'ok' ? P.data.find((r) => r.id === window.yfMap.sel) : null;
   if (!p) { const q = document.createElement('p'); q.className = 'yf-muted'; q.style.margin = '0'; q.textContent = yfT('地図の印か下のカードを選ぶと、ここに詳細と関連する出来事を表示します。'); el.appendChild(q); return; }
   const h = document.createElement('h3'); h.style.margin = '0'; h.textContent = p.name;
-  const b = document.createElement('span'); b.className = 'yf-st ' + p.status; b.textContent = yfT(yfStName[p.status] || p.status); h.appendChild(b);
+  h.append(...window.yfProjTags(p, yfMapKind(p)));
   const sm = document.createElement('p'); sm.style.margin = 'var(--cds-gap-xs) 0'; sm.textContent = p.summary;
   const dl = document.createElement('dl');
-  [['所在地', window.yfFlag(p.country) + ' ' + p.region], ['区分', yfT(p.group)], ['日本の関与', p.japan], ['対象元素', p.elements], ['段階', p.stage], ['生産開始', (p.prod_ym || '—') + (yfProdLabel(p) ? '（' + yfProdLabel(p) + '）' : '') + (p.prod_note ? '　' + p.prod_note : '')], ['詳細', p.detail]].forEach(([k, v]) => {
+  [['所在地', window.yfFlag(p.country) + ' ' + p.region], ['区分', yfT(p.group)], ['日本の関与', p.japan], ['対象元素', p.elements], ['段階', p.stage], ['生産開始', (p.prod_ym || '—') + (p.prod_note ? '　' + p.prod_note : '')], ['詳細', p.detail]].forEach(([k, v]) => {
     const dt = document.createElement('dt'); dt.textContent = yfT(k); const dd = document.createElement('dd'); dd.textContent = v; dl.append(dt, dd);
   });
   const dt = document.createElement('dt'); dt.textContent = yfT('出典'); const dd = document.createElement('dd');
@@ -388,14 +393,12 @@ dash.draw('map-cards', (el) => {
   if (!vis.length) { const q = document.createElement('p'); q.className = 'yf-muted'; q.textContent = yfT('絞り込みに当てはまる案件はありません。'); el.appendChild(q); return; }
   vis.forEach((p) => {
     const c = document.createElement('button'); c.type = 'button'; c.className = 'yf-pcard'; c.setAttribute('aria-pressed', String(window.yfMap.sel === p.id));
-    // header, two rows so nothing breaks oddly: ● group and the status tag (kept whole) on the first row,
-    // who is behind the project (Lynas, JOGMEC, trading houses…) across the full width on the second
+    // header: the state of production (and a tag when the present situation is uncertain), then ● group, then who is behind the project (Lynas, JOGMEC, trading houses…)
     const gp = document.createElement('span'); gp.className = 'gp';
     const grp = document.createElement('span'); grp.className = 'grp';
     const dot = document.createElement('i'); dot.style.background = yfGrpColor(p.group);
     grp.append(dot, yfT(p.group));
-    const st = document.createElement('span'); st.className = 'yf-st ' + p.status; st.textContent = yfT(yfStName[p.status]);
-    gp.append(grp, st);
+    gp.append(...window.yfProjTags(p, yfMapKind(p)), grp);
     const whoTxt = window.yfWho(p);
     if (whoTxt && whoTxt !== yfT(p.group)) { const who = document.createElement('span'); who.className = 'who'; who.style.color = yfGrpColor(p.group); who.textContent = whoTxt; gp.appendChild(who); }
     const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = p.name;
@@ -403,9 +406,8 @@ dash.draw('map-cards', (el) => {
     const el2 = yfMapFlags(p);
     const sm = document.createElement('span'); sm.className = 'sm'; sm.textContent = p.summary;
     const pd = document.createElement('span'); pd.className = 'pd';
-    pd.append((p.prod_kind === 'actual' ? '◉ ' : (p.prod_kind === 'planned' || p.prod_kind === 'speculative') ? '◎ ' : '') + yfT('生産開始：'));
+    pd.append(yfT('生産開始：'));
     const pb = document.createElement('b'); pb.textContent = p.prod_ym || '—'; pd.appendChild(pb);
-    if (yfProdLabel(p)) pd.append('（' + yfProdLabel(p) + '）');
     c.append(gp, nm, ct, pd);
     if (p.prod_sub) { const ps = document.createElement('span'); ps.className = 'ct'; ps.textContent = p.prod_sub; c.appendChild(ps); }
     c.append(el2, sm);

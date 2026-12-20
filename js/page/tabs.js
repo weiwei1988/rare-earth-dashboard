@@ -39,6 +39,21 @@ window.yfPct = (x) => Math.round(x * 100) + '%';
 // demand counts as met when the ratio shows as 100% or more, so the tables, the charts and 脱中国化の達成見込み agree
 window.yfMet = (total, dem) => !!dem && Math.round(total / dem * 100) >= 100;
 window.yfElKindCls = { done: '', sched: 'sched', spec: 'spec' };
+// the state of a production start as a tag「◉ 生産開始（実績あり）」, on the project cards and the timeline's detail: the mark and the
+// words are copied from the 状態 filter buttons, so the two always agree. kind: prod / prodplan / prodspec / other (yfMapKind)
+window.yfKindTag = (kind) => {
+  const t = document.createElement('span'), b = document.querySelector(`[data-st="${kind}"]`);
+  t.className = 'yf-st kind ' + kind;
+  if (b) t.append(...b.cloneNode(true).childNodes);
+  return t;
+};
+// a project's tags: the state of its production start, and a second one when its present situation is uncertain
+// (jp_projects.status) — a plant that did start producing may still be at risk today (TREI, SARECO), so the first must not hide it
+window.yfProjTags = (p, kind) => {
+  const tags = [window.yfKindTag(kind)];
+  if (p.status === 'uncertain') { const t = document.createElement('span'); t.className = 'yf-st risk'; t.textContent = yfT('現状：不確実・未確認'); tags.push(t); }
+  return tags;
+};
 // policy_events.kind → flag label
 window.yfKindLabel = (kind) => yfT({ '日本政策': '🇯🇵 政策', '中国規制': '🇨🇳 規制' }[kind] || kind);
 window.yfTabs = window.yfTabs || {};

@@ -43,7 +43,7 @@ const TEXT = {
     cond: '試算。見通し未確定の案件を含む ／ ＊は中国産の迂回輸入分も含む', names: ['サマリウム', 'ジスプロシウム', 'ネオジム等', 'イットリウム', 'テルビウム'] },
   en: { lang: 'en', title: 'Future Rare Earth Supply Simulation', q: 'When will non-Chinese rare earths meet Japan’s demand?', base: 'Base case', range: 'Optimistic–pessimistic', no: 'Not met',
     cond: 'Simulation. Includes projects with uncertain outlook / * also includes re-routed imports of Chinese origin', names: ['Samarium', 'Dysprosium', 'Neodymium etc.', 'Yttrium', 'Terbium'] },
-  zh: { lang: 'zh-Hans', title: '稀土供应未来模拟', q: '非中国产稀土何时能满足日本的需求？', base: '基准情景', range: '乐观〜悲观的范围', no: '未达到',
+  zh: { lang: 'zh-Hans', title: '稀土供应未来模拟', q: '非中国产稀土何时能满足日本的需求？', base: '标准情景', range: '乐观〜悲观的范围', no: '未达到',
     cond: '模拟结果。含前景未定的项目 ／ ＊另含中国产迂回进口部分', names: ['钐', '镝', '钕等', '钇', '铽'] },
 };
 const T = TEXT[new URLSearchParams(location.search).get('lang')] || TEXT.ja;

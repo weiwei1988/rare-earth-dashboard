@@ -37,7 +37,7 @@ UI = {
 FIGS_T = {
     'en': {1: 'Figure 1: Projected stock of yttrium oxide', 2: 'Figure 2: Timeline of projects under way in 2025–2029',
            3: 'Figure 3: Rare earth events in 2025–2029', 4: 'Figure 4: Project locations (2025–2029)',
-           5: 'Figure 5: Planned supply capacity by element and current production start dates', 6: 'Figure 6: Supply forecast by element, 2026–2032',
+           5: 'Figure 5: Planned supply capacity by element and current SOP dates', 6: 'Figure 6: Supply forecast by element, 2026–2032',
            7: 'Figure 7: Outlook for decoupling from China by element, 2026–2032',
            8: 'Figure 8: Supply forecast by element, 2026–2032 (excluding re-routed Chinese supply and projects with uncertain outlook)',
            9: 'Figure 9: Outlook for decoupling from China by element, 2026–2032 (excluding re-routed Chinese supply and projects with uncertain outlook)'},
