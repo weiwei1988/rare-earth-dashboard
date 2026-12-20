@@ -89,6 +89,7 @@
 /* the state of a production start, with the mark of the 状態 filter */
 .yf-st.kind { border-radius: 10px; line-height: 1.6; }
 .yf-pdetail > .yf-flags { margin-top: 7px; }
+.yf-st.risk { color: var(--color-warn); background: color-mix(in srgb, var(--color-warn) 14%, transparent); font-weight: var(--cds-font-weight-medium); }
 .yf-st.kind .gl { margin-right: 5px; vertical-align: -2.5px; }
 .yf-st.prod { color: var(--color-ok); } .yf-st.prodplan, .yf-st.prodspec { color: var(--color-warn); } .yf-st.other { color: var(--color-fg-muted); } .yf-st.prodspec, .yf-st.other { border-style: dashed; }
 .yf-keys { display: flex; flex-wrap: wrap; gap: var(--cds-gap-md); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: var(--cds-gap-xs) 0 var(--cds-gap-sm); }

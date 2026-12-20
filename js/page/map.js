@@ -354,7 +354,7 @@ dash.draw('map-detail', (el) => {
   const p = P.status === 'ok' ? P.data.find((r) => r.id === window.yfMap.sel) : null;
   if (!p) { const q = document.createElement('p'); q.className = 'yf-muted'; q.style.margin = '0'; q.textContent = yfT('地図の印か下のカードを選ぶと、ここに詳細と関連する出来事を表示します。'); el.appendChild(q); return; }
   const h = document.createElement('h3'); h.style.margin = '0'; h.textContent = p.name;
-  h.appendChild(window.yfKindTag(yfMapKind(p)));
+  h.append(...window.yfProjTags(p, yfMapKind(p)));
   const sm = document.createElement('p'); sm.style.margin = 'var(--cds-gap-xs) 0'; sm.textContent = p.summary;
   const dl = document.createElement('dl');
   [['所在地', window.yfFlag(p.country) + ' ' + p.region], ['区分', yfT(p.group)], ['日本の関与', p.japan], ['対象元素', p.elements], ['段階', p.stage], ['生産開始', (p.prod_ym || '—') + (p.prod_note ? '　' + p.prod_note : '')], ['詳細', p.detail]].forEach(([k, v]) => {
@@ -393,12 +393,12 @@ dash.draw('map-cards', (el) => {
   if (!vis.length) { const q = document.createElement('p'); q.className = 'yf-muted'; q.textContent = yfT('絞り込みに当てはまる案件はありません。'); el.appendChild(q); return; }
   vis.forEach((p) => {
     const c = document.createElement('button'); c.type = 'button'; c.className = 'yf-pcard'; c.setAttribute('aria-pressed', String(window.yfMap.sel === p.id));
-    // header: the state of production, then ● group, then who is behind the project (Lynas, JOGMEC, trading houses…)
+    // header: the state of production (and a tag when the present situation is uncertain), then ● group, then who is behind the project (Lynas, JOGMEC, trading houses…)
     const gp = document.createElement('span'); gp.className = 'gp';
     const grp = document.createElement('span'); grp.className = 'grp';
     const dot = document.createElement('i'); dot.style.background = yfGrpColor(p.group);
     grp.append(dot, yfT(p.group));
-    gp.append(window.yfKindTag(yfMapKind(p)), grp);
+    gp.append(...window.yfProjTags(p, yfMapKind(p)), grp);
     const whoTxt = window.yfWho(p);
     if (whoTxt && whoTxt !== yfT(p.group)) { const who = document.createElement('span'); who.className = 'who'; who.style.color = yfGrpColor(p.group); who.textContent = whoTxt; gp.appendChild(who); }
     const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = p.name;
