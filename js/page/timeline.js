@@ -137,7 +137,8 @@ dash.draw('tl-chart', {
     const W = el.clientWidth || 800;
     const narrow = W < 560;
     // left label column sized to the longest lane name (capped at 45% of the width)
-    let labelW = 0;
+    // narrow (phone): a slim column beside the chart, so a name and its markers share one row like on wider screens
+    let labelW = Math.round(Math.min(110, W * 0.3));
     if (!narrow) {
       const tmp = m.svg.append('text').attr('class', 'lane-label').style('visibility', 'hidden');
       let mx = 0;
@@ -149,14 +150,38 @@ dash.draw('tl-chart', {
     // the x scale as it will be drawn (same zoom), to find production markers that would sit on top of each other
     const xPre = ((m.lastRange !== s.range || m.lastW !== W) ? d3.zoomIdentity : m.t)
       .rescaleX(d3.scaleUtc().domain(yfTLRanges[s.range].map(window.yfParseDate)).range([labelW + 8, W - 12]));
+    // element flags above the production markers: each group (one marker's flags) goes on the lowest row where it fits
+    // without touching the group before it or running off the right edge, otherwise on a new row above. Narrow screens
+    // need the extra rows; without them the groups were pushed into one another at the right edge.
+    const flagText = (e) => (e === 'HRE' ? 'HRE' : e === 'NdFeB' ? yfT('NdFeB磁石') : (yfElName[e] || e));
+    const flagLen = new Map();
+    const measureFlag = (e) => {
+      if (!flagLen.has(e)) { const t = m.svg.append('text').style('font-size', '10px').style('font-weight', 'var(--cds-font-weight-medium)').style('visibility', 'hidden').text(flagText(e)); flagLen.set(e, ((t.node().getComputedTextLength && t.node().getComputedTextLength()) || 10) + 16); t.remove(); }
+      return flagLen.get(e);
+    };
+    const flagRowH = 15;
+    const placeFlags = (ln, xf) => {
+      const ends = [], out = new Map();
+      ln.items.filter((i) => i.r.milestone === 'production' && yfEls(i.r.elements).length).sort((a, b) => a.d - b.d).forEach((it) => {
+        const px = xf(it.d);
+        if (px < labelW + 4 || px > W - 2) return;
+        const ws = yfEls(it.r.elements).map(measureFlag), total = ws.reduce((a, w) => a + w + 2, 0) - 2;
+        const want = Math.max(px - total / 2, labelW + 6);
+        let k = ends.findIndex((end) => Math.max(want, end + 3) + total <= W - 4);
+        let fx;
+        if (k < 0) { k = ends.length; fx = Math.min(want, W - 4 - total); } else fx = Math.max(want, ends[k] + 3);
+        ends[k] = fx + total;
+        out.set(it.key, { fx, k, total });
+      });
+      return { out, rows: Math.max(1, ends.length) };
+    };
     let y = top; const rows = [];
     let lastSec = null;
     lanes.forEach((ln) => {
       if (ln.sec !== lastSec) { rows.push({ type: 'sec', y, label: ln.sec }); y += secH; lastSec = ln.sec; }
-      if (narrow) { rows.push({ type: 'nlabel', y, label: ln.label, tag: ln.tag, el: ln.id.startsWith('e:') ? ln.id.slice(2) : null }); y += 14; }
       // same height for every lane, with room above the markers for the element flags
       // room above the markers for the element flags; 元素別 has no flags (the lane already says the element)
-      const ex = s.group === 'element' ? 0 : 16;
+      const ex = s.group === 'element' ? 0 : 16 + (placeFlags(ln, xPre).rows - 1) * flagRowH;
       // production markers (◉ / ◎) closer than a marker's width go on extra levels below, so none hides another;
       // the lane grows by one step per extra level. Other events stay on the first level.
       const lv = new Map(), lastX = [];
@@ -178,16 +203,34 @@ dash.draw('tl-chart', {
     // lane backgrounds and labels
     rows.forEach((r, i) => {
       if (r.type === 'sec') { svg.append('text').attr('class', 'sec-label').attr('x', 4).attr('y', r.y + 16).text(r.label); svg.append('line').attr('x1', 0).attr('x2', W).attr('y1', r.y + 2).attr('y2', r.y + 2).style('stroke', 'var(--color-border-line)'); }
-      // element lanes (Lynas 元素別) start with a dot in the element's theme colour
-      if (r.type === 'nlabel') {
-        if (r.el) svg.append('circle').attr('cx', 12).attr('cy', r.y + 7).attr('r', 4).style('fill', window.yfElColor(r.el));
-        const nt = svg.append('text').attr('class', 'lane-label').attr('x', r.el ? 20 : 8).attr('y', r.y + 11).style('fill', 'var(--color-fg-muted)');
-        if (r.tag) nt.append('tspan').style('fill', r.tag[1]).style('font-weight', 'var(--cds-font-weight-medium)').text(r.tag[0] + ' ');
-        nt.append('tspan').text(r.label);
-      }
       if (r.type === 'lane') {
         svg.append('rect').attr('x', 0).attr('y', r.y).attr('width', W).attr('height', laneH + r.ex + r.exB).style('fill', i % 2 ? 'transparent' : 'var(--color-panel)').style('opacity', 0.6);
-        if (!narrow) {
+        if (narrow) {
+          // phone: the name only, in its group's colour (the group name itself is left out for room); cut with 「…」 to fit
+          const elLane = r.ln.id.startsWith('e:') ? r.ln.id.slice(2) : null, cy = r.y + r.ex + laneH / 2;
+          if (elLane) svg.append('circle').attr('cx', 9).attr('cy', cy).attr('r', 3.5).style('fill', window.yfElColor(elLane));
+          const lx = elLane ? 16 : 4;
+          // up to two lines: the first breaks before a bracket or at a space where it can, otherwise at any character;
+          // the second is cut with 「…」 when the name is still longer
+          const t = svg.append('text').attr('class', 'lane-label').attr('x', lx).style('font-size', '10.5px')
+            .style('fill', r.ln.tag ? r.ln.tag[1] : 'var(--color-fg-muted)').text(r.ln.label);
+          const room = labelW - lx - 2, len = () => (t.node().getComputedTextLength ? t.node().getComputedTextLength() : 0);
+          if (len() > room) {
+            const full = r.ln.label;
+            let n = full.length;
+            do { n--; t.text(full.slice(0, n)); } while (n > 1 && len() > room);
+            // break before an opening bracket or after a space when one is near the end of the first line
+            const br = Math.max(full.lastIndexOf('（', n), full.lastIndexOf('(', n), full.lastIndexOf(' ', n));
+            if (br > 3) n = br;
+            t.text(null);
+            t.append('tspan').attr('x', lx).attr('y', cy - 2).text(full.slice(0, n).trim());
+            const t2 = t.append('tspan').attr('x', lx).attr('y', cy + 10).text(full.slice(n).trim());
+            let rest = full.slice(n).trim();
+            while (t2.node().getComputedTextLength() > room && rest.length > 1) { rest = rest.slice(0, -1); t2.text(rest + '…'); }
+            if (rest !== full.slice(n).trim()) t.append('title').text(full);
+          } else t.attr('y', cy + 4);
+          if (s.focusProject && r.ln.id === 'j:' + s.focusProject) t.style('font-weight', 'var(--cds-font-weight-medium)');
+        } else {
           const elLane = r.ln.id.startsWith('e:') ? r.ln.id.slice(2) : null;
           if (elLane) svg.append('circle').attr('cx', 12).attr('cy', r.y + r.ex + laneH / 2).attr('r', 4).style('fill', window.yfElColor(elLane));
           // group tag (Lynas / JOGMEC・商社) first, in the group colour, then the project name
@@ -219,7 +262,10 @@ dash.draw('tl-chart', {
     const today = new Date();
     if (x(today) > labelW && x(today) < W) {
       grid.append('line').attr('x1', x(today)).attr('x2', x(today)).attr('y1', top - 2).attr('y2', H - bottom).style('stroke', 'var(--cds-chart-reference)').style('stroke-dasharray', '4 3').style('stroke-width', 1.5);
-      grid.append('text').attr('x', x(today) + 4).attr('y', top + 10).style('fill', 'var(--cds-text-secondary)').style('font-size', 'var(--cds-font-size-caption)').text(yfT('今日'));
+      const tt = grid.append('text').attr('x', x(today) + 4).attr('y', top + 10).style('fill', 'var(--cds-text-secondary)').style('font-size', 'var(--cds-font-size-caption)').text(yfT('今日'));
+      // 「今日」 moves to the left of its line when it would sit on a section name (narrow screens put those across the chart)
+      const hits = () => { const b = tt.node().getBBox(); return svg.selectAll('.sec-label').nodes().some((n) => { const o = n.getBBox(); return b.x < o.x + o.width && o.x < b.x + b.width && b.y < o.y + o.height && o.y < b.y + b.height; }); };
+      if (tt.node().getBBox && hits()) { tt.attr('x', x(today) - 4).attr('text-anchor', 'end'); if (hits()) tt.attr('x', x(today) + 4).attr('text-anchor', 'start').attr('y', top - 16); }
     }
     // events
     const g = svg.append('g').attr('clip-path', 'url(#yf-tl-clip)');
@@ -288,23 +334,15 @@ dash.draw('tl-chart', {
     const pf = svg.append('g').attr('clip-path', 'url(#yf-tl-clip)').style('pointer-events', 'none');
     rows.filter((r) => r.type === 'lane' && r.ex).forEach((r) => {
       const cy = r.y + r.ex + laneH / 2;
-      let prevEnd = -Infinity;
-      r.ln.items.filter((i) => i.r.milestone === 'production').sort((a, b) => a.d - b.d).forEach((it) => {
-        const els = yfEls(it.r.elements);
-        if (!els.length) return;
-        const px = x(it.d);
-        if (px < labelW + 4 || px > W - 2) return;
+      const maxK = Math.round((r.ex - 16) / flagRowH), placed = placeFlags(r.ln, x).out;
+      r.ln.items.filter((i) => placed.has(i.key)).forEach((it) => {
+        const els = yfEls(it.r.elements), px = x(it.d), pl = placed.get(it.key), total = pl.total;
+        let fx = pl.fx;
+        const fy = cy - 25 - Math.min(pl.k, maxK) * flagRowH;
         const g2 = pf.append('g');
-        const parts = els.map((e) => {
-          const t = g2.append('text').style('font-size', '10px').style('font-weight', 'var(--cds-font-weight-medium)').text(e === 'HRE' ? 'HRE' : e === 'NdFeB' ? yfT('NdFeB磁石') : (yfElName[e] || e));
-          const len = t.node().getComputedTextLength ? t.node().getComputedTextLength() : 0;
-          return { t, e, w: (len || 10) + 16 };
-        });
-        const total = parts.reduce((a, p) => a + p.w + 2, 0) - 2;
-        let fx = Math.min(Math.max(px - total / 2, prevEnd + 3, labelW + 6), W - 4 - total);
-        const fy = cy - 25;
-        // a marker on a lower level always gets a leader line up to its flags
-        if (Math.abs(fx - (px - total / 2)) > 1 || (r.lv.get(it.key) || 0) > 0) g2.insert('line', ':first-child').attr('x1', px).attr('x2', Math.min(Math.max(px, fx + 4), fx + total - 4)).attr('y1', cy + (r.lv.get(it.key) || 0) * stepY - 9).attr('y2', fy + 13)
+        const parts = els.map((e) => ({ t: g2.append('text').style('font-size', '10px').style('font-weight', 'var(--cds-font-weight-medium)').text(flagText(e)), e, w: measureFlag(e) }));
+        // a marker on a lower level, or flags moved aside or up a row, get a leader line up to the flags
+        if (Math.abs(fx - (px - total / 2)) > 1 || pl.k > 0 || (r.lv.get(it.key) || 0) > 0) g2.insert('line', ':first-child').attr('x1', px).attr('x2', Math.min(Math.max(px, fx + 4), fx + total - 4)).attr('y1', cy + (r.lv.get(it.key) || 0) * stepY - 9).attr('y2', fy + 13)
           .style('stroke', 'var(--color-fg-muted)').style('stroke-width', 1);
         const done = it.r.status === 'done', sel = s.sel === it.key;
         parts.forEach((p) => {
@@ -318,7 +356,6 @@ dash.draw('tl-chart', {
           p.t.attr('x', fx + 11).attr('y', fy + 10).style('fill', 'var(--color-fg)');
           fx += p.w + 2;
         });
-        prevEnd = fx - 2;
       });
     });
     if (s.group !== 'element' && selPos && selPos.it.r.milestone !== 'production' && selPos.x > labelW && selPos.x < W) {

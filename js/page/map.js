@@ -115,10 +115,13 @@ window.yfMapPick = yfMapPick;
 // always-on project notes, placed in screen space so they never overlap each other or the markers
 const yfMapLabels = (svg, pts, W, H) => {
   const narrow = W < 700, fs = narrow ? 9.5 : W < 1100 ? 10 : 11, lh = fs + 3, pad = 4; // a size smaller on mid-width maps, where the notes are crowded
+  // vis: every marker on screen; the notes keep clear of all of them. On a phone the map is too small for every
+  // project's note, so only the chosen project gets one (the cards below list them all)
   const vis = pts.filter((o) => o.x >= -4 && o.x <= W + 4 && o.y >= -4 && o.y <= H + 4);
+  const noted = W >= 560 ? vis : vis.filter((o) => o.sel);
   const layer = svg.append('g').attr('class', 'yf-map-notes');
   const lines = layer.append('g'), boxes = layer.append('g');
-  const items = vis.map((o) => {
+  const items = noted.map((o) => {
     const p = o.p;
     // wide: name / country・stage｜who is behind it (Lynas, JOGMEC, trading houses…) / production start — three rows,
     // so the notes are no taller than before

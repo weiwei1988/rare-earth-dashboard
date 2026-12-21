@@ -400,7 +400,7 @@ dash.draw('fc-share', (el) => {
   // its own hatch pattern: the one in the per-element chart sits in a hidden panel while 全体 is shown
   svg.append('defs').append('pattern').attr('id', 'yf-sh-cnhatch').attr('width', 6).attr('height', 6).attr('patternUnits', 'userSpaceOnUse').attr('patternTransform', 'rotate(45)')
     .call((pt) => { pt.append('rect').attr('width', 6).attr('height', 6).style('fill', yfFCCNCol).style('opacity', 0.35); pt.append('line').attr('x1', 0).attr('x2', 0).attr('y1', 0).attr('y2', 6).style('stroke', 'var(--color-bad)').style('stroke-width', 2); });
-  m.t = yfFCLegend(svg, W, 4, anyCN && 'url(#yf-sh-cnhatch)') + (narrow ? 26 : 22);
+  m.t = yfFCLegend(svg, W, 4, anyCN && 'url(#yf-sh-cnhatch)') + (narrow ? 40 : 22); // narrow: room for 「需要100%」 above the first name line
   // narrow screens put the element name and its demand on a header line above the bars;
   // the demand follows the name's measured width, and drops to a second line when it does not fit
   const measure = (txt, bold) => {
@@ -535,7 +535,7 @@ dash.draw('fc-share', (el) => {
     if (a > segTop) svg.append('line').attr('x1', x(1)).attr('x2', x(1)).attr('y1', segTop).attr('y2', a).style('stroke', 'var(--color-bad)').style('stroke-dasharray', '5 3').style('stroke-width', 1.5);
     segTop = Math.max(segTop, b);
   });
-  svg.append('text').attr('x', x(1) + 4).attr('y', m.t - 1).style('fill', 'var(--color-bad)').style('font-size', '10px').text(yfT('需要100%'));
+  svg.append('text').attr('x', x(1) + 4).attr('y', narrow ? m.t - 14 : m.t - 1).style('fill', 'var(--color-bad)').style('font-size', '10px').text(yfT('需要100%'));
 });
 document.querySelectorAll('#fc-share-dem [data-dem]').forEach((inp) => inp.addEventListener('input', () => {
   const v = inp.value.trim();

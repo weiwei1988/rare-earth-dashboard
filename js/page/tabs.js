@@ -54,6 +54,19 @@ window.yfProjTags = (p, kind) => {
   if (p.status === 'uncertain') { const t = document.createElement('span'); t.className = 'yf-st risk'; t.textContent = yfT('現状：不確実・未確認'); tags.push(t); }
   return tags;
 };
+// an svg text that would run past maxW: first a smaller font (down to minPx), then the end cut with 「…」; the full text stays
+// as a tooltip. For the one-line labels of the narrow (phone) charts
+window.yfFitText = (t, maxW, minPx = 9.5) => {
+  const n = t.node(), len = () => (n.getComputedTextLength ? n.getComputedTextLength() : 0);
+  if (!len() || len() <= maxW) return;
+  const full = n.textContent;
+  let px = parseFloat(getComputedStyle(n).fontSize) || 12;
+  while (len() > maxW && px > minPx) { px = Math.max(minPx, px - 0.5); t.style('font-size', px + 'px'); }
+  const last = n.lastChild && n.lastChild.nodeType === 1 ? d3.select(n.lastChild) : t; // the tspan with the name, when there is one
+  let s = last.text();
+  while (len() > maxW && s.length > 2) { s = s.slice(0, -1); last.text(s + '…'); }
+  if (len() > 0 && s !== full) t.append('title').text(full);
+};
 // policy_events.kind → flag label
 window.yfKindLabel = (kind) => yfT({ '日本政策': '🇯🇵 政策', '中国規制': '🇨🇳 規制' }[kind] || kind);
 window.yfTabs = window.yfTabs || {};
