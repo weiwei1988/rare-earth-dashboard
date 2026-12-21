@@ -168,7 +168,8 @@ dash.draw('mx-time', (el) => {
   let H = axisH;
   data.forEach((g) => { H += headH + g.rows.length * rowH + gapH; });
   const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H)
-    .attr('role', 'img').attr('aria-label', yfT('元素ごとの、日本向け非中国供給の生産開始時期と、需要の100%に届く時期（楽観・基本・悲観、半期単位）'));
+    // narrow: a group, so the focusable rows inside stay reachable for screen readers (an img hides its children)
+    .attr('role', narrow ? 'group' : 'img').attr('aria-label', yfT('元素ごとの、日本向け非中国供給の生産開始時期と、需要の100%に届く時期（楽観・基本・悲観、半期単位）'));
   // axis: years on top, 上 / 下 below; alternate shading per year
   yfMXYears.forEach((yy, i) => {
     svg.append('rect').attr('x', sx(i * 2)).attr('y', axisH - 4).attr('width', sw * 2).attr('height', H - axisH + 4).style('fill', i % 2 ? 'transparent' : 'var(--color-panel)').style('opacity', 0.6);
@@ -197,7 +198,7 @@ dash.draw('mx-time', (el) => {
     : k === 'lofdal' || k === 'carina' ? window.yfFCCol(k) : 'var(--color-ok)');
   const ink = (k) => (k === 'mp' ? 'color-mix(in srgb, ' + dash.colors[1] + ' 80%, var(--color-fg))' : k === 'carina' ? 'color-mix(in srgb, ' + dash.colors[4] + ' 80%, var(--color-fg))' : col(k));
   const tip = narrow ? d3.select(el).append('div').attr('class', 'yf-tip').style('display', 'none') : null;
-  let tipFor = null;
+  let tipFor = null, byPointer = false;
   let y = axisH;
   data.forEach((g) => {
     svg.append('circle').attr('cx', 6).attr('cy', y + 11).attr('r', 4.5).style('fill', window.yfElColor(g.e));
@@ -234,17 +235,29 @@ dash.draw('mx-time', (el) => {
       }
       // keep the labels from running into each other or off the chart: a label that would collide drops one line
       if (narrow) {
-        // phone: no text under the band; a tap (or hover) on the row shows the three scenarios
+        // phone: no text under the band; a tap, hover or keyboard focus on the row shows the three scenarios.
+        // The row is a focusable button whose label is the same text, so a keyboard or screen reader gets it too.
         const lines = [r.label, ...parts.map((p) => p.t)];
-        svg.append('rect').attr('x', 0).attr('y', y).attr('width', W).attr('height', rowH).style('fill', 'transparent').style('cursor', 'pointer')
-          .on('pointerenter click', (ev) => {
-            if (ev.type === 'pointerenter' && ev.pointerType !== 'mouse') return; // a touch shows it on the click that follows
-            if (ev.type === 'click' && tipFor === r && tip.style('display') !== 'none') { tip.style('display', 'none'); return; }
-            tipFor = r; tip.style('display', null).html('');
-            lines.forEach((t, i) => tip.append('div').style('font-weight', i ? null : 'var(--cds-font-weight-medium)').style('white-space', 'normal').text(t));
-            const tw = Math.min(tip.node().offsetWidth, W);
-            tip.style('left', Math.max(0, Math.min(mx - tw / 2, W - tw)) + 'px').style('top', (by + bh + 6) + 'px');
-          }).on('pointerleave', (ev) => { if (ev.pointerType === 'mouse') tip.style('display', 'none'); });
+        const show = () => {
+          tipFor = r; tip.style('display', null).html('');
+          lines.forEach((t, i) => tip.append('div').style('font-weight', i ? null : 'var(--cds-font-weight-medium)').style('white-space', 'normal').text(t));
+          const tw = Math.min(tip.node().offsetWidth, W);
+          tip.style('left', Math.max(0, Math.min(mx - tw / 2, W - tw)) + 'px').style('top', (by + bh + 6) + 'px');
+        };
+        const hide = () => tip.style('display', 'none');
+        const shown = () => tipFor === r && tip.style('display') !== 'none';
+        svg.append('rect').attr('class', 'yf-mx-row').attr('x', 0).attr('y', y).attr('width', W).attr('height', rowH).style('fill', 'transparent').style('cursor', 'pointer')
+          .attr('tabindex', 0).attr('role', 'button').attr('aria-label', lines.join('、'))
+          .on('pointerenter', (ev) => { if (ev.pointerType === 'mouse') show(); }) // a touch shows it on the click that follows
+          // a tap or click also focuses the row: that focus must not show it, or the click right after would hide it again
+          .on('pointerdown', () => { byPointer = true; })
+          .on('click', () => { byPointer = false; if (shown()) hide(); else show(); })
+          .on('focus', () => { if (!byPointer) show(); }).on('blur', () => { byPointer = false; hide(); })
+          .on('keydown', (ev) => {
+            if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); if (shown()) hide(); else show(); }
+            else if (ev.key === 'Escape') hide();
+          })
+          .on('pointerleave', (ev) => { if (ev.pointerType === 'mouse' && document.activeElement !== ev.currentTarget) hide(); });
         y += rowH;
         return;
       }
