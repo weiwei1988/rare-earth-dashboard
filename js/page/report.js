@@ -97,7 +97,15 @@ if (yfEmbedId && window.yfEmbeds[yfEmbedId]) {
     f.style.transform = k === 1 ? '' : `scale(${k})`;
     if (f.yfH) { f.style.height = f.yfH + 'px'; f.parentElement.style.height = Math.ceil(f.yfH * k) + 'px'; }
   };
-  const fitRO = new ResizeObserver((ents) => ents.forEach((en) => fit(en.target.firstElementChild)));
+  // A frame's size is set in the next frame, not inside the observer: changing the size of an observed element from its own
+  // ResizeObserver callback (and so the figure window inside it, which watches its own size) makes the browser report
+  // "ResizeObserver loop completed with undelivered notifications"
+  const fitLater = new Set();
+  let fitFrame = 0;
+  const fitRO = new ResizeObserver((ents) => {
+    ents.forEach((en) => fitLater.add(en.target.firstElementChild));
+    if (!fitFrame) fitFrame = requestAnimationFrame(() => { fitFrame = 0; fitLater.forEach(fit); fitLater.clear(); });
+  });
   frames.forEach((f) => { fit(f); fitRO.observe(f.parentElement); });
   // load a figure window when it comes near the screen
   const load = (f) => { if (!f.src) f.src = f.dataset.src + '&lang=' + (window.yfLang || 'ja'); };
