@@ -135,7 +135,7 @@ const yfMXTimeRows = () => {
         return { y, h: null };
       };
       const k = src.startsWith('Lynas') ? 'lynas' : src.startsWith('MP') ? 'mp' : src.startsWith('Caremag') ? 'caremag' : src.startsWith('Lofdal') ? 'lofdal' : src.startsWith('Carina') ? 'carina' : 'other';
-      rows.push({ label: yfT(src.replace('（日本向け）', '')) + yfT('：日本向けの生産開始'), k, opt: when('楽観'), mid: when('基本'), pes: when('悲観') });
+      rows.push({ label: yfT(src.replace('（日本向け）', '')) + yfT('：日本向けの生産開始'), short: yfT(src.replace('（日本向け）', '')), k, opt: when('楽観'), mid: when('基本'), pes: when('悲観') });
     });
     const d = dem(e);
     if (d) {
@@ -143,7 +143,7 @@ const yfMXTimeRows = () => {
       const fr = F.data.filter((x) => x.element === e);
       const withCN = fr.some((x) => x.cn > 0);
       const when = (sc) => { const y = yfMXYears.find((yy) => { const r = fr.find((x) => x.scenario === sc && x.year === String(yy)); return r && window.yfMet(r.total + (r.cn || 0), d); }); return y ? { y, h: null } : null; };
-      rows.push({ label: yfT(withCN ? '供給（中国産迂回分を含む）が需要の100%に届く' : '非中国の供給が需要の100%に届く'), k: 'dem', opt: when('楽観'), mid: when('基本'), pes: when('悲観') });
+      rows.push({ label: yfT(withCN ? '供給（中国産迂回分を含む）が需要の100%に届く' : '非中国の供給が需要の100%に届く'), short: yfT('需要100%'), k: 'dem', opt: when('楽観'), mid: when('基本'), pes: when('悲観') });
     }
     out.push({ e, dem: d, rows });
   });
@@ -154,13 +154,17 @@ dash.draw('mx-time', (el) => {
   el.classList.remove('dash-skeleton');
   el.replaceChildren();
   if (!data) { el.textContent = yfT('前提データを読み込めませんでした。'); return; }
-  const W = el.clientWidth || 800, narrow = W < 640;
+  const W = el.clientWidth || 800, narrow = W < 860; // below this the 280px name column leaves too little room for the years
   const nSlots = yfMXYears.length * 2 + 1; // the half-years + "not by the last year"
-  const labW = narrow ? 0 : 280, x0 = labW + 8, x1 = W - 6, sw = (x1 - x0) / nSlots;
+  // narrow (phone): a slim name column beside the chart, like on wider screens; each row is only the band and the dot,
+  // and the exact half-years come up when the row is tapped. The last slot (「届かない」) is wider there, for its heading.
+  const labW = narrow ? Math.round(Math.min(96, W * 0.27)) : 280, x0 = labW + 8, x1 = W - 6;
+  const lastW = narrow ? 34 : 0, sw = (x1 - x0 - lastW) / (nSlots - (narrow ? 1 : 0));
   const sx = (i) => x0 + i * sw;
+  const sEnd = (i) => (narrow && i === nSlots - 1 ? x1 : sx(i) + sw);
   // a timing → [first slot, last slot] (a whole year covers both halves; "not by 2030" is the last slot)
   const span = (t) => (!t ? [nSlots - 1, nSlots - 1] : t.h == null ? [yfMXHalf(t.y, 0), yfMXHalf(t.y, 1)] : [yfMXHalf(t.y, t.h), yfMXHalf(t.y, t.h)]);
-  const rowH = narrow ? 50 : 40, headH = 22, gapH = 12, axisH = 34;
+  const rowH = narrow ? 24 : 40, headH = 22, gapH = 12, axisH = 34;
   let H = axisH;
   data.forEach((g) => { H += headH + g.rows.length * rowH + gapH; });
   const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H)
@@ -168,15 +172,32 @@ dash.draw('mx-time', (el) => {
   // axis: years on top, 上 / 下 below; alternate shading per year
   yfMXYears.forEach((yy, i) => {
     svg.append('rect').attr('x', sx(i * 2)).attr('y', axisH - 4).attr('width', sw * 2).attr('height', H - axisH + 4).style('fill', i % 2 ? 'transparent' : 'var(--color-panel)').style('opacity', 0.6);
-    svg.append('text').attr('x', sx(i * 2) + sw).attr('y', 12).attr('text-anchor', 'middle').style('font-size', 'var(--cds-font-size-caption)').style('fill', 'var(--color-fg)').style('font-weight', 'var(--cds-font-weight-medium)').text(yy);
-    ['上', '下'].forEach((hh, h) => svg.append('text').attr('x', sx(i * 2 + h) + sw / 2).attr('y', 26).attr('text-anchor', 'middle').style('font-size', '10px').style('fill', 'var(--cds-text-secondary)').text(yfT(hh)));
+    // narrow: the years as 「'26」 (four digits do not fit two half-year slots)
+    svg.append('text').attr('x', sx(i * 2) + sw).attr('y', 12).attr('text-anchor', 'middle').style('font-size', narrow ? '10.5px' : 'var(--cds-font-size-caption)').style('fill', 'var(--color-fg)').style('font-weight', 'var(--cds-font-weight-medium)').text(narrow ? "'" + String(yy).slice(2) : yy);
+    if (!narrow) ['上', '下'].forEach((hh, h) => svg.append('text').attr('x', sx(i * 2 + h) + sw / 2).attr('y', 26).attr('text-anchor', 'middle').style('font-size', '10px').style('fill', 'var(--cds-text-secondary)').text(yfT(hh)));
     svg.append('line').attr('x1', sx(i * 2 + 1)).attr('x2', sx(i * 2 + 1)).attr('y1', axisH - 4).attr('y2', H).style('stroke', 'var(--cds-chart-grid)').style('stroke-dasharray', '2 3');
   });
-  svg.append('text').attr('x', narrow ? x1 : sx(nSlots - 1) + sw / 2).attr('y', 19).attr('text-anchor', narrow ? 'end' : 'middle').style('font-size', '10px').style('fill', 'var(--color-bad)').text(narrow ? yfT('届かない') : yfTf('{y}年まで', { y: yfMXY1 }));
-  if (!narrow) svg.append('text').attr('x', sx(nSlots - 1) + sw / 2).attr('y', 31).attr('text-anchor', 'middle').style('font-size', '10px').style('fill', 'var(--color-bad)').text(yfT('届かない'));
+  if (narrow) {
+    // 「届かない」 over the wide last slot, on two lines when it does not fit on one (Not / reached)
+    const nr = yfT('届かない'), cx = (sx(nSlots - 1) + x1) / 2;
+    const t = svg.append('text').attr('x', cx).attr('y', 12).attr('text-anchor', 'middle').style('font-size', '9.5px').style('fill', 'var(--color-bad)').text(nr);
+    if (t.node().getComputedTextLength && t.node().getComputedTextLength() > lastW + 4 && nr.includes(' ')) {
+      const [a, ...b] = nr.split(' '); t.text(a); svg.append('text').attr('x', cx).attr('y', 23).attr('text-anchor', 'middle').style('font-size', '9.5px').style('fill', 'var(--color-bad)').text(b.join(' '));
+    }
+    svg.append('line').attr('x1', sx(nSlots - 1)).attr('x2', sx(nSlots - 1)).attr('y1', axisH - 4).attr('y2', H).style('stroke', 'var(--cds-chart-grid)');
+  } else {
+    // centred over the last slot, but kept inside the chart where the slot is narrow
+    [[yfTf('{y}年まで', { y: yfMXY1 }), 19], [yfT('届かない'), 31]].forEach(([txt, ty]) => {
+      const t = svg.append('text').attr('x', sx(nSlots - 1) + sw / 2).attr('y', ty).attr('text-anchor', 'middle').style('font-size', '10px').style('fill', 'var(--color-bad)').text(txt);
+      const w = t.node().getComputedTextLength ? t.node().getComputedTextLength() : 0;
+      if (sx(nSlots - 1) + sw / 2 + w / 2 > W - 2) t.attr('x', W - 2).attr('text-anchor', 'end');
+    });
+  }
   const col = (k) => (k === 'lynas' ? dash.colors[0] : k === 'caremag' ? dash.colors[1] : k === 'mp' ? 'color-mix(in srgb, ' + dash.colors[1] + ' 45%, var(--color-bg))'
     : k === 'lofdal' || k === 'carina' ? window.yfFCCol(k) : 'var(--color-ok)');
   const ink = (k) => (k === 'mp' ? 'color-mix(in srgb, ' + dash.colors[1] + ' 80%, var(--color-fg))' : k === 'carina' ? 'color-mix(in srgb, ' + dash.colors[4] + ' 80%, var(--color-fg))' : col(k));
+  const tip = narrow ? d3.select(el).append('div').attr('class', 'yf-tip').style('display', 'none') : null;
+  let tipFor = null;
   let y = axisH;
   data.forEach((g) => {
     svg.append('circle').attr('cx', 6).attr('cy', y + 11).attr('r', 4.5).style('fill', window.yfElColor(g.e));
@@ -184,20 +205,21 @@ dash.draw('mx-time', (el) => {
       .text(g.e + (g.dem ? '　' + yfTf('需要 {n} t/年', { n: d3.format(',')(g.dem) }) : '　' + yfT('需要データなし')));
     y += headH;
     g.rows.forEach((r) => {
-      const by = narrow ? y + 15 : y + 3, bh = 13, ty = by + bh + 11;
-      svg.append('text').attr('x', narrow ? 16 : labW).attr('y', narrow ? y + 10 : by + 10).attr('text-anchor', narrow ? 'start' : 'end')
+      const by = narrow ? y + 5 : y + 3, bh = 13, ty = by + bh + 11;
+      svg.append('text').attr('x', narrow ? 16 : labW).attr('y', by + 10).attr('text-anchor', narrow ? 'start' : 'end')
         .style('font-size', narrow ? '11px' : 'var(--cds-font-size-caption)').style('fill', r.k === 'dem' ? 'var(--color-fg)' : 'var(--color-fg-2)')
-        .style('font-weight', r.k === 'dem' ? 'var(--cds-font-weight-medium)' : null).text(r.label);
+        .style('font-weight', r.k === 'dem' ? 'var(--cds-font-weight-medium)' : null).text(narrow ? r.short : r.label)
+        .call((t) => { if (narrow) window.yfFitText(t, labW - 16); });
       const so = span(r.opt), sm = span(r.mid), sp = span(r.pes);
       // range from the optimistic start to the pessimistic end: a line with an arrowhead at each end (←→);
       // the line is dashed when the pessimistic scenario does not get there by 2030
-      const bx0 = sx(so[0]) + 2, bx1 = sx(sp[1]) + sw - 2, cy = by + bh / 2, ah = 7, aw = 4.5;
+      const bx0 = sx(so[0]) + 2, bx1 = sEnd(sp[1]) - 2, cy = by + bh / 2, ah = 7, aw = 4.5;
       svg.append('line').attr('x1', bx0 + ah - 1).attr('x2', Math.max(bx0 + ah - 1, bx1 - ah + 1)).attr('y1', cy).attr('y2', cy)
         .style('stroke', col(r.k)).style('stroke-width', 2).style('stroke-dasharray', r.pes ? null : '4 3');
       svg.append('path').attr('d', `M${bx0},${cy}L${bx0 + ah},${cy - aw}L${bx0 + ah},${cy + aw}Z`).style('fill', col(r.k));
       svg.append('path').attr('d', `M${bx1},${cy}L${bx1 - ah},${cy - aw}L${bx1 - ah},${cy + aw}Z`).style('fill', col(r.k));
       // 基本: a dot in the middle of its span
-      const mx = (sx(sm[0]) + sx(sm[1]) + sw) / 2;
+      const mx = (sx(sm[0]) + sEnd(sm[1])) / 2;
       svg.append('circle').attr('cx', mx).attr('cy', by + bh / 2).attr('r', 5).style('fill', r.mid ? col(r.k) : 'var(--color-bg)').style('stroke', col(r.k)).style('stroke-width', 1.5);
       // labels under the band: 楽観 at the left end, 基本 under the dot, 悲観 at the right end (merged when they are the same)
       const lab = (k, t) => yfT(k) + ' ' + yfMXLabel(t);
@@ -211,6 +233,21 @@ dash.draw('mx-time', (el) => {
         else { if (!same(r.opt, r.mid)) parts.push({ x: mx, a: 'middle', t: lab('基本', r.mid), main: true }); parts.push({ x: bx1, a: 'end', t: lab('悲観', r.pes) }); }
       }
       // keep the labels from running into each other or off the chart: a label that would collide drops one line
+      if (narrow) {
+        // phone: no text under the band; a tap (or hover) on the row shows the three scenarios
+        const lines = [r.label, ...parts.map((p) => p.t)];
+        svg.append('rect').attr('x', 0).attr('y', y).attr('width', W).attr('height', rowH).style('fill', 'transparent').style('cursor', 'pointer')
+          .on('pointerenter click', (ev) => {
+            if (ev.type === 'pointerenter' && ev.pointerType !== 'mouse') return; // a touch shows it on the click that follows
+            if (ev.type === 'click' && tipFor === r && tip.style('display') !== 'none') { tip.style('display', 'none'); return; }
+            tipFor = r; tip.style('display', null).html('');
+            lines.forEach((t, i) => tip.append('div').style('font-weight', i ? null : 'var(--cds-font-weight-medium)').style('white-space', 'normal').text(t));
+            const tw = Math.min(tip.node().offsetWidth, W);
+            tip.style('left', Math.max(0, Math.min(mx - tw / 2, W - tw)) + 'px').style('top', (by + bh + 6) + 'px');
+          }).on('pointerleave', (ev) => { if (ev.pointerType === 'mouse') tip.style('display', 'none'); });
+        y += rowH;
+        return;
+      }
       const placed = [];
       parts.forEach((p) => {
         const t = svg.append('text').attr('y', ty).attr('text-anchor', p.a).style('font-size', '10.5px').style('font-variant-numeric', 'tabular-nums')
@@ -227,6 +264,12 @@ dash.draw('mx-time', (el) => {
     });
     y += gapH;
   });
+  if (narrow) {
+    // phone: how to read a row, since the scenario labels are left out
+    const nt = svg.append('text').attr('x', 2).attr('y', y + 4).style('font-size', '10.5px').style('fill', 'var(--cds-text-secondary)').text(yfT('●＝基本、両端の矢印＝楽観〜悲観。行をタップすると時期を表示'));
+    window.yfFitText(nt, W - 4, 9);
+    y += 14;
+  }
   // the svg height follows the rows (labels may have taken an extra line)
   svg.attr('viewBox', `0 0 ${W} ${y}`).attr('height', y);
   svg.selectAll('rect').filter(function () { return +this.getAttribute('height') === H - axisH + 4; }).attr('height', y - axisH + 4);
