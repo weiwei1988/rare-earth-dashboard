@@ -299,9 +299,9 @@
 "A supply forecast that stacks, year by year, the shares for Japan from Lynas, MP Materials and Caremag and other non-Chinese supply",
 "将Lynas・MP Materials・Caremag面向日本的部分及其他非中国产供应逐年累加的供应预测"
 ],
-"予測は「能力 × 日本向け比率 × 各年の稼働率」。能力と比率は公表値（MP Materialsの全元素とCaremagのNdPrは、日本向け比率が非公表のため仮定）、稼働率は開示された開始時期をもとにした仮定です ／ 見通し未確定の案件（Lofdal・Carina・Energy Fuels）と中国産迂回輸入分（Y）は、上のチェックを入れたときだけ積み上げます ／ 元素ごとのグラフでは2027年以降の棒を薄い色で表示": [
-"Forecast = capacity × share for Japan × utilization in each year. Capacity and share are published figures (for all elements of MP Materials and NdPr of Caremag the share for Japan is not disclosed, so it is assumed); utilization is an assumption based on the disclosed start dates / Projects with an uncertain outlook (Lofdal, Carina, Energy Fuels) and re-routed imports of Chinese origin (Y) are stacked only when ticked above / In the per-element charts, bars from 2027 on are shown in a lighter colour",
-"预测＝“产能 × 面向日本比例 × 各年开工率”。产能和比例为公开数值（MP Materials的所有元素及Caremag的NdPr，面向日本的比例未公开，因此为假设），开工率为基于已公开投产时间的假设 ／ 前景未定的项目（Lofdal・Carina・Energy Fuels）和中国产迂回进口部分（Y）仅在勾选上方选项时累加 ／ 各元素图表中2027年以后的柱子以浅色显示"
+"予測は「能力 × 日本向け比率 × 各年の稼働率」。能力と比率は公表値（MP Materialsの全元素、CaremagのNdPr、Lofdal・Carina・Energy Fuelsは、日本向け比率が公表されていないため仮定）、稼働率は開示された開始時期をもとにした仮定です ／ 見通し未確定の案件（Lofdal・Carina・Energy Fuels）と中国産迂回輸入分（Y）は、上のチェックを入れたときだけ積み上げます ／ 元素ごとのグラフでは2027年以降の棒を薄い色で表示": [
+"Forecast = capacity × share for Japan × utilization in each year. Capacity and share are published figures (for all elements of MP Materials, NdPr of Caremag, and Lofdal, Carina and Energy Fuels, no share for Japan has been published, so it is assumed); utilization is an assumption based on the disclosed start dates / Projects with an uncertain outlook (Lofdal, Carina, Energy Fuels) and re-routed imports of Chinese origin (Y) are stacked only when ticked above / In the per-element charts, bars from 2027 on are shown in a lighter colour",
+"预测＝“产能 × 面向日本比例 × 各年开工率”。产能和比例为公开数值（MP Materials的所有元素、Caremag的NdPr以及Lofdal・Carina・Energy Fuels，面向日本的比例未公布，因此为假设），开工率为基于已公开投产时间的假设 ／ 前景未定的项目（Lofdal・Carina・Energy Fuels）和中国产迂回进口部分（Y）仅在勾选上方选项时累加 ／ 各元素图表中2027年以后的柱子以浅色显示"
 ],
 "元素": [
 "Element",
