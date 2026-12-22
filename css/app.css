@@ -314,6 +314,7 @@
 /* a figure window: only the figure's part of one tab */
 html.yf-embed .yf-appbar, html.yf-embed #report, html.yf-embed #sources, html.yf-embed .dash-errors[hidden] { display: none; }
 html.yf-embed #dash-root { padding: 0 0 6px; }
+html.yf-embed .yf-key-oth, html.yf-embed .yf-othnote { display: none; } /* the report's timeline, map and table figures leave その他海外 out */
 html.yf-embed .yf section[data-tab] > :first-child:not(.yf-embed-off) { margin-top: 0; }
 html.yf-embed:not(.yf-embed-ready) .yf { visibility: hidden; }
 .yf-embed-off { display: none !important; }

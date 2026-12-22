@@ -299,9 +299,9 @@
 "A supply forecast that stacks, year by year, the shares for Japan from Lynas, MP Materials and Caremag and other non-Chinese supply",
 "将Lynas・MP Materials・Caremag面向日本的部分及其他非中国产供应逐年累加的供应预测"
 ],
-"予測は「能力 × 日本向け比率 × 各年の稼働率」。能力と比率は公表値（MP Materialsの全元素とCaremagのNdPrは、日本向け比率が非公表のため仮定）、稼働率は開示された開始時期をもとにした仮定です ／ 見通し未確定の案件（Lofdal・Carina）と中国産迂回輸入分（Y）は、上のチェックを入れたときだけ積み上げます ／ 元素ごとのグラフでは2027年以降の棒を薄い色で表示": [
-"Forecast = capacity × share for Japan × utilization in each year. Capacity and share are published figures (for all elements of MP Materials and NdPr of Caremag the share for Japan is not disclosed, so it is assumed); utilization is an assumption based on the disclosed start dates / Projects with an uncertain outlook (Lofdal, Carina) and re-routed imports of Chinese origin (Y) are stacked only when ticked above / In the per-element charts, bars from 2027 on are shown in a lighter colour",
-"预测＝“产能 × 面向日本比例 × 各年开工率”。产能和比例为公开数值（MP Materials的所有元素及Caremag的NdPr，面向日本的比例未公开，因此为假设），开工率为基于已公开投产时间的假设 ／ 前景未定的项目（Lofdal・Carina）和中国产迂回进口部分（Y）仅在勾选上方选项时累加 ／ 各元素图表中2027年以后的柱子以浅色显示"
+"予測は「能力 × 日本向け比率 × 各年の稼働率」。能力と比率は公表値（MP Materialsの全元素とCaremagのNdPrは、日本向け比率が非公表のため仮定）、稼働率は開示された開始時期をもとにした仮定です ／ 見通し未確定の案件（Lofdal・Carina・Energy Fuels）と中国産迂回輸入分（Y）は、上のチェックを入れたときだけ積み上げます ／ 元素ごとのグラフでは2027年以降の棒を薄い色で表示": [
+"Forecast = capacity × share for Japan × utilization in each year. Capacity and share are published figures (for all elements of MP Materials and NdPr of Caremag the share for Japan is not disclosed, so it is assumed); utilization is an assumption based on the disclosed start dates / Projects with an uncertain outlook (Lofdal, Carina, Energy Fuels) and re-routed imports of Chinese origin (Y) are stacked only when ticked above / In the per-element charts, bars from 2027 on are shown in a lighter colour",
+"预测＝“产能 × 面向日本比例 × 各年开工率”。产能和比例为公开数值（MP Materials的所有元素及Caremag的NdPr，面向日本的比例未公开，因此为假设），开工率为基于已公开投产时间的假设 ／ 前景未定的项目（Lofdal・Carina・Energy Fuels）和中国产迂回进口部分（Y）仅在勾选上方选项时累加 ／ 各元素图表中2027年以后的柱子以浅色显示"
 ],
 "元素": [
 "Element",
@@ -315,9 +315,9 @@
 "What to include in the stack",
 "计入累加的项目"
 ],
-"見通し未確定の案件（Lofdal・Carina）": [
-"Projects with uncertain outlook (Lofdal, Carina)",
-"前景未定的项目（Lofdal・Carina）"
+"見通し未確定の案件（Lofdal・Carina・Energy Fuels）": [
+"Projects with uncertain outlook (Lofdal, Carina, Energy Fuels)",
+"前景未定的项目（Lofdal・Carina・Energy Fuels）"
 ],
 "中国産迂回輸入分（Y）": [
 "Re-routed imports of Chinese origin (Y)",
@@ -1214,5 +1214,14 @@
 "●＝基本、両端の矢印＝楽観〜悲観。行をタップすると時期を表示": [
 "● = base; arrows = optimistic to pessimistic. Tap a row for dates",
 "●＝标准，两端箭头＝乐观～悲观。点击各行可显示时期"
-]
+],
+"その他海外": ["Other overseas", "其他海外"],
+"その他海外＝日本企業の出資や、日本向けの購入契約が発表されていない海外案件（現在は米国Energy Fuelsの1件）。供給予測と脱中国化の達成見込みでは、日本向けの量を仮定した「見通し未確定の案件」として扱い、積み上げから外すこともできます。": ["Other overseas = overseas projects with no announced Japanese investment or purchase contract for Japan (currently only Energy Fuels in the US). In the supply forecast and the decoupling outlook they count as “projects with uncertain outlook” with an assumed share for Japan, and can be left out of the stack.", "其他海外＝尚未公布日本企业出资或对日采购合同的海外项目（目前仅美国Energy Fuels一项）。在供应预测和脱中国化达成预期中，按假设的对日数量作为“前景未定的项目”处理，也可以从累加中剔除。"],
+"Lynas・官民案件・その他海外（工程別）": ["Lynas, public-private & other overseas projects (by process)", "Lynas・官民项目・其他海外（按工序）"],
+"Lynas・官民案件・その他海外（元素別）": ["Lynas, public-private & other overseas projects (by element)", "Lynas・官民项目・其他海外（按元素）"],
+"その他海外（日本の出資・購入契約の発表なし）": ["Other overseas (no announced Japanese investment or purchase contract)", "其他海外（未公布日本出资或采购合同）"],
+"Energy Fuels（日本向け、見通し未確定）": ["Energy Fuels (for Japan, uncertain outlook)", "Energy Fuels（面向日本，前景未定）"],
+"Energy Fuels（見通し未確定）": ["Energy Fuels (uncertain outlook)", "Energy Fuels（前景未定）"],
+"米国のEnergy Fuels（White Mesa）のDy・Tb・NdPrも、見通し未確定の案件として積み上げています。日本向けの購入契約は発表されておらず、日本向け比率は悲観3%・基本5%・楽観7%と仮定しています。": ["Dy, Tb and NdPr from Energy Fuels (White Mesa, US) are also stacked as a project with an uncertain outlook. No purchase contract for Japan has been announced; the share for Japan is assumed to be 3% (pessimistic), 5% (base) and 7% (optimistic).", "美国Energy Fuels（White Mesa）的Dy、Tb、NdPr也作为前景未定的项目计入累加。目前尚未公布对日采购合同，面向日本的比例假设为悲观3%、基本5%、乐观7%。"],
+"Energy Fuels（日本向け）": ["Energy Fuels (for Japan)", "Energy Fuels（面向日本）"]
 }

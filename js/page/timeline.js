@@ -1,5 +1,5 @@
 // ---- interactive timeline ----
-window.yfTL = { range: 'all', group: 'site', showJp: true, showPol: true, prodOnly: false, sel: null, focusProject: null };
+window.yfTL = { range: 'all', group: 'site', showJp: true, showOth: true, showPol: true, prodOnly: false, sel: null, focusProject: null };
 const yfTLRanges = { all: ['2006-07-01', '2031-01-01'], '2019': ['2019-01-01', '2029-12-31'], '2025': ['2025-01-01', '2029-12-31'] };
 window.yfTLRanges = yfTLRanges; // the world map's 期間 filter uses the same ranges
 const yfElName = { NdPr: 'NdPr', LaCe: yfT('La・Ce'), Dy: 'Dy', Tb: 'Tb', Sm: 'Sm', Gd: 'Gd', Y: 'Y', Lu: 'Lu', Sc: 'Sc', HRE: yfT('重希土類（全般）'), NdFeB: yfT('NdFeB磁石') };
@@ -20,6 +20,7 @@ window.yfParseDate = (s) => {
   const p = String(s).split('-').map(Number);
   return new Date(Date.UTC(p[0], (p[1] || 1) - 1, p[2] || 1));
 };
+const yfIsOth = (r) => r.group === 'その他海外';
 window.yfTLItems = () => {
   const s = window.yfTL;
   const L = dash.data('lynas_events'), J = dash.data('jp_events'), P = dash.data('policy_events');
@@ -28,7 +29,9 @@ window.yfTLItems = () => {
     if (s.prodOnly && r.milestone !== 'production') return;
     out.push({ key: 'L:' + r.id, track: 'lynas', d: window.yfParseDate(r.date), e: window.yfParseDate(r.end), r });
   });
-  if (s.showJp && J.status === 'ok') J.data.forEach((r, i) => {
+  // jp_events holds the Japanese public-private projects and, as a group of its own, その他海外 (no Japanese stake or supply contract)
+  if (J.status === 'ok') J.data.forEach((r, i) => {
+    if (!(yfIsOth(r) ? s.showOth : s.showJp)) return;
     if (s.prodOnly && r.milestone !== 'production') return;
     out.push({ key: 'J:' + i, track: 'jp', d: window.yfParseDate(r.date), e: window.yfParseDate(r.end), r });
   });
@@ -66,17 +69,18 @@ window.yfTLPick = (key) => {
 const yfTLLanes = (items) => {
   const s = window.yfTL, lanes = [], add = (sec, id, label) => { if (!lanes.find((l) => l.id === id)) lanes.push({ sec, id, label, items: [] }); return lanes.find((l) => l.id === id); };
   const proj = items.filter((i) => i.track === 'lynas' || i.track === 'jp');
+  const oth = proj.some((i) => i.track === 'jp' && yfIsOth(i.r)); // the section names say so when その他海外 is among the lanes
   if (s.group === 'process') {
-    yfProcOrder.forEach((p) => { const its = proj.filter((i) => i.r.process === p); if (its.length) add(yfT('Lynas・官民案件（工程別）'), 'p:' + p, yfT(p)).items.push(...its); });
+    yfProcOrder.forEach((p) => { const its = proj.filter((i) => i.r.process === p); if (its.length) add(yfT(oth ? 'Lynas・官民案件・その他海外（工程別）' : 'Lynas・官民案件（工程別）'), 'p:' + p, yfT(p)).items.push(...its); });
     const rest = proj.filter((i) => !yfProcOrder.includes(i.r.process));
-    if (rest.length) add(yfT('Lynas・官民案件（工程別）'), 'p:-', yfT('工程の区分なし')).items.push(...rest);
+    if (rest.length) add(yfT(oth ? 'Lynas・官民案件・その他海外（工程別）' : 'Lynas・官民案件（工程別）'), 'p:-', yfT('工程の区分なし')).items.push(...rest);
   } else if (s.group === 'element') {
     ['NdPr', 'LaCe', 'Dy', 'Tb', 'Sm', 'Gd', 'Y', 'Lu', 'HRE', 'NdFeB'].forEach((el) => {
       const its = proj.filter((i) => String(i.r.elements).split('|').includes(el));
-      if (its.length) add(yfT('Lynas・官民案件（元素別）'), 'e:' + el, yfElName[el]).items.push(...its);
+      if (its.length) add(yfT(oth ? 'Lynas・官民案件・その他海外（元素別）' : 'Lynas・官民案件（元素別）'), 'e:' + el, yfElName[el]).items.push(...its);
     });
     const none = proj.filter((i) => !yfEls(i.r.elements).length);
-    if (none.length) add(yfT('Lynas・官民案件（元素別）'), 'e:-', yfT('元素の特定なし')).items.push(...none);
+    if (none.length) add(yfT(oth ? 'Lynas・官民案件・その他海外（元素別）' : 'Lynas・官民案件（元素別）'), 'e:-', yfT('元素の特定なし')).items.push(...none);
   } else {
     // a key per lane: 's:<site>' for Lynas sites, 'j:<project>' for the other projects
     const keyOf = (i) => (i.track === 'lynas' ? 's:' + i.r.site : 'j:' + i.r.project);
@@ -99,20 +103,20 @@ const yfTLLanes = (items) => {
       const a = i.r.group === '日本国内' ? domActors(i) : null, nm = String(i.r.name);
       return window.yfFlag(i.r.country) + ' ' + (a && nm.startsWith(a + ' ') ? nm.slice(a.length + 1) : nm);
     };
-    const tag = (k) => { const i = its(k)[0]; return i.track === 'lynas' ? ['Lynas', dash.colors[0]] : i.r.group === 'JOGMEC・商社' ? [actors(i.r.project), dash.colors[1]] : i.r.group === '日本国内' ? domTag(i) : null; };
-    // in the legend's order: Lynas first, then JOGMEC・商社, then 日本国内; within each, countries kept together as before
-    const rank = (k) => { const i = its(k)[0]; return i.track === 'lynas' ? 0 : i.r.group === '日本国内' ? 2 : 1; };
-    [0, 1, 2].forEach((g) => yfByCountry(keys.filter((k) => rank(k) === g), country, first)
-      .forEach((k) => { const ln = add(yfT('Lynas・官民案件（拠点別）'), k, label(k)); ln.tag = tag(k); ln.items.push(...its(k)); }));
+    const tag = (k) => { const i = its(k)[0]; return i.track === 'lynas' ? ['Lynas', dash.colors[0]] : i.r.group === 'JOGMEC・商社' ? [actors(i.r.project), dash.colors[1]] : i.r.group === '日本国内' ? domTag(i) : yfIsOth(i.r) ? [yfT('その他海外'), dash.colors[5]] : null; };
+    // in the legend's order: Lynas first, then JOGMEC・商社, then 日本国内, and その他海外 last in a section of its own; within each, countries kept together as before
+    const rank = (k) => { const i = its(k)[0]; return i.track === 'lynas' ? 0 : i.r.group === '日本国内' ? 2 : yfIsOth(i.r) ? 3 : 1; };
+    [0, 1, 2, 3].forEach((g) => yfByCountry(keys.filter((k) => rank(k) === g), country, first)
+      .forEach((k) => { const ln = add(yfT(g === 3 ? 'その他海外（日本の出資・購入契約の発表なし）' : 'Lynas・官民案件（拠点別）'), k, label(k)); ln.tag = tag(k); ln.items.push(...its(k)); }));
   }
   const pol = items.filter((i) => i.track === 'policy');
   if (pol.length) add(yfT('政策・規制'), 'pol', yfT('🇯🇵 政策・🇨🇳 規制')).items.push(...pol);
   return lanes;
 };
-// same colours as the world map: Lynas = blue, JOGMEC・商社（海外） = orange, 日本国内 = green
-const yfTLColor = (it) => (it.track === 'lynas' ? dash.colors[0] : it.track === 'jp' ? (it.r.group === '日本国内' ? dash.colors[2] : dash.colors[1]) : (it.r.kind === '中国規制' ? 'var(--color-bad)' : dash.colors[3] || 'var(--color-fg-muted)'));
+// same colours as the world map: Lynas = blue, JOGMEC・商社（海外） = orange, 日本国内 = green, その他海外 = pink-purple
+const yfTLColor = (it) => (it.track === 'lynas' ? dash.colors[0] : it.track === 'jp' ? (it.r.group === '日本国内' ? dash.colors[2] : yfIsOth(it.r) ? dash.colors[5] : dash.colors[1]) : (it.r.kind === '中国規制' ? 'var(--color-bad)' : dash.colors[3] || 'var(--color-fg-muted)'));
 // colour keys in the legend (same colours as the markers)
-[() => dash.colors[0], () => dash.colors[1], () => dash.colors[2], () => dash.colors[3] || 'var(--color-fg-muted)', () => 'var(--color-bad)']
+[() => dash.colors[0], () => dash.colors[1], () => dash.colors[2], () => dash.colors[3] || 'var(--color-fg-muted)', () => 'var(--color-bad)', () => dash.colors[5]]
   .forEach((c, i) => dash.draw('tk' + i, (el) => { el.style.background = c(); el.style.borderColor = c(); }));
 const yfTLStatus = (it) => (it.track === 'policy' ? 'done' : it.r.status);
 
@@ -504,7 +508,7 @@ const yfTLSync = () => {
   document.querySelectorAll('#tl-controls [data-range]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.range === s.range)));
   document.querySelectorAll('#tl-controls [data-group]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.group === s.group)));
   document.querySelectorAll('[data-tl-flagnote]').forEach((n) => { n.hidden = s.group === 'element'; });
-  document.querySelectorAll('#tl-controls [data-show]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.show === 'jp' ? s.showJp : b.dataset.show === 'prod' ? !!s.prodOnly : s.showPol)));
+  document.querySelectorAll('#tl-controls [data-show]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.show === 'jp' ? s.showJp : b.dataset.show === 'oth' ? s.showOth : b.dataset.show === 'prod' ? !!s.prodOnly : s.showPol)));
   ['tl-chart', 'tl-detail', 'tl-list'].forEach((n) => dash.draw(n));
   if (window.yfProjRedraw) window.yfProjRedraw(); // the world map and 元素ごとの案件 share this period
 };
@@ -512,7 +516,7 @@ window.yfTLSync = yfTLSync;
 document.querySelectorAll('#tl-controls [data-range]').forEach((b) => b.addEventListener('click', () => { window.yfTL.range = b.dataset.range; yfTLSync(); }));
 document.querySelectorAll('#tl-controls [data-group]').forEach((b) => b.addEventListener('click', () => { window.yfTL.group = b.dataset.group; yfTLSync(); }));
 document.querySelectorAll('#tl-controls [data-show]').forEach((b) => b.addEventListener('click', () => {
-  if (b.dataset.show === 'jp') window.yfTL.showJp = !window.yfTL.showJp; else if (b.dataset.show === 'prod') window.yfTL.prodOnly = !window.yfTL.prodOnly; else window.yfTL.showPol = !window.yfTL.showPol; yfTLSync();
+  if (b.dataset.show === 'jp') window.yfTL.showJp = !window.yfTL.showJp; else if (b.dataset.show === 'oth') window.yfTL.showOth = !window.yfTL.showOth; else if (b.dataset.show === 'prod') window.yfTL.prodOnly = !window.yfTL.prodOnly; else window.yfTL.showPol = !window.yfTL.showPol; yfTLSync();
 }));
 document.querySelectorAll('.yf-zoom [data-tlzoom]').forEach((b) => b.addEventListener('click', () => {
   const z = b.dataset.tlzoom;

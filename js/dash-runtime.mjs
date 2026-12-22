@@ -1,7 +1,7 @@
 // A small stand-in for the artifact viewer's `dash` runtime, so the page scripts run unchanged on a local server.
 // It covers what the page uses: data, calc, recalc, onData, draw (function or {mount, update}), colors, setLink.
 
-const COLOR_VARS = ['--chart-1', '--chart-2', '--chart-3', '--chart-4', '--chart-5'];
+const COLOR_VARS = ['--chart-1', '--chart-2', '--chart-3', '--chart-4', '--chart-5', '--chart-6'];
 
 export function createDash({ datasets, failed = [], root, onError }) {
   const calcs = new Map(); // id -> {inputs, fn}

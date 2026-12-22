@@ -1,7 +1,7 @@
 // ---- 元素ごとの案件 (mx-table) and 脱中国化の達成見込み (mx-time): (1) which project can supply which element, (2) when each non-China source starts and when demand is met ----
 const yfMXEls = ['Y', 'Dy', 'Tb', 'Sm', 'Gd', 'Lu', 'NdPr', 'LaCe', 'HRE', 'NdFeB'];
 const yfMXElName = { Y: 'Y', Dy: 'Dy', Tb: 'Tb', Sm: 'Sm', Gd: 'Gd', Lu: 'Lu', NdPr: 'NdPr', LaCe: yfT('La・Ce'), HRE: 'HRE', NdFeB: yfT('NdFeB磁石') };
-const yfMXGroups = [['Lynas', 'Lynas'], ['JOGMEC・商社', yfT('JOGMEC・商社（海外）')], ['日本国内', yfT('日本国内')]];
+const yfMXGroups = [['Lynas', 'Lynas'], ['JOGMEC・商社', yfT('JOGMEC・商社（海外）')], ['日本国内', yfT('日本国内')], ['その他海外', yfT('その他海外')]];
 // Lynas's Australian mine and plant only become products through Kuantan's separation and refining, so they are
 // folded into Kuantan's row here (their elements are Kuantan's own anyway)
 const yfMXFolded = { mtweld: 'kuantan', kalgoorlie: 'kuantan' };
@@ -124,7 +124,7 @@ const yfMXTimeRows = () => {
       const when = (sc) => {
         const a = AD.find((x) => x.element === e && x.source === src && x.scenario === sc);
         if (!a || !(Number(a.share) > 0)) return null;
-        // an assumed start (Lofdal, Carina: year and half set per scenario) wins over the ramp and the events
+        // an assumed start (Lofdal, Carina, Energy Fuels: year and half set per scenario) wins over the ramp and the events
         if (a.start_y != null) return { y: Number(a.start_y), h: Number(a.start_h) || 0 };
         const y = yfMXYears.find((yy) => Number(a['r' + yy]) > 0);
         if (!y) return null;
@@ -134,7 +134,7 @@ const yfMXTimeRows = () => {
         if (y === yfMXY0 && !evs.length) return { y, h: 0, running: true };
         return { y, h: null };
       };
-      const k = src.startsWith('Lynas') ? 'lynas' : src.startsWith('MP') ? 'mp' : src.startsWith('Caremag') ? 'caremag' : src.startsWith('Lofdal') ? 'lofdal' : src.startsWith('Carina') ? 'carina' : 'other';
+      const k = src.startsWith('Lynas') ? 'lynas' : src.startsWith('MP') ? 'mp' : src.startsWith('Caremag') ? 'caremag' : src.startsWith('Lofdal') ? 'lofdal' : src.startsWith('Carina') ? 'carina' : src.startsWith('Energy Fuels') ? 'ef' : 'other';
       rows.push({ label: yfT(src.replace('（日本向け）', '')) + yfT('：日本向けの生産開始'), short: yfT(src.replace('（日本向け）', '')), k, opt: when('楽観'), mid: when('基本'), pes: when('悲観') });
     });
     const d = dem(e);
@@ -195,7 +195,7 @@ dash.draw('mx-time', (el) => {
     });
   }
   const col = (k) => (k === 'lynas' ? dash.colors[0] : k === 'caremag' ? dash.colors[1] : k === 'mp' ? 'color-mix(in srgb, ' + dash.colors[1] + ' 45%, var(--color-bg))'
-    : k === 'lofdal' || k === 'carina' ? window.yfFCCol(k) : 'var(--color-ok)');
+    : k === 'lofdal' || k === 'carina' || k === 'ef' ? window.yfFCCol(k) : 'var(--color-ok)');
   const ink = (k) => (k === 'mp' ? 'color-mix(in srgb, ' + dash.colors[1] + ' 80%, var(--color-fg))' : k === 'carina' ? 'color-mix(in srgb, ' + dash.colors[4] + ' 80%, var(--color-fg))' : col(k));
   const tip = narrow ? d3.select(el).append('div').attr('class', 'yf-tip').style('display', 'none') : null;
   let tipFor = null, byPointer = false;
@@ -288,4 +288,4 @@ dash.draw('mx-time', (el) => {
   svg.selectAll('rect').filter(function () { return +this.getAttribute('height') === H - axisH + 4; }).attr('height', y - axisH + 4);
   svg.selectAll('line').filter(function () { return +this.getAttribute('y2') === H; }).attr('y2', y);
 });
-[['lynas', 0], ['mp', 1], ['caremag', 2], ['lofdal', 3], ['carina', 4]].forEach(([k, i]) => dash.draw('mxsw' + i, (el) => { el.style.background = window.yfFCCol(k); }));
+[['lynas', 0], ['mp', 1], ['caremag', 2], ['lofdal', 3], ['carina', 4], ['ef', 5]].forEach(([k, i]) => dash.draw('mxsw' + i, (el) => { el.style.background = window.yfFCCol(k); }));

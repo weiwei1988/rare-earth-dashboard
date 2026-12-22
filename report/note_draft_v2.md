@@ -111,6 +111,8 @@
 
 　NdPrには、6案件のほか、2012年以前から生産が行われているインドのToyotsu Rare Earths India（TREI）からの供給も加えた。2024年に日本へ1,000t超の希土類を出荷したと報じられており[30]、そのうちNdPr酸化物を25%（約250t/年）と仮定した。
 
+　Dy・Tb・NdPrには、米国のEnergy Fuels社（ユタ州のWhite Mesa Mill）からの供給も加えた。能力はDy 120t/年・Tb 20t/年・NdPr 1,000t/年で[34]、NdPrは2024年に商業生産を達成しており、Dy・Tbの設備は2028年初めの完成を目標に建設中である[35]。日本向けの購入契約は発表されていないため、日本向け比率は仮定した。LofdalやCarinaと同じく見通しの立っていない案件として扱う。
+
 　Yについては、案件からの供給に加えて、2026年の輸入実績から求めた次の2つも積み上げた[31]。どちらも2026年以降は一定と仮定している。
 
 - その他の非中国産：108t/年（2026年1〜10月の非中国産の輸入90tを通年に換算）
@@ -233,3 +235,5 @@
 - [31] 財務省貿易統計（酸化イットリウムの輸入、2026年1〜10月）
 - [32] Resource Recycling「Aclara makes mineral push as production nears」（2026-10-22）https://resource-recycling.com/e-scrap/2026/10/22/aclara-makes-mineral-push-as-production-nears/
 - [33] Aclara Resources 投資家説明会の書き起こし（2026-10-20）https://stockanalysis.com/quote/tsx/ARA/transcripts/761863-investor-day-2026/
+- [34] Energy Fuels「Commercial-Scale Heavy Rare Earth Plant Now Under Construction in Utah」（2026-07-29）https://investors.energyfuels.com/2026-07-29-Commercial-Scale-Heavy-Rare-Earth-Plant-Now-Under-Construction-in-Utah
+- [35] Energy Fuels「Energy Fuels Announces Q3-2026 Results」（2026-11-04）https://investors.energyfuels.com/2026-11-04-Energy-Fuels-Announces-Q3-2026-Results
