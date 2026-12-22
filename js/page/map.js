@@ -1,5 +1,5 @@
 // ---- world map with project cards ----
-window.yfMap = { grps: new Set(['Lynas', 'JOGMEC・商社', '日本国内']), sts: new Set(['prod', 'prodplan', 'prodspec', 'other']), sel: null };
+window.yfMap = { grps: new Set(['Lynas', 'JOGMEC・商社', '日本国内', 'その他海外']), sts: new Set(['prod', 'prodplan', 'prodspec', 'other']), sel: null };
 // the period is shared with the timeline: window.yfTL.range is the one setting for both tabs
 // 期間 filter by production start: a project is shown when one of its production-start events
 // (milestone 'production' — the timeline's ◉ actual / ◎ planned・target marks, including each element's first output)
@@ -26,8 +26,8 @@ const yfMapKind = (p) => {
   if (p.prod_kind === 'unknown' && J.status === 'ok' && J.data.some((r) => r.project === p.id && r.milestone === 'production' && r.status === 'done')) return 'prod';
   return 'other';
 };
-// Lynas = blue, JOGMEC・商社（海外） = orange, 日本国内 = green (same as the timeline)
-const yfGrpColor = (g) => (g === 'Lynas' ? dash.colors[0] : g === '日本国内' ? dash.colors[2] : dash.colors[1]);
+// Lynas = blue, JOGMEC・商社（海外） = orange, 日本国内 = green, その他海外 = pink-purple (same as the timeline)
+const yfGrpColor = (g) => (g === 'Lynas' ? dash.colors[0] : g === '日本国内' ? dash.colors[2] : g === 'その他海外' ? dash.colors[5] : dash.colors[1]);
 window.yfGrpColor = yfGrpColor;
 const yfMapElName = { NdPr: 'NdPr', LaCe: yfT('La・Ce'), Dy: 'Dy', Tb: 'Tb', Sm: 'Sm', Gd: 'Gd', Y: 'Y', Lu: 'Lu', Sc: 'Sc', HRE: 'HRE', NdFeB: yfT('NdFeB磁石') };
 // element flags, the same three kinds as on 元素ごとの案件: filled = 生産中・実績あり, solid outline = 生産開始の予定・目標あり,
@@ -110,7 +110,7 @@ const yfMapPick = (id) => {
   window.yfScrollTo('map-detail'); // the same landing as the timeline: just below the sticky app bar
 };
 window.yfMapPick = yfMapPick;
-['Lynas', 'JOGMEC・商社', '日本国内'].forEach((g, i) => dash.draw('mk' + i, (el) => { el.style.background = yfGrpColor(g); el.style.borderColor = yfGrpColor(g); }));
+['Lynas', 'JOGMEC・商社', '日本国内', 'その他海外'].forEach((g, i) => dash.draw('mk' + i, (el) => { el.style.background = yfGrpColor(g); el.style.borderColor = yfGrpColor(g); }));
 
 // always-on project notes, placed in screen space so they never overlap each other or the markers
 const yfMapLabels = (svg, pts, W, H) => {

@@ -15,7 +15,7 @@ window.yfFCAssump = (rows) => (rows || []).map((a) => {
   return { ...a, ...(o.capacity != null ? { capacity: o.capacity } : {}), ...sc };
 });
 window.yfFCIsCN = (src) => String(src).startsWith('中国産');
-// projects without a firm outlook (Lofdal, Carina: rows with spec = true) count only when the user chooses 「含む」.
+// projects without a firm outlook (Lofdal, Carina, Energy Fuels: rows with spec = true) count only when the user chooses 「含む」.
 // The choice lives in window.yfFC.spec; switching it calls dash.recalc, which clears the cached forecast and redraws every tab
 // the same goes for the 中国産迂回輸入分 (window.yfFC.cn). Both boxes are ticked at first
 window.yfFCOn = (rows) => (rows || []).filter((a) => (!a.spec || (window.yfFC && window.yfFC.spec)) && (!window.yfFCIsCN(a.source) || (window.yfFC && window.yfFC.cn)));
@@ -31,12 +31,12 @@ dash.calc('forecast', {
     assumptions.forEach((a) => {
       years.forEach((y) => {
         const key = a.element + '|' + a.scenario + '|' + y;
-        if (!out[key]) out[key] = { key, element: a.element, scenario: a.scenario, year: String(y), lynas: 0, mp: 0, caremag: 0, other: 0, lofdal: 0, carina: 0, total: 0, cn: 0 };
+        if (!out[key]) out[key] = { key, element: a.element, scenario: a.scenario, year: String(y), lynas: 0, mp: 0, caremag: 0, other: 0, lofdal: 0, carina: 0, ef: 0, total: 0, cn: 0 };
         const v = Math.round(Number(a.capacity) * Number(a.share) / 100 * Number(a['r' + y]) / 100);
         // Chinese-origin imports (via detour schemes) are supply, but not non-China supply: kept apart from total
         if (window.yfFCIsCN(a.source)) { out[key].cn += v; return; }
         const col = a.source.startsWith('Lynas') ? 'lynas' : a.source.startsWith('MP') ? 'mp' : a.source.startsWith('Caremag') ? 'caremag'
-          : a.source.startsWith('Lofdal') ? 'lofdal' : a.source.startsWith('Carina') ? 'carina' : 'other';
+          : a.source.startsWith('Lofdal') ? 'lofdal' : a.source.startsWith('Carina') ? 'carina' : a.source.startsWith('Energy Fuels') ? 'ef' : 'other';
         out[key][col] += v;
         out[key].total += v;
       });
@@ -47,10 +47,11 @@ dash.calc('forecast', {
 window.yfFC = { el: 'all', spec: true, cn: true, demand: {} };
 const yfFCSc = '基本'; // the bars always show 基本; 悲観 and 楽観 are drawn as a range over them
 // same colours as the timeline and world map: Lynas = blue, JOGMEC・商社 projects (MP Materials, Caremag) = orange shades, other = grey
-// projects without a firm outlook (Lofdal, Carina) take the fifth chart colour, Carina a lighter shade
+// projects without a firm outlook: Lofdal and Carina take the fifth chart colour, Carina a lighter shade; Energy Fuels the colour
+// of その他海外 on the timeline and the world map
 const yfFCCol = (k) => (k === 'lynas' ? dash.colors[0] : k === 'caremag' ? dash.colors[1]
   : k === 'mp' ? 'color-mix(in srgb, ' + dash.colors[1] + ' 45%, var(--color-bg))'
-  : k === 'lofdal' ? dash.colors[4] : k === 'carina' ? 'color-mix(in srgb, ' + dash.colors[4] + ' 50%, var(--color-bg))' : 'var(--color-fg-muted)');
+  : k === 'lofdal' ? dash.colors[4] : k === 'carina' ? 'color-mix(in srgb, ' + dash.colors[4] + ' 50%, var(--color-bg))' : k === 'ef' ? dash.colors[5] : 'var(--color-fg-muted)');
 window.yfFCCol = yfFCCol;
 const yfFCSrc = [
   { k: 'lynas', label: yfT('Lynas（日本向け）') },
@@ -58,6 +59,7 @@ const yfFCSrc = [
   { k: 'caremag', label: yfT('Caremag（日本向け）') },
   { k: 'lofdal', label: yfT('Lofdal（日本向け、見通し未確定）'), spec: true },
   { k: 'carina', label: yfT('Carina（日本向け、見通し未確定）'), spec: true },
+  { k: 'ef', label: yfT('Energy Fuels（日本向け、見通し未確定）'), spec: true },
   { k: 'other', label: yfT('その他の非中国産') },
 ];
 const yfFCSrcOn = () => yfFCSrc.filter((s2) => !s2.spec || window.yfFC.spec);
@@ -269,8 +271,8 @@ dash.draw('fc-table', (tb) => {
   const demand = yfFCDemand(), f = d3.format(',');
   const range = (r) => yfFCRange(window.yfFC.el, r.year) || { lo: r.total + (r.cn || 0), hi: r.total + (r.cn || 0) };
   // one order for every element: the sources in the order of the stacked bars (Lynas, MP Materials, Caremag, Lofdal,
-  // Carina, その他の非中国産, 中国産迂回輸入分), then the total, the 悲観〜楽観 range and the demand ratio, all of what is
-  // stacked. Lofdal / Carina / 中国産迂回輸入分 appear only when their box is ticked and the element has them
+  // Carina, Energy Fuels, その他の非中国産, 中国産迂回輸入分), then the total, the 悲観〜楽観 range and the demand ratio, all of what is
+  // stacked. Lofdal / Carina / Energy Fuels / 中国産迂回輸入分 appear only when their box is ticked and the element has them
   const has = (k) => rows.some((r) => r[k] > 0);
   const all = (r) => r.total + (r.cn || 0);
   const lines = [
@@ -279,6 +281,7 @@ dash.draw('fc-table', (tb) => {
     { label: yfT('Caremag（日本向け）'), k: 'caremag', v: (r) => f(r.caremag) },
     ...(window.yfFC.spec && has('lofdal') ? [{ label: yfT('Lofdal（日本向け、見通し未確定）'), k: 'lofdal', v: (r) => f(r.lofdal) }] : []),
     ...(window.yfFC.spec && has('carina') ? [{ label: yfT('Carina（日本向け、見通し未確定）'), k: 'carina', v: (r) => f(r.carina) }] : []),
+    ...(window.yfFC.spec && has('ef') ? [{ label: yfT('Energy Fuels（日本向け、見通し未確定）'), k: 'ef', v: (r) => f(r.ef) }] : []),
     { label: yfT('その他の非中国産'), k: 'other', v: (r) => f(r.other) },
     ...(has('cn') ? [{ label: yfT('中国産迂回輸入分'), k: 'cn', v: (r) => f(r.cn) }] : []),
     { label: yfT('合計'), total: true, v: (r) => f(all(r)) },
@@ -338,7 +341,7 @@ const yfFCSync = () => {
   if (typeof yfADShow === 'function') yfADShow();
 };
 document.querySelectorAll('#fc-controls [data-fel]').forEach((b) => b.addEventListener('click', () => { window.yfFC.el = b.dataset.fel; yfFCSync(); }));
-// 積み上げに含める: 見通し未確定の案件（Lofdal・Carina） and 中国産迂回輸入分 (Y), checkboxes ticked at first; the same two boxes
+// 積み上げに含める: 見通し未確定の案件（Lofdal・Carina・Energy Fuels） and 中国産迂回輸入分 (Y), checkboxes ticked at first; the same two boxes
 // on 供給予測 and 脱中国化の達成見込み move together
 window.yfFCSpecSync = () => document.querySelectorAll('[data-finc]').forEach((q) => q.setAttribute('aria-pressed', String(!!window.yfFC[q.dataset.finc])));
 document.querySelectorAll('[data-finc]').forEach((b) => b.addEventListener('click', () => {

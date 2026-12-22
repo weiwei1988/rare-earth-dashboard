@@ -1,5 +1,5 @@
 // ---- interactive timeline ----
-window.yfTL = { range: 'all', group: 'site', showJp: true, showPol: true, prodOnly: false, sel: null, focusProject: null };
+window.yfTL = { range: 'all', group: 'site', showJp: true, showOth: true, showPol: true, prodOnly: false, sel: null, focusProject: null };
 const yfTLRanges = { all: ['2006-07-01', '2031-01-01'], '2019': ['2019-01-01', '2029-12-31'], '2025': ['2025-01-01', '2029-12-31'] };
 window.yfTLRanges = yfTLRanges; // the world map's 期間 filter uses the same ranges
 const yfElName = { NdPr: 'NdPr', LaCe: yfT('La・Ce'), Dy: 'Dy', Tb: 'Tb', Sm: 'Sm', Gd: 'Gd', Y: 'Y', Lu: 'Lu', Sc: 'Sc', HRE: yfT('重希土類（全般）'), NdFeB: yfT('NdFeB磁石') };
@@ -20,6 +20,7 @@ window.yfParseDate = (s) => {
   const p = String(s).split('-').map(Number);
   return new Date(Date.UTC(p[0], (p[1] || 1) - 1, p[2] || 1));
 };
+const yfIsOth = (r) => r.group === 'その他海外';
 window.yfTLItems = () => {
   const s = window.yfTL;
   const L = dash.data('lynas_events'), J = dash.data('jp_events'), P = dash.data('policy_events');
@@ -28,7 +29,9 @@ window.yfTLItems = () => {
     if (s.prodOnly && r.milestone !== 'production') return;
     out.push({ key: 'L:' + r.id, track: 'lynas', d: window.yfParseDate(r.date), e: window.yfParseDate(r.end), r });
   });
-  if (s.showJp && J.status === 'ok') J.data.forEach((r, i) => {
+  // jp_events holds the Japanese public-private projects and, as a group of its own, その他海外 (no Japanese stake or supply contract)
+  if (J.status === 'ok') J.data.forEach((r, i) => {
+    if (!(yfIsOth(r) ? s.showOth : s.showJp)) return;
     if (s.prodOnly && r.milestone !== 'production') return;
     out.push({ key: 'J:' + i, track: 'jp', d: window.yfParseDate(r.date), e: window.yfParseDate(r.end), r });
   });
@@ -66,17 +69,18 @@ window.yfTLPick = (key) => {
 const yfTLLanes = (items) => {
   const s = window.yfTL, lanes = [], add = (sec, id, label) => { if (!lanes.find((l) => l.id === id)) lanes.push({ sec, id, label, items: [] }); return lanes.find((l) => l.id === id); };
   const proj = items.filter((i) => i.track === 'lynas' || i.track === 'jp');
+  const oth = proj.some((i) => i.track === 'jp' && yfIsOth(i.r)); // the section names say so when その他海外 is among the lanes
   if (s.group === 'process') {
-    yfProcOrder.forEach((p) => { const its = proj.filter((i) => i.r.process === p); if (its.length) add(yfT('Lynas・官民案件（工程別）'), 'p:' + p, yfT(p)).items.push(...its); });
+    yfProcOrder.forEach((p) => { const its = proj.filter((i) => i.r.process === p); if (its.length) add(yfT(oth ? 'Lynas・官民案件・その他海外（工程別）' : 'Lynas・官民案件（工程別）'), 'p:' + p, yfT(p)).items.push(...its); });
     const rest = proj.filter((i) => !yfProcOrder.includes(i.r.process));
-    if (rest.length) add(yfT('Lynas・官民案件（工程別）'), 'p:-', yfT('工程の区分なし')).items.push(...rest);
+    if (rest.length) add(yfT(oth ? 'Lynas・官民案件・その他海外（工程別）' : 'Lynas・官民案件（工程別）'), 'p:-', yfT('工程の区分なし')).items.push(...rest);
   } else if (s.group === 'element') {
     ['NdPr', 'LaCe', 'Dy', 'Tb', 'Sm', 'Gd', 'Y', 'Lu', 'HRE', 'NdFeB'].forEach((el) => {
       const its = proj.filter((i) => String(i.r.elements).split('|').includes(el));
-      if (its.length) add(yfT('Lynas・官民案件（元素別）'), 'e:' + el, yfElName[el]).items.push(...its);
+      if (its.length) add(yfT(oth ? 'Lynas・官民案件・その他海外（元素別）' : 'Lynas・官民案件（元素別）'), 'e:' + el, yfElName[el]).items.push(...its);
     });
     const none = proj.filter((i) => !yfEls(i.r.elements).length);
-    if (none.length) add(yfT('Lynas・官民案件（元素別）'), 'e:-', yfT('元素の特定なし')).items.push(...none);
+    if (none.length) add(yfT(oth ? 'Lynas・官民案件・その他海外（元素別）' : 'Lynas・官民案件（元素別）'), 'e:-', yfT('元素の特定なし')).items.push(...none);
   } else {
     // a key per lane: 's:<site>' for Lynas sites, 'j:<project>' for the other projects
     const keyOf = (i) => (i.track === 'lynas' ? 's:' + i.r.site : 'j:' + i.r.project);
@@ -99,20 +103,20 @@ const yfTLLanes = (items) => {
       const a = i.r.group === '日本国内' ? domActors(i) : null, nm = String(i.r.name);
       return window.yfFlag(i.r.country) + ' ' + (a && nm.startsWith(a + ' ') ? nm.slice(a.length + 1) : nm);
     };
-    const tag = (k) => { const i = its(k)[0]; return i.track === 'lynas' ? ['Lynas', dash.colors[0]] : i.r.group === 'JOGMEC・商社' ? [actors(i.r.project), dash.colors[1]] : i.r.group === '日本国内' ? domTag(i) : null; };
-    // in the legend's order: Lynas first, then JOGMEC・商社, then 日本国内; within each, countries kept together as before
-    const rank = (k) => { const i = its(k)[0]; return i.track === 'lynas' ? 0 : i.r.group === '日本国内' ? 2 : 1; };
-    [0, 1, 2].forEach((g) => yfByCountry(keys.filter((k) => rank(k) === g), country, first)
-      .forEach((k) => { const ln = add(yfT('Lynas・官民案件（拠点別）'), k, label(k)); ln.tag = tag(k); ln.items.push(...its(k)); }));
+    const tag = (k) => { const i = its(k)[0]; return i.track === 'lynas' ? ['Lynas', dash.colors[0]] : i.r.group === 'JOGMEC・商社' ? [actors(i.r.project), dash.colors[1]] : i.r.group === '日本国内' ? domTag(i) : yfIsOth(i.r) ? [yfT('その他海外'), dash.colors[5]] : null; };
+    // in the legend's order: Lynas first, then JOGMEC・商社, then 日本国内, and その他海外 last in a section of its own; within each, countries kept together as before
+    const rank = (k) => { const i = its(k)[0]; return i.track === 'lynas' ? 0 : i.r.group === '日本国内' ? 2 : yfIsOth(i.r) ? 3 : 1; };
+    [0, 1, 2, 3].forEach((g) => yfByCountry(keys.filter((k) => rank(k) === g), country, first)
+      .forEach((k) => { const ln = add(yfT(g === 3 ? 'その他海外（日本の出資・購入契約の発表なし）' : 'Lynas・官民案件（拠点別）'), k, label(k)); ln.tag = tag(k); ln.items.push(...its(k)); }));
   }
   const pol = items.filter((i) => i.track === 'policy');
   if (pol.length) add(yfT('政策・規制'), 'pol', yfT('🇯🇵 政策・🇨🇳 規制')).items.push(...pol);
   return lanes;
 };
-// same colours as the world map: Lynas = blue, JOGMEC・商社（海外） = orange, 日本国内 = green
-const yfTLColor = (it) => (it.track === 'lynas' ? dash.colors[0] : it.track === 'jp' ? (it.r.group === '日本国内' ? dash.colors[2] : dash.colors[1]) : (it.r.kind === '中国規制' ? 'var(--color-bad)' : dash.colors[3] || 'var(--color-fg-muted)'));
+// same colours as the world map: Lynas = blue, JOGMEC・商社（海外） = orange, 日本国内 = green, その他海外 = pink-purple
+const yfTLColor = (it) => (it.track === 'lynas' ? dash.colors[0] : it.track === 'jp' ? (it.r.group === '日本国内' ? dash.colors[2] : yfIsOth(it.r) ? dash.colors[5] : dash.colors[1]) : (it.r.kind === '中国規制' ? 'var(--color-bad)' : dash.colors[3] || 'var(--color-fg-muted)'));
 // colour keys in the legend (same colours as the markers)
-[() => dash.colors[0], () => dash.colors[1], () => dash.colors[2], () => dash.colors[3] || 'var(--color-fg-muted)', () => 'var(--color-bad)']
+[() => dash.colors[0], () => dash.colors[1], () => dash.colors[2], () => dash.colors[3] || 'var(--color-fg-muted)', () => 'var(--color-bad)', () => dash.colors[5]]
   .forEach((c, i) => dash.draw('tk' + i, (el) => { el.style.background = c(); el.style.borderColor = c(); }));
 const yfTLStatus = (it) => (it.track === 'policy' ? 'done' : it.r.status);
 
@@ -183,14 +187,27 @@ dash.draw('tl-chart', {
       // room above the markers for the element flags; 元素別 has no flags (the lane already says the element)
       const ex = s.group === 'element' ? 0 : 16 + (placeFlags(ln, xPre).rows - 1) * flagRowH;
       // production markers (◉ / ◎) closer than a marker's width go on extra levels below, so none hides another;
-      // the lane grows by one step per extra level. Other events stay on the first level.
+      // the lane grows by one step per extra level.
       const lv = new Map(), lastX = [];
       ln.items.filter((i) => i.r.milestone === 'production').sort((a, b) => a.d - b.d).forEach((it) => {
         const px = xPre(it.d); let k = 0;
         while (lastX[k] != null && px - lastX[k] < 19) k++;
         lastX[k] = px; lv.set(it.key, k);
       });
-      const exB = Math.max(0, lastX.length - 1) * stepY;
+      // the other events (small ●) then take the highest level where they stay at least half in sight: 11px from a production
+      // marker's centre, 6px from another ●. Without this, events close in time lay exactly on each other and could not be clicked.
+      const taken = [];
+      ln.items.forEach((it) => { if (lv.has(it.key)) (taken[lv.get(it.key)] ||= []).push([xPre(it.d), 11]); });
+      ln.items.filter((i) => i.r.milestone !== 'production').sort((a, b) => a.d - b.d).forEach((it) => {
+        const px = xPre(it.d); let k = 0;
+        while (taken[k] && taken[k].some(([q, gap]) => Math.abs(px - q) < gap)) k++;
+        (taken[k] ||= []).push([px, 6]); lv.set(it.key, k);
+      });
+      // levels → px below the first one: levels of small ● only sit closer together than levels with a ◉ / ◎
+      const rad = taken.map((_, k) => (k < lastX.length ? 9 : 5)), off = [0];
+      for (let k = 1; k < taken.length; k++) off[k] = off[k - 1] + (rad[k - 1] + rad[k] === 18 ? stepY : rad[k - 1] + rad[k] + 1);
+      lv.forEach((k, key) => lv.set(key, off[k]));
+      const exB = off[off.length - 1];
       rows.push({ type: 'lane', y, ln, ex, exB, lv }); y += laneH + ex + exB;
     });
     const H = y + bottom;
@@ -268,14 +285,18 @@ dash.draw('tl-chart', {
       if (tt.node().getBBox && hits()) { tt.attr('x', x(today) - 4).attr('text-anchor', 'end'); if (hits()) tt.attr('x', x(today) + 4).attr('text-anchor', 'start').attr('y', top - 16); }
     }
     // events
+    // the bands (a planned span, a likely slip) go in a layer of their own behind every marker: drawn with their own event,
+    // they covered the markers of the events that follow, which then could not be clicked
+    const bands = svg.append('g').attr('clip-path', 'url(#yf-tl-clip)');
     const g = svg.append('g').attr('clip-path', 'url(#yf-tl-clip)');
     rows.filter((r) => r.type === 'lane').forEach((r) => {
       const cy0 = r.y + r.ex + laneH / 2;
       // other events first, production markers last, so a small dot never covers a ◉ / ◎
       r.ln.items.slice().sort((a, b) => (a.r.milestone === 'production') - (b.r.milestone === 'production')).forEach((it) => {
-        const cy = cy0 + (r.lv.get(it.key) || 0) * stepY;
+        const cy = cy0 + (r.lv.get(it.key) || 0);
         const col = yfTLColor(it), st = yfTLStatus(it), selected = s.sel === it.key;
         const grp = g.append('g').attr('class', 'ev').attr('tabindex', 0).attr('role', 'button').attr('aria-label', (it.r.date_label || '') + ' ' + it.r.title);
+        const band = bands.append('g').attr('class', 'ev band');
         // a production start that is only the earliest target and likely to slip: a band fading out to the right of the marker
         if (it.r.slip) {
           const gid = 'yf-slip-' + String(col).replace(/[^a-z0-9]/gi, '');
@@ -285,11 +306,11 @@ dash.draw('tl-chart', {
             lgd.append('stop').attr('offset', 1).style('stop-color', col).style('stop-opacity', 0);
           }
           const xEnd = Math.max(x(it.d) + 40, x(window.yfParseDate(yfTLRanges[s.range][1])));
-          grp.append('rect').attr('x', x(it.d)).attr('y', cy - 6).attr('width', xEnd - x(it.d)).attr('height', 12).attr('rx', 6)
+          band.append('rect').attr('x', x(it.d)).attr('y', cy - 6).attr('width', xEnd - x(it.d)).attr('height', 12).attr('rx', 6)
             .style('fill', `url(#${gid})`).style('stroke', col).style('stroke-opacity', 0.45).style('stroke-dasharray', '3 3').style('stroke-width', 1);
         }
         if (it.e && it.e > it.d) {
-          grp.append('rect').attr('x', x(it.d)).attr('y', cy - 5).attr('width', Math.max(4, x(it.e) - x(it.d))).attr('height', 10).attr('rx', 3)
+          band.append('rect').attr('x', x(it.d)).attr('y', cy - 5).attr('width', Math.max(4, x(it.e) - x(it.d))).attr('height', 10).attr('rx', 3)
             .style('fill', col).style('opacity', st === 'done' ? 0.8 : 0.35).style('stroke', col).style('stroke-dasharray', (st === 'uncertain' || st === 'speculative') ? '3 2' : null);
         }
         const isProd = it.r.milestone === 'production';
@@ -305,10 +326,12 @@ dash.draw('tl-chart', {
           // small ● = other events (contracts, investment, construction, trial runs)
           grp.append('circle').attr('cx', cx0).attr('cy', cy).attr('r', 4).style('stroke', col).style('stroke-width', 1.6).style('fill', col);
         }
-        if (selected) grp.append('circle').attr('cx', cx0).attr('cy', cy).attr('r', isProd ? 13 : 9).style('fill', 'none').style('stroke', 'var(--color-fg)').style('stroke-width', 1.5);
+        if (selected) grp.append('circle').attr('cx', cx0).attr('cy', cy).attr('r', isProd ? 13 : 9).style('pointer-events', 'none').style('fill', 'none').style('stroke', 'var(--color-fg)').style('stroke-width', 1.5);
         const pick = () => window.yfTLPick(it.key);
-        grp.on('click', (ev) => { ev.stopPropagation(); pick(); }).on('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); pick(); } });
-        grp.on('pointermove', (ev) => {
+        // a click or hover on the band means its own event, like on the marker
+        [grp, band].forEach((n) => n.on('click', (ev) => { ev.stopPropagation(); pick(); }));
+        grp.on('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); pick(); } });
+        [grp, band].forEach((n) => n.on('pointermove', () => {
           m.tip.style('display', null).html('');
           m.tip.append('div').style('font-weight', 'var(--cds-font-weight-medium)').text(it.r.title);
           m.tip.append('div').text(it.r.date_label || it.r.date);
@@ -318,7 +341,7 @@ dash.draw('tl-chart', {
           let tx = cx0 + rr + 6;
           if (tx + tw > el.clientWidth) tx = cx0 - rr - 6 - tw;
           m.tip.style('left', Math.max(0, tx) + 'px').style('top', Math.max(0, cy - th / 2) + 'px');
-        }).on('pointerleave', () => m.tip.style('display', 'none'));
+        }).on('pointerleave', () => m.tip.style('display', 'none')));
       });
     });
     // element flags on the selected event
@@ -326,7 +349,7 @@ dash.draw('tl-chart', {
       for (const r of rows) {
         if (r.type !== 'lane') continue;
         const it = r.ln.items.find((i) => i.key === s.sel);
-        if (it) return { x: x(it.d), y: r.y + r.ex + laneH / 2 + (r.lv.get(it.key) || 0) * stepY, it };
+        if (it) return { x: x(it.d), y: r.y + r.ex + laneH / 2 + (r.lv.get(it.key) || 0), it };
       }
       return null;
     })();
@@ -342,7 +365,7 @@ dash.draw('tl-chart', {
         const g2 = pf.append('g');
         const parts = els.map((e) => ({ t: g2.append('text').style('font-size', '10px').style('font-weight', 'var(--cds-font-weight-medium)').text(flagText(e)), e, w: measureFlag(e) }));
         // a marker on a lower level, or flags moved aside or up a row, get a leader line up to the flags
-        if (Math.abs(fx - (px - total / 2)) > 1 || pl.k > 0 || (r.lv.get(it.key) || 0) > 0) g2.insert('line', ':first-child').attr('x1', px).attr('x2', Math.min(Math.max(px, fx + 4), fx + total - 4)).attr('y1', cy + (r.lv.get(it.key) || 0) * stepY - 9).attr('y2', fy + 13)
+        if (Math.abs(fx - (px - total / 2)) > 1 || pl.k > 0 || (r.lv.get(it.key) || 0) > 0) g2.insert('line', ':first-child').attr('x1', px).attr('x2', Math.min(Math.max(px, fx + 4), fx + total - 4)).attr('y1', cy + (r.lv.get(it.key) || 0) - 9).attr('y2', fy + 13)
           .style('stroke', 'var(--color-fg-muted)').style('stroke-width', 1);
         const done = it.r.status === 'done', sel = s.sel === it.key;
         parts.forEach((p) => {
@@ -485,7 +508,7 @@ const yfTLSync = () => {
   document.querySelectorAll('#tl-controls [data-range]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.range === s.range)));
   document.querySelectorAll('#tl-controls [data-group]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.group === s.group)));
   document.querySelectorAll('[data-tl-flagnote]').forEach((n) => { n.hidden = s.group === 'element'; });
-  document.querySelectorAll('#tl-controls [data-show]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.show === 'jp' ? s.showJp : b.dataset.show === 'prod' ? !!s.prodOnly : s.showPol)));
+  document.querySelectorAll('#tl-controls [data-show]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.show === 'jp' ? s.showJp : b.dataset.show === 'oth' ? s.showOth : b.dataset.show === 'prod' ? !!s.prodOnly : s.showPol)));
   ['tl-chart', 'tl-detail', 'tl-list'].forEach((n) => dash.draw(n));
   if (window.yfProjRedraw) window.yfProjRedraw(); // the world map and 元素ごとの案件 share this period
 };
@@ -493,7 +516,7 @@ window.yfTLSync = yfTLSync;
 document.querySelectorAll('#tl-controls [data-range]').forEach((b) => b.addEventListener('click', () => { window.yfTL.range = b.dataset.range; yfTLSync(); }));
 document.querySelectorAll('#tl-controls [data-group]').forEach((b) => b.addEventListener('click', () => { window.yfTL.group = b.dataset.group; yfTLSync(); }));
 document.querySelectorAll('#tl-controls [data-show]').forEach((b) => b.addEventListener('click', () => {
-  if (b.dataset.show === 'jp') window.yfTL.showJp = !window.yfTL.showJp; else if (b.dataset.show === 'prod') window.yfTL.prodOnly = !window.yfTL.prodOnly; else window.yfTL.showPol = !window.yfTL.showPol; yfTLSync();
+  if (b.dataset.show === 'jp') window.yfTL.showJp = !window.yfTL.showJp; else if (b.dataset.show === 'oth') window.yfTL.showOth = !window.yfTL.showOth; else if (b.dataset.show === 'prod') window.yfTL.prodOnly = !window.yfTL.prodOnly; else window.yfTL.showPol = !window.yfTL.showPol; yfTLSync();
 }));
 document.querySelectorAll('.yf-zoom [data-tlzoom]').forEach((b) => b.addEventListener('click', () => {
   const z = b.dataset.tlzoom;

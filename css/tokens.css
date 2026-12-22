@@ -45,6 +45,7 @@
   --chart-3: #788c5d; /* 日本国内 */
   --chart-4: #b8a07a; /* 日本の政策, その他 */
   --chart-5: #9b87c7;
+  --chart-6: #c278b4; /* その他海外 */
 
   /* element theme colours. Y・Dy・Sm・Sc follow the design concept (sandbox/claude-structure, where Dy and Tb shared one purple);
      Tb gets its own colour here, and the elements the concept did not cover (NdPr, La・Ce, Gd, Lu, HRE) get colours chosen

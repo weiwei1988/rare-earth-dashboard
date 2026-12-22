@@ -7,9 +7,10 @@
 //   prep = puts the tab in the figure's state (the filters as in the figure)
 const yfClick = (sel) => { const b = document.querySelector(sel); if (b) b.click(); };
 const yfPressed = (sel) => { const b = document.querySelector(sel); return !!b && b.getAttribute('aria-pressed') === 'true'; };
-// timeline in the figure's state: 2025〜2029, 拠点別, 日本の官民案件・政策・規制 on, ◉ 生産開始だけ on
+// timeline in the figure's state: 2025〜2029, 拠点別, 日本の官民案件・政策・規制 on, ◉ 生産開始だけ on.
+// その他海外 is off in every figure: the report's text covers only Lynas and the Japanese public-private projects
 const yfPrepTL = () => {
-  Object.assign(window.yfTL, { range: '2025', group: 'site', showJp: true, showPol: true, prodOnly: true, sel: null, focusProject: null });
+  Object.assign(window.yfTL, { range: '2025', group: 'site', showJp: true, showPol: true, showOth: false, prodOnly: true, sel: null, focusProject: null });
   window.yfTLSync();
 };
 // forecast / decouple: 全体, and 見通し未確定の案件・中国産迂回輸入分 on or off (the two tabs share these switches)
@@ -17,7 +18,7 @@ const yfPrepFC = (on) => () => {
   yfClick('#fc-controls [data-fel="all"]');
   ['spec', 'cn'].forEach((k) => { if (yfPressed(`#fc-controls [data-finc="${k}"]`) !== on) yfClick(`#fc-controls [data-finc="${k}"]`); });
 };
-// 世界地図 / 元素ごとの案件 in the figures' state: 生産開始 2025〜2029, every 区分・状態 on (the two tabs share these filters)
+// 世界地図 / 元素ごとの案件 in the figures' state: 生産開始 2025〜2029, every 状態 and every 区分 but その他海外 on (the two tabs share these filters)
 const yfPrepProj = () => {
   Object.assign(window.yfMap, { sel: null, grps: new Set(['Lynas', 'JOGMEC・商社', '日本国内']), sts: new Set(['prod', 'prodplan', 'prodspec', 'other']) });
   window.yfTL.range = '2025';
