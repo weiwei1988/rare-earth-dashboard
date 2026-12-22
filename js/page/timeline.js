@@ -183,14 +183,27 @@ dash.draw('tl-chart', {
       // room above the markers for the element flags; 元素別 has no flags (the lane already says the element)
       const ex = s.group === 'element' ? 0 : 16 + (placeFlags(ln, xPre).rows - 1) * flagRowH;
       // production markers (◉ / ◎) closer than a marker's width go on extra levels below, so none hides another;
-      // the lane grows by one step per extra level. Other events stay on the first level.
+      // the lane grows by one step per extra level.
       const lv = new Map(), lastX = [];
       ln.items.filter((i) => i.r.milestone === 'production').sort((a, b) => a.d - b.d).forEach((it) => {
         const px = xPre(it.d); let k = 0;
         while (lastX[k] != null && px - lastX[k] < 19) k++;
         lastX[k] = px; lv.set(it.key, k);
       });
-      const exB = Math.max(0, lastX.length - 1) * stepY;
+      // the other events (small ●) then take the highest level where they stay at least half in sight: 11px from a production
+      // marker's centre, 6px from another ●. Without this, events close in time lay exactly on each other and could not be clicked.
+      const taken = [];
+      ln.items.forEach((it) => { if (lv.has(it.key)) (taken[lv.get(it.key)] ||= []).push([xPre(it.d), 11]); });
+      ln.items.filter((i) => i.r.milestone !== 'production').sort((a, b) => a.d - b.d).forEach((it) => {
+        const px = xPre(it.d); let k = 0;
+        while (taken[k] && taken[k].some(([q, gap]) => Math.abs(px - q) < gap)) k++;
+        (taken[k] ||= []).push([px, 6]); lv.set(it.key, k);
+      });
+      // levels → px below the first one: levels of small ● only sit closer together than levels with a ◉ / ◎
+      const rad = taken.map((_, k) => (k < lastX.length ? 9 : 5)), off = [0];
+      for (let k = 1; k < taken.length; k++) off[k] = off[k - 1] + (rad[k - 1] + rad[k] === 18 ? stepY : rad[k - 1] + rad[k] + 1);
+      lv.forEach((k, key) => lv.set(key, off[k]));
+      const exB = off[off.length - 1];
       rows.push({ type: 'lane', y, ln, ex, exB, lv }); y += laneH + ex + exB;
     });
     const H = y + bottom;
@@ -268,14 +281,18 @@ dash.draw('tl-chart', {
       if (tt.node().getBBox && hits()) { tt.attr('x', x(today) - 4).attr('text-anchor', 'end'); if (hits()) tt.attr('x', x(today) + 4).attr('text-anchor', 'start').attr('y', top - 16); }
     }
     // events
+    // the bands (a planned span, a likely slip) go in a layer of their own behind every marker: drawn with their own event,
+    // they covered the markers of the events that follow, which then could not be clicked
+    const bands = svg.append('g').attr('clip-path', 'url(#yf-tl-clip)');
     const g = svg.append('g').attr('clip-path', 'url(#yf-tl-clip)');
     rows.filter((r) => r.type === 'lane').forEach((r) => {
       const cy0 = r.y + r.ex + laneH / 2;
       // other events first, production markers last, so a small dot never covers a ◉ / ◎
       r.ln.items.slice().sort((a, b) => (a.r.milestone === 'production') - (b.r.milestone === 'production')).forEach((it) => {
-        const cy = cy0 + (r.lv.get(it.key) || 0) * stepY;
+        const cy = cy0 + (r.lv.get(it.key) || 0);
         const col = yfTLColor(it), st = yfTLStatus(it), selected = s.sel === it.key;
         const grp = g.append('g').attr('class', 'ev').attr('tabindex', 0).attr('role', 'button').attr('aria-label', (it.r.date_label || '') + ' ' + it.r.title);
+        const band = bands.append('g').attr('class', 'ev band');
         // a production start that is only the earliest target and likely to slip: a band fading out to the right of the marker
         if (it.r.slip) {
           const gid = 'yf-slip-' + String(col).replace(/[^a-z0-9]/gi, '');
@@ -285,11 +302,11 @@ dash.draw('tl-chart', {
             lgd.append('stop').attr('offset', 1).style('stop-color', col).style('stop-opacity', 0);
           }
           const xEnd = Math.max(x(it.d) + 40, x(window.yfParseDate(yfTLRanges[s.range][1])));
-          grp.append('rect').attr('x', x(it.d)).attr('y', cy - 6).attr('width', xEnd - x(it.d)).attr('height', 12).attr('rx', 6)
+          band.append('rect').attr('x', x(it.d)).attr('y', cy - 6).attr('width', xEnd - x(it.d)).attr('height', 12).attr('rx', 6)
             .style('fill', `url(#${gid})`).style('stroke', col).style('stroke-opacity', 0.45).style('stroke-dasharray', '3 3').style('stroke-width', 1);
         }
         if (it.e && it.e > it.d) {
-          grp.append('rect').attr('x', x(it.d)).attr('y', cy - 5).attr('width', Math.max(4, x(it.e) - x(it.d))).attr('height', 10).attr('rx', 3)
+          band.append('rect').attr('x', x(it.d)).attr('y', cy - 5).attr('width', Math.max(4, x(it.e) - x(it.d))).attr('height', 10).attr('rx', 3)
             .style('fill', col).style('opacity', st === 'done' ? 0.8 : 0.35).style('stroke', col).style('stroke-dasharray', (st === 'uncertain' || st === 'speculative') ? '3 2' : null);
         }
         const isProd = it.r.milestone === 'production';
@@ -305,10 +322,12 @@ dash.draw('tl-chart', {
           // small ● = other events (contracts, investment, construction, trial runs)
           grp.append('circle').attr('cx', cx0).attr('cy', cy).attr('r', 4).style('stroke', col).style('stroke-width', 1.6).style('fill', col);
         }
-        if (selected) grp.append('circle').attr('cx', cx0).attr('cy', cy).attr('r', isProd ? 13 : 9).style('fill', 'none').style('stroke', 'var(--color-fg)').style('stroke-width', 1.5);
+        if (selected) grp.append('circle').attr('cx', cx0).attr('cy', cy).attr('r', isProd ? 13 : 9).style('pointer-events', 'none').style('fill', 'none').style('stroke', 'var(--color-fg)').style('stroke-width', 1.5);
         const pick = () => window.yfTLPick(it.key);
-        grp.on('click', (ev) => { ev.stopPropagation(); pick(); }).on('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); pick(); } });
-        grp.on('pointermove', (ev) => {
+        // a click or hover on the band means its own event, like on the marker
+        [grp, band].forEach((n) => n.on('click', (ev) => { ev.stopPropagation(); pick(); }));
+        grp.on('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); pick(); } });
+        [grp, band].forEach((n) => n.on('pointermove', () => {
           m.tip.style('display', null).html('');
           m.tip.append('div').style('font-weight', 'var(--cds-font-weight-medium)').text(it.r.title);
           m.tip.append('div').text(it.r.date_label || it.r.date);
@@ -318,7 +337,7 @@ dash.draw('tl-chart', {
           let tx = cx0 + rr + 6;
           if (tx + tw > el.clientWidth) tx = cx0 - rr - 6 - tw;
           m.tip.style('left', Math.max(0, tx) + 'px').style('top', Math.max(0, cy - th / 2) + 'px');
-        }).on('pointerleave', () => m.tip.style('display', 'none'));
+        }).on('pointerleave', () => m.tip.style('display', 'none')));
       });
     });
     // element flags on the selected event
@@ -326,7 +345,7 @@ dash.draw('tl-chart', {
       for (const r of rows) {
         if (r.type !== 'lane') continue;
         const it = r.ln.items.find((i) => i.key === s.sel);
-        if (it) return { x: x(it.d), y: r.y + r.ex + laneH / 2 + (r.lv.get(it.key) || 0) * stepY, it };
+        if (it) return { x: x(it.d), y: r.y + r.ex + laneH / 2 + (r.lv.get(it.key) || 0), it };
       }
       return null;
     })();
@@ -342,7 +361,7 @@ dash.draw('tl-chart', {
         const g2 = pf.append('g');
         const parts = els.map((e) => ({ t: g2.append('text').style('font-size', '10px').style('font-weight', 'var(--cds-font-weight-medium)').text(flagText(e)), e, w: measureFlag(e) }));
         // a marker on a lower level, or flags moved aside or up a row, get a leader line up to the flags
-        if (Math.abs(fx - (px - total / 2)) > 1 || pl.k > 0 || (r.lv.get(it.key) || 0) > 0) g2.insert('line', ':first-child').attr('x1', px).attr('x2', Math.min(Math.max(px, fx + 4), fx + total - 4)).attr('y1', cy + (r.lv.get(it.key) || 0) * stepY - 9).attr('y2', fy + 13)
+        if (Math.abs(fx - (px - total / 2)) > 1 || pl.k > 0 || (r.lv.get(it.key) || 0) > 0) g2.insert('line', ':first-child').attr('x1', px).attr('x2', Math.min(Math.max(px, fx + 4), fx + total - 4)).attr('y1', cy + (r.lv.get(it.key) || 0) - 9).attr('y2', fy + 13)
           .style('stroke', 'var(--color-fg-muted)').style('stroke-width', 1);
         const done = it.r.status === 'done', sel = s.sel === it.key;
         parts.forEach((p) => {
