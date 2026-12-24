@@ -1,6 +1,6 @@
 // ---- tabs ----
 // country names shown as flag emoji on the timeline and world map tabs; several countries joined with 「・」 become several flags
-const yfFlags = { 'オーストラリア': '🇦🇺', 'マレーシア': '🇲🇾', '米国': '🇺🇸', 'ブラジル': '🇧🇷', 'ベトナム': '🇻🇳', 'フランス': '🇫🇷', 'ナミビア': '🇳🇦', '日本': '🇯🇵', 'インド': '🇮🇳', 'カザフスタン': '🇰🇿', 'ラオス': '🇱🇦', 'カンボジア': '🇰🇭', '中国': '🇨🇳' };
+const yfFlags = { 'オーストラリア': '🇦🇺', 'マレーシア': '🇲🇾', '米国': '🇺🇸', 'ブラジル': '🇧🇷', 'ベトナム': '🇻🇳', 'フランス': '🇫🇷', 'ナミビア': '🇳🇦', '日本': '🇯🇵', 'インド': '🇮🇳', 'カザフスタン': '🇰🇿', 'アンゴラ': '🇦🇴', 'カナダ': '🇨🇦', 'ラオス': '🇱🇦', 'カンボジア': '🇰🇭', '中国': '🇨🇳' };
 window.yfFlag = (country) => String(country || '').split('・').map((c) => yfFlags[c] || c).join('');
 // element theme colours (css/tokens.css --el-*). Keys as in the data: Y, Dy, Tb, Sm, Sc, NdPr, LaCe, Gd, Lu, HRE, and NdFeB
 // (NdFeB磁石・合金: magnets, alloy and NdPr metal, kept apart from NdPr oxide); 'Dy+Tb' takes its first element; anything else is 'other'

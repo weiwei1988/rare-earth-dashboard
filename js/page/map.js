@@ -35,7 +35,7 @@ const yfMapElName = { NdPr: 'NdPr', LaCe: yfT('La・Ce'), Dy: 'Dy', Tb: 'Tb', Sm
 const yfMapFlags = (p) => {
   const box = document.createElement('span'); box.className = 'yf-flags';
   const els = String(p.el_tags || '').split('|').filter(Boolean);
-  if (!els.length) { const n = document.createElement('span'); n.className = 'yf-muted'; n.textContent = yfT('対象元素は未定'); box.appendChild(n); return box; }
+  if (!els.length) { const n = document.createElement('span'); n.className = 'yf-muted'; n.textContent = yfT(p.mx_tags ? '元素別の生産計画は未公表' : '対象元素は未定'); box.appendChild(n); return box; }
   els.forEach((e) => {
     box.appendChild(window.yfElFlag(e, yfMapElName[e] || e, window.yfElKindCls[window.yfElKind(p, e)]));
   });
@@ -371,16 +371,20 @@ dash.draw('map-detail', (el) => {
   // related events
   const evs = [];
   const J = dash.data('jp_events'), L = dash.data('lynas_events');
-  if (J.status === 'ok') J.data.forEach((r, i) => { if (r.project === p.id) evs.push({ key: 'J:' + i, d: r.date, label: r.date_label, title: r.title }); });
-  if (L.status === 'ok') L.data.forEach((r) => { if (yfLynasSiteToProject(r.site) === p.id) evs.push({ key: 'L:' + r.id, d: r.date, label: r.date_label, title: r.title }); });
+  if (J.status === 'ok') J.data.forEach((r, i) => { if (r.project === p.id) evs.push({ key: 'J:' + i, d: r.date, label: r.date_label, title: r.title, els: r.elements }); });
+  if (L.status === 'ok') L.data.forEach((r) => { if (yfLynasSiteToProject(r.site) === p.id) evs.push({ key: 'L:' + r.id, d: r.date, label: r.date_label, title: r.title, els: r.elements }); });
   evs.sort((a, c) => (a.d < c.d ? -1 : 1));
   if (evs.length) {
     const hh = document.createElement('p'); hh.className = 'yf-muted'; hh.style.margin = 'var(--cds-gap-sm) 0 0'; hh.textContent = yfT('関連する出来事（クリックでタイムラインへ）');
     const ol = document.createElement('ol');
     evs.forEach((e) => {
       const li = document.createElement('li'); const a = document.createElement('a'); a.href = '#timeline'; a.textContent = e.label + '　' + e.title;
-      a.addEventListener('click', (ev) => { ev.preventDefault(); window.yfTL.sel = e.key; window.yfTL.focusProject = p.group === 'Lynas' ? null : p.id; window.yfTL.range = 'all'; if (window.yfTLSync) window.yfTLSync(); window.yfShowTab('timeline'); });
-      li.appendChild(a); ol.appendChild(li);
+      a.addEventListener('click', (ev) => { ev.preventDefault(); window.yfTL.sel = e.key; window.yfTL.focusProject = p.group === 'Lynas' ? null : p.id; window.yfTL.range = 'all'; const f = window.yfTLFind(e.key); if (f && f.r) window.yfTL.sts.add(window.yfTLKind(f.r)); if (window.yfTLSync) window.yfTLSync(); window.yfShowTab('timeline'); });
+      li.appendChild(a);
+      // the elements each event concerns, as in the timeline's list
+      const els = String(e.els || '').split('|').filter(Boolean);
+      if (els.length) { const f = document.createElement('span'); f.className = 'yf-muted'; f.textContent = '　' + yfT('［') + els.map((x) => (x === 'HRE' ? yfT('重希土類（全般）') : yfMapElName[x] || x)).join(yfT('・')) + yfT('］'); li.appendChild(f); }
+      ol.appendChild(li);
     });
     el.append(hh, ol);
   }

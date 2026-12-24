@@ -40,11 +40,11 @@ h1 { font-family: var(--font-anthropic-serif); font-weight: 600; font-size: 60px
 <script>
 const TEXT = {
   ja: { lang: 'ja', title: 'レアアース供給未来シミュレーション', q: '非中国産レアアースは、いつ日本の需要を満たすか', base: '基本シナリオ', range: '楽観〜悲観の幅', no: '届かず',
-    cond: '試算。見通し未確定の案件を含む ／ ＊は中国産の迂回輸入分も含む', names: ['サマリウム', 'ジスプロシウム', 'ネオジム等', 'イットリウム', 'テルビウム'] },
+    cond: '試算。見通し未確定の案件を含む ／ ＊は中国産の迂回輸入分も含む', names: ['サマリウム', 'ジスプロシウム', 'ネオジム等', 'テルビウム', 'イットリウム'] },
   en: { lang: 'en', title: 'Future Rare Earth Supply Simulation', q: 'When will non-Chinese rare earths meet Japan’s demand?', base: 'Base case', range: 'Optimistic–pessimistic', no: 'Not met',
-    cond: 'Simulation. Includes projects with uncertain outlook / * also includes re-routed imports of Chinese origin', names: ['Samarium', 'Dysprosium', 'Neodymium etc.', 'Yttrium', 'Terbium'] },
+    cond: 'Simulation. Includes projects with uncertain outlook / * also includes re-routed imports of Chinese origin', names: ['Samarium', 'Dysprosium', 'Neodymium etc.', 'Terbium', 'Yttrium'] },
   zh: { lang: 'zh-Hans', title: '稀土供应未来模拟', q: '非中国产稀土何时能满足日本的需求？', base: '标准情景', range: '乐观〜悲观的范围', no: '未达到',
-    cond: '模拟结果。含前景未定的项目 ／ ＊另含中国产迂回进口部分', names: ['钐', '镝', '钕等', '钇', '铽'] },
+    cond: '模拟结果。含前景未定的项目 ／ ＊另含中国产迂回进口部分', names: ['钐', '镝', '钕等', '铽', '钇'] },
 };
 const T = TEXT[new URLSearchParams(location.search).get('lang')] || TEXT.ja;
 const YEARS = [2026, 2027, 2028, 2029, 2030, 2031, 2032]; // the last column (index 7) = not by 2032
@@ -52,8 +52,8 @@ const ROWS = [ // element, 楽観, 基本, 悲観 (null = not by 2032)
   ['Sm', 2026, 2026, 2027],
   ['Dy', 2027, 2028, 2029],
   ['NdPr', 2026, 2029, null],
+  ['Tb', 2029, 2030, null],
   ['Y', 2030, 2031, null],
-  ['Tb', 2030, 2031, null],
 ];
 document.documentElement.lang = T.lang;
 for (const [sel, key] of [['h1', 'title'], ['.q', 'q'], ['.base', 'base'], ['.range', 'range'], ['.cond', 'cond']]) document.querySelector(sel).textContent = T[key];

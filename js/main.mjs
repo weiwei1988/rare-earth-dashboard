@@ -107,7 +107,9 @@ async function main() {
     translateData(datasets, manifest);
     window.yfShared = { lang, dict, manifest, datasets, failed, order }; // read-only, for the figure windows
   }
-  window.dash = createDash({ datasets, failed, root, onError: showError });
+  // a figure window leaves some projects out (yfDropSkipped in js/page/report.js): it gets lists of its own, so the page around it keeps them all
+  const own = shared ? Object.fromEntries(Object.entries(datasets).map(([k, v]) => [k, Array.isArray(v) ? v.slice() : v])) : datasets;
+  window.dash = createDash({ datasets: own, failed, root, onError: showError });
 
   // a page script that throws at its top level shows up here
   window.addEventListener('error', (ev) => showError(ev.filename ? ev.filename.split('/').pop() : 'script', ev.error || ev.message));

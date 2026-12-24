@@ -7,10 +7,10 @@
 //   prep = puts the tab in the figure's state (the filters as in the figure)
 const yfClick = (sel) => { const b = document.querySelector(sel); if (b) b.click(); };
 const yfPressed = (sel) => { const b = document.querySelector(sel); return !!b && b.getAttribute('aria-pressed') === 'true'; };
-// timeline in the figure's state: 2025〜2029, 拠点別, 日本の官民案件・政策・規制 on, ◉ 生産開始だけ on.
+// timeline in the figure's state: 2025〜2032, 拠点別, 日本の官民案件・政策・規制 on, 状態 = the three kinds of production start (その他イベント off).
 // その他海外 is off in every figure: the report's text covers only Lynas and the Japanese public-private projects
 const yfPrepTL = () => {
-  Object.assign(window.yfTL, { range: '2025', group: 'site', showJp: true, showPol: true, showOth: false, prodOnly: true, sel: null, focusProject: null });
+  Object.assign(window.yfTL, { range: 'report', group: 'site', showJp: true, showPol: true, showOth: false, sts: new Set(['prod', 'prodplan', 'prodspec']), sel: null, focusProject: null });
   window.yfTLSync();
 };
 // forecast / decouple: 全体, and 見通し未確定の案件・中国産迂回輸入分 on or off (the two tabs share these switches)
@@ -18,10 +18,10 @@ const yfPrepFC = (on) => () => {
   yfClick('#fc-controls [data-fel="all"]');
   ['spec', 'cn'].forEach((k) => { if (yfPressed(`#fc-controls [data-finc="${k}"]`) !== on) yfClick(`#fc-controls [data-finc="${k}"]`); });
 };
-// 世界地図 / 元素ごとの案件 in the figures' state: 生産開始 2025〜2029, every 状態 and every 区分 but その他海外 on (the two tabs share these filters)
+// 世界地図 / 元素ごとの案件 in the figures' state: 生産開始 2025〜2032, every 状態 and every 区分 but その他海外 on (the two tabs share these filters)
 const yfPrepProj = () => {
   Object.assign(window.yfMap, { sel: null, grps: new Set(['Lynas', 'JOGMEC・商社', '日本国内']), sts: new Set(['prod', 'prodplan', 'prodspec', 'other']) });
-  window.yfTL.range = '2025';
+  window.yfTL.range = 'report';
   window.yfTLSync();
 };
 const yfPrepMap = () => { yfPrepProj(); if (window.yfMapReset) window.yfMapReset(); };
@@ -40,6 +40,14 @@ window.yfEmbeds = {
   fig8: { tab: 'forecast', keep: yfFCKeep, prep: yfPrepFC(false) },
   fig9: { tab: 'decouple', hide: yfDCHide, prep: yfPrepFC(false) },
 };
+
+// projects on the dashboard that the report does not cover: its text counts thirteen projects (「13案件」), so its figures leave these out.
+// (Energy Fuels is left out of figures 2-5 by その他海外 being off; the forecast includes it, as the text of 4.2 says)
+const yfReportSkip = ['copi'];
+const yfDropSkipped = () => [['jp_projects', 'id'], ['jp_events', 'project'], ['capacity', 'project']].forEach(([id, key]) => {
+  const d = dash.data(id).data;
+  for (let i = d.length - 1; i >= 0; i--) if (yfReportSkip.includes(d[i][key])) d.splice(i, 1);
+});
 
 const yfEmbedId = new URLSearchParams(location.search).get('embed');
 
@@ -63,7 +71,7 @@ if (yfEmbedId && window.yfEmbeds[yfEmbedId]) {
   window.yfShowTab = (name) => {
     if (name === cfg.tab) { showTab(name); return; }
     pending = { type: 'yf-open', tab: name };
-    if (name === 'timeline') pending.tl = { sel: window.yfTL.sel, focusProject: window.yfTL.focusProject, range: window.yfTL.range };
+    if (name === 'timeline') pending.tl = { sel: window.yfTL.sel, focusProject: window.yfTL.focusProject, range: window.yfTL.range === 'report' ? 'all' : window.yfTL.range };
     setTimeout(() => { if (pending) window.parent.postMessage(pending, location.origin); pending = null; }, 0);
   };
   const mapPick = window.yfMapPick;
@@ -72,6 +80,7 @@ if (yfEmbedId && window.yfEmbeds[yfEmbedId]) {
   const postH = () => window.parent.postMessage({ type: 'yf-embed-h', id: yfEmbedId, h: Math.ceil(root.getBoundingClientRect().height) }, location.origin);
   // js/main.mjs calls these two around the first drawing, so the window is drawn once, in the figure's state, and shown at once
   window.yfEmbedSetup = () => {
+    yfDropSkipped();
     showTab(cfg.tab);
     if (cfg.keep) prune(sec, cfg.keep.flatMap((s) => Array.from(sec.querySelectorAll(s))));
     (cfg.hide || []).forEach((s) => sec.querySelectorAll(s).forEach((e) => e.classList.add('yf-embed-off')));

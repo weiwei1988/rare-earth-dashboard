@@ -13,6 +13,10 @@ const yfMXProjects = (P) => P.filter((p) => !yfMXFolded[p.id]);
 //          a project whose status is unconfirmed but whose production start is on record (timeline ◉) counts as 'done'
 const yfMXKind = (p, e) => window.yfElKind(p, e); // shared with the world map (js/page/tabs.js)
 const yfMXFlagCls = window.yfElKindCls;
+// a project's elements in this table: its el_tags, plus mx_tags — elements flagged only here (not on the map or the timeline),
+// for a project whose published capacity covers the whole output (monazite, TREO) and is not split by element
+const yfMXSplit = (v) => String(v || '').split('|').filter(Boolean);
+const yfMXTags = (p) => [...yfMXSplit(p.el_tags), ...yfMXSplit(p.mx_tags)];
 dash.draw('mx-table', (wrap) => {
   const P = dash.data('jp_projects'), C = dash.data('capacity'), LE = dash.data('lynas_events');
   wrap.classList.remove('dash-skeleton');
@@ -30,7 +34,7 @@ dash.draw('mx-table', (wrap) => {
     const th = document.createElement('th'); th.dataset.el = e; th.className = 'yf-mx-eh';
     const dot = document.createElement('i'); dot.className = 'yf-eldot';
     const nm = document.createElement('span'); nm.textContent = yfMXElName[e];
-    const has = PS.filter((p) => String(p.el_tags || '').split('|').includes(e));
+    const has = PS.filter((p) => yfMXTags(p).includes(e));
     const n = (k) => has.filter((p) => yfMXKind(p, e) === k).length;
     const ct = document.createElement('small'); ct.textContent = yfTf('実績{a}・予定{b}・計画{c}', { a: n('done'), b: n('sched'), c: n('spec') });
     th.append(dot, nm, ct);
@@ -39,23 +43,26 @@ dash.draw('mx-table', (wrap) => {
     hr.appendChild(th);
   });
   const tb = tbl.createTBody();
-  yfMXGroups.forEach(([g, gname]) => {
+  // the projects left out of the supply forecast come after 日本国内 and before その他海外, in a bracket with a note, as on the timeline
+  const noFC = (p) => window.yfNoFC.includes(p.id);
+  [...yfMXGroups.slice(0, 3), [null, window.yfNoFCNote], ...yfMXGroups.slice(3)].forEach(([g, gname]) => {
     // JOGMEC・商社: MP Materials → Caremag → Lofdal → Carina first, then the rest in data order
     const first = ['mountainpass', 'caremag', 'lofdal', 'aclara'], ord = (p) => { const i = first.indexOf(p.id); return i < 0 ? first.length : i; };
-    const ps = PS.filter((p) => p.group === g).map((p, i) => [p, i]).sort((a, b) => ord(a[0]) - ord(b[0]) || a[1] - b[1]).map((x) => x[0]);
+    const ps = !g ? window.yfNoFC.map((id) => PS.find((p) => p.id === id)).filter(Boolean) : PS.filter((p) => p.group === g && !noFC(p)).map((p, i) => [p, i]).sort((a, b) => ord(a[0]) - ord(b[0]) || a[1] - b[1]).map((x) => x[0]);
     if (!ps.length) return;
     const gr = tb.insertRow(); gr.className = 'yf-mx-g';
     const gc = gr.insertCell(); gc.colSpan = yfMXEls.length + 1;
-    const gd = document.createElement('i'); gd.className = 'yf-mx-gdot'; gd.style.background = window.yfGrpColor(g);
-    gc.append(gd, gname);
-    ps.forEach((p) => {
-      const tr = tb.insertRow();
+    const gdot = (k) => { const gd = document.createElement('i'); gd.className = 'yf-mx-gdot'; gd.style.background = window.yfGrpColor(k); return gd; };
+    gc.append(...(g ? [gdot(g)] : []), gname);
+    ps.forEach((p, i) => {
+      const tr = tb.insertRow(); if (!g) tr.className = 'yf-mx-nofc' + (i === ps.length - 1 ? ' last' : '');
       const c0 = tr.insertCell(); c0.className = 'yf-mx-name';
       const b = document.createElement('button'); b.type = 'button'; b.className = 'yf-mx-link';
       b.textContent = window.yfFlag(p.country) + ' ' + p.name;
       b.title = yfT('世界地図でこの案件を表示');
       b.addEventListener('click', () => { window.yfShowTab('map'); window.scrollTo({ top: 0 }); window.yfMapPick(p.id); });
       const st = document.createElement('small'); st.textContent = p.stage + (p.prod_ym ? '／' + yfT('生産開始 ') + p.prod_ym : '');
+      if (!g) { const gd = gdot(p.group); gd.title = yfT(p.group); c0.append(gd); } // no group heading above these rows: a dot in the group's colour
       c0.append(b, st);
       // figures for the whole project (not split by element), as on the map card
       caps.filter((r) => r.project === p.id && window.yfCapIsAgg(r)).forEach((r) => {
@@ -67,7 +74,7 @@ dash.draw('mx-table', (wrap) => {
         folded.forEach((x) => caps.filter((r) => r.project === x.id).forEach((r) => {
           const a = document.createElement('small'); a.className = 'cap'; a.textContent = x.name + '｜' + yfT(r.element) + '：' + window.yfCapText(r); a.title = r.basis + '（' + r.source + '）'; c0.appendChild(a);
         })); }
-      const tags = String(p.el_tags || '').split('|').filter(Boolean);
+      const tags = yfMXTags(p);
       yfMXEls.forEach((e) => {
         const td = tr.insertCell(); td.className = 'yf-mx-c';
         if (!tags.includes(e)) { td.classList.add('empty'); td.textContent = '·'; return; }
@@ -78,6 +85,11 @@ dash.draw('mx-table', (wrap) => {
         // every row the map card lists for this element: its own figure and a combined Dy+Tb figure are both shown
         const crs = caps.filter((r) => r.project === p.id && (r.element === e || ((e === 'Dy' || e === 'Tb') && r.element === 'Dy+Tb')));
         crs.forEach((cr) => { const s = document.createElement('small'); const v = document.createElement('span'); v.className = 'nw'; v.textContent = window.yfCapText(cr).replace(' ' + yfT('t/年'), 't'); s.append((cr.jp ? yfT('日本向け ') : '') + (cr.element !== e ? yfT(cr.element) + ' ' : ''), v); if (cr.jp) s.className = 'jp'; s.title = cr.basis + '（' + cr.source + '）'; td.appendChild(s); });
+        // an element flagged through mx_tags: the project's whole capacity, marked as not split by element
+        if (yfMXSplit(p.mx_tags).includes(e)) caps.filter((r) => r.project === p.id && window.yfCapIsAgg(r)).forEach((r) => {
+          const s = document.createElement('small'), v = document.createElement('span'); v.className = 'nw'; v.textContent = window.yfCapText(r).replace(' ' + yfT('t/年'), 't'); s.append(yfT(r.element) + ' ', v); s.title = r.basis + '（' + r.source + '）';
+          const n = document.createElement('small'); n.textContent = yfT('内訳未公表'); n.title = yfT('重希土類だけの量は公表されていないため、全体の能力を記載'); td.append(s, n);
+        });
         // Lynas Malaysia（Kuantan） starts each element at a different time: show each element's first production
         // (the timeline's ◉ / ◎ events for the Kuantan site, earliest one per element)
         if (p.id === 'kuantan' && LE.status === 'ok') {
@@ -124,7 +136,7 @@ const yfMXTimeRows = () => {
       const when = (sc) => {
         const a = AD.find((x) => x.element === e && x.source === src && x.scenario === sc);
         if (!a || !(Number(a.share) > 0)) return null;
-        // an assumed start (Lofdal, Carina, Energy Fuels: year and half set per scenario) wins over the ramp and the events
+        // an assumed start (projects without a firm outlook: year and half set per scenario) wins over the ramp and the events
         if (a.start_y != null) return { y: Number(a.start_y), h: Number(a.start_h) || 0 };
         const y = yfMXYears.find((yy) => Number(a['r' + yy]) > 0);
         if (!y) return null;
@@ -134,7 +146,7 @@ const yfMXTimeRows = () => {
         if (y === yfMXY0 && !evs.length) return { y, h: 0, running: true };
         return { y, h: null };
       };
-      const k = src.startsWith('Lynas') ? 'lynas' : src.startsWith('MP') ? 'mp' : src.startsWith('Caremag') ? 'caremag' : src.startsWith('Lofdal') ? 'lofdal' : src.startsWith('Carina') ? 'carina' : src.startsWith('Energy Fuels') ? 'ef' : 'other';
+      const k = window.yfFCKey(src);
       rows.push({ label: yfT(src.replace('（日本向け）', '')) + yfT('：日本向けの生産開始'), short: yfT(src.replace('（日本向け）', '')), k, opt: when('楽観'), mid: when('基本'), pes: when('悲観') });
     });
     const d = dem(e);
@@ -148,6 +160,15 @@ const yfMXTimeRows = () => {
     out.push({ e, dem: d, rows });
   });
   return out;
+};
+// elements whose project rows are hidden (the −／＋ button at each element's name); the 需要の100% row always stays
+window.yfMXFold = new Set();
+const yfMXToggle = (e) => {
+  const f = window.yfMXFold;
+  if (f.has(e)) f.delete(e); else f.add(e);
+  dash.draw('mx-time');
+  const b = document.querySelector(`#mx-time .yf-mx-fold[data-e="${e}"]`); // the chart was drawn anew: keep the keyboard focus on the button
+  if (b) b.focus({ preventScroll: true });
 };
 dash.draw('mx-time', (el) => {
   const data = yfMXTimeRows();
@@ -165,11 +186,12 @@ dash.draw('mx-time', (el) => {
   // a timing → [first slot, last slot] (a whole year covers both halves; "not by 2030" is the last slot)
   const span = (t) => (!t ? [nSlots - 1, nSlots - 1] : t.h == null ? [yfMXHalf(t.y, 0), yfMXHalf(t.y, 1)] : [yfMXHalf(t.y, t.h), yfMXHalf(t.y, t.h)]);
   const rowH = narrow ? 24 : 40, headH = 22, gapH = 12, axisH = 34;
+  const shown = (g) => (window.yfMXFold.has(g.e) ? g.rows.filter((r) => r.k === 'dem') : g.rows);
   let H = axisH;
-  data.forEach((g) => { H += headH + g.rows.length * rowH + gapH; });
+  data.forEach((g) => { H += headH + shown(g).length * rowH + gapH; });
   const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H)
-    // narrow: a group, so the focusable rows inside stay reachable for screen readers (an img hides its children)
-    .attr('role', narrow ? 'group' : 'img').attr('aria-label', yfT('元素ごとの、日本向け非中国供給の生産開始時期と、需要の100%に届く時期（楽観・基本・悲観、半期単位）'));
+    // a group, so the focusable parts inside stay reachable for screen readers (an img hides its children)
+    .attr('role', 'group').attr('aria-label', yfT('元素ごとの、日本向け非中国供給の生産開始時期と、需要の100%に届く時期（楽観・基本・悲観、半期単位）'));
   // axis: years on top, 上 / 下 below; alternate shading per year
   yfMXYears.forEach((yy, i) => {
     svg.append('rect').attr('x', sx(i * 2)).attr('y', axisH - 4).attr('width', sw * 2).attr('height', H - axisH + 4).style('fill', i % 2 ? 'transparent' : 'var(--color-panel)').style('opacity', 0.6);
@@ -194,31 +216,57 @@ dash.draw('mx-time', (el) => {
       if (sx(nSlots - 1) + sw / 2 + w / 2 > W - 2) t.attr('x', W - 2).attr('text-anchor', 'end');
     });
   }
-  const col = (k) => (k === 'lynas' ? dash.colors[0] : k === 'caremag' ? dash.colors[1] : k === 'mp' ? 'color-mix(in srgb, ' + dash.colors[1] + ' 45%, var(--color-bg))'
-    : k === 'lofdal' || k === 'carina' || k === 'ef' ? window.yfFCCol(k) : 'var(--color-ok)');
-  const ink = (k) => (k === 'mp' ? 'color-mix(in srgb, ' + dash.colors[1] + ' 80%, var(--color-fg))' : k === 'carina' ? 'color-mix(in srgb, ' + dash.colors[4] + ' 80%, var(--color-fg))' : col(k));
+  const col = (k) => (k === 'dem' || k === 'other' ? 'var(--color-ok)' : window.yfFCCol(k));
+  const ink = (k) => (k === 'mp' ? 'color-mix(in srgb, ' + dash.colors[1] + ' 80%, var(--color-fg))' : k === 'carina' ? 'color-mix(in srgb, ' + dash.colors[4] + ' 80%, var(--color-fg))'
+    : col(k).startsWith('var(--fc-') ? 'color-mix(in srgb, ' + col(k) + ' 70%, var(--color-fg))' : col(k));
   const tip = narrow ? d3.select(el).append('div').attr('class', 'yf-tip').style('display', 'none') : null;
   let tipFor = null, byPointer = false;
   let y = axisH;
   data.forEach((g) => {
-    svg.append('circle').attr('cx', 6).attr('cy', y + 11).attr('r', 4.5).style('fill', window.yfElColor(g.e));
-    svg.append('text').attr('x', 16).attr('y', y + 15).style('font-weight', 'var(--cds-font-weight-medium)').style('font-size', '13px').style('fill', 'var(--color-fg)')
+    const nProj = g.rows.filter((r) => r.k !== 'dem').length, fold = window.yfMXFold.has(g.e), yHead = y;
+    svg.append('circle').attr('cx', 26).attr('cy', y + 11).attr('r', 4.5).style('fill', window.yfElColor(g.e));
+    const hd = svg.append('text').attr('x', 36).attr('y', y + 15).style('font-weight', 'var(--cds-font-weight-medium)').style('font-size', '13px').style('fill', 'var(--color-fg)')
       .text(g.e + (g.dem ? '　' + yfTf('需要 {n} t/年', { n: d3.format(',')(g.dem) }) : '　' + yfT('需要データなし')));
+    if (fold) hd.append('tspan').attr('dx', 10).style('font-size', '11px').style('font-weight', 400).style('fill', 'var(--color-fg-muted)').text(yfTf('{n}案件を非表示', { n: nProj }));
+    if (nProj) {
+      // − hides the element's project rows, ＋ shows them again; the element's name is part of the button
+      const act = yfTf(fold ? '{e}の案件を表示' : '{e}の案件を隠す', { e: g.e });
+      const b = svg.append('g').attr('class', 'yf-mx-fold').attr('data-e', g.e).attr('tabindex', 0).attr('role', 'button').attr('aria-expanded', String(!fold)).attr('aria-label', act)
+        .on('click', () => yfMXToggle(g.e))
+        .on('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); yfMXToggle(g.e); } });
+      b.append('title').text(act);
+      const hw = hd.node().getComputedTextLength ? hd.node().getComputedTextLength() : 160;
+      b.append('rect').attr('class', 'hit').attr('x', 0).attr('y', y - 1).attr('width', 36 + hw + 6).attr('height', 24).attr('rx', 5);
+      b.append('rect').attr('class', 'box').attr('x', 1).attr('y', y + 4).attr('width', 14).attr('height', 14).attr('rx', 3);
+      b.append('path').attr('class', 'sign').attr('d', `M4.5,${y + 11}H11.5` + (fold ? `M8,${y + 7.5}V${y + 14.5}` : ''));
+    }
     y += headH;
-    g.rows.forEach((r) => {
-      const by = narrow ? y + 5 : y + 3, bh = 13, ty = by + bh + 11;
-      svg.append('text').attr('x', narrow ? 16 : labW).attr('y', by + 10).attr('text-anchor', narrow ? 'start' : 'end')
-        .style('font-size', narrow ? '11px' : 'var(--cds-font-size-caption)').style('fill', r.k === 'dem' ? 'var(--color-fg)' : 'var(--color-fg-2)')
-        .style('font-weight', r.k === 'dem' ? 'var(--cds-font-weight-medium)' : null).text(narrow ? r.short : r.label)
-        .call((t) => { if (narrow) window.yfFitText(t, labW - 16); });
+    shown(g).forEach((r) => {
+      if (r.k === 'dem' && !fold && nProj) svg.append('path').attr('d', `M8,${yHead + 19}V${y - 8}H12`).style('fill', 'none').style('stroke', 'var(--color-border-strong)'); // the group the button hides
+      // the row that answers the tab's question (需要の100%に届く) stands out: a filled band instead of a line, and highlighted text
+      const dem = r.k === 'dem';
+      const by = narrow ? y + 5 : y + 3, bh = 13, ty = by + bh + (dem ? 13 : 11);
+      const mark = dem ? svg.append('rect').attr('rx', 4).style('fill', 'color-mix(in srgb, var(--color-ok) 24%, transparent)') : null;
+      const name = svg.append('text').attr('x', narrow ? 16 : labW).attr('y', by + 10).attr('text-anchor', narrow ? 'start' : 'end')
+        .style('font-size', narrow ? '11px' : 'var(--cds-font-size-caption)').style('fill', dem ? 'var(--color-fg)' : 'var(--color-fg-2)')
+        .style('font-weight', dem ? 700 : null).text(narrow ? r.short : r.label)
+        .call((t) => { window.yfFitText(t, narrow ? labW - 16 : labW - 8); });
+      if (dem && name.node().getBBox) { const b = name.node().getBBox(); mark.attr('x', b.x - 5).attr('y', b.y - 2).attr('width', b.width + 10).attr('height', b.height + 4); }
       const so = span(r.opt), sm = span(r.mid), sp = span(r.pes);
       // range from the optimistic start to the pessimistic end: a line with an arrowhead at each end (←→);
       // the line is dashed when the pessimistic scenario does not get there by 2030
       const bx0 = sx(so[0]) + 2, bx1 = sEnd(sp[1]) - 2, cy = by + bh / 2, ah = 7, aw = 4.5;
-      svg.append('line').attr('x1', bx0 + ah - 1).attr('x2', Math.max(bx0 + ah - 1, bx1 - ah + 1)).attr('y1', cy).attr('y2', cy)
-        .style('stroke', col(r.k)).style('stroke-width', 2).style('stroke-dasharray', r.pes ? null : '4 3');
-      svg.append('path').attr('d', `M${bx0},${cy}L${bx0 + ah},${cy - aw}L${bx0 + ah},${cy + aw}Z`).style('fill', col(r.k));
-      svg.append('path').attr('d', `M${bx1},${cy}L${bx1 - ah},${cy - aw}L${bx1 - ah},${cy + aw}Z`).style('fill', col(r.k));
+      if (dem) {
+        // the band keeps the arrow-shaped ends; a dashed outline and a paler fill when the pessimistic scenario does not get there
+        const bt = 6, tip2 = Math.min(ah, (bx1 - bx0) / 2);
+        svg.append('path').attr('d', `M${bx0},${cy}L${bx0 + tip2},${cy - bt}H${bx1 - tip2}L${bx1},${cy}L${bx1 - tip2},${cy + bt}H${bx0 + tip2}Z`)
+          .style('fill', col(r.k)).style('fill-opacity', r.pes ? 0.5 : 0.28).style('stroke', col(r.k)).style('stroke-width', 1.4).style('stroke-dasharray', r.pes ? null : '4 3');
+      } else {
+        svg.append('line').attr('x1', bx0 + ah - 1).attr('x2', Math.max(bx0 + ah - 1, bx1 - ah + 1)).attr('y1', cy).attr('y2', cy)
+          .style('stroke', col(r.k)).style('stroke-width', 2).style('stroke-dasharray', r.pes ? null : '4 3');
+        svg.append('path').attr('d', `M${bx0},${cy}L${bx0 + ah},${cy - aw}L${bx0 + ah},${cy + aw}Z`).style('fill', col(r.k));
+        svg.append('path').attr('d', `M${bx1},${cy}L${bx1 - ah},${cy - aw}L${bx1 - ah},${cy + aw}Z`).style('fill', col(r.k));
+      }
       // 基本: a dot in the middle of its span
       const mx = (sx(sm[0]) + sEnd(sm[1])) / 2;
       svg.append('circle').attr('cx', mx).attr('cy', by + bh / 2).attr('r', 5).style('fill', r.mid ? col(r.k) : 'var(--color-bg)').style('stroke', col(r.k)).style('stroke-width', 1.5);
@@ -263,8 +311,8 @@ dash.draw('mx-time', (el) => {
       }
       const placed = [];
       parts.forEach((p) => {
-        const t = svg.append('text').attr('y', ty).attr('text-anchor', p.a).style('font-size', '10.5px').style('font-variant-numeric', 'tabular-nums')
-          .style('fill', p.main ? ink(r.k) : 'var(--color-fg-2)').style('font-weight', p.main ? 'var(--cds-font-weight-medium)' : null).text(p.t);
+        const t = svg.append('text').attr('y', ty).attr('text-anchor', p.a).style('font-size', dem ? '11.5px' : '10.5px').style('font-variant-numeric', 'tabular-nums')
+          .style('fill', p.main ? ink(r.k) : dem ? 'var(--color-fg)' : 'var(--color-fg-2)').style('font-weight', dem ? 700 : p.main ? 'var(--cds-font-weight-medium)' : null).text(p.t);
         const w = t.node().getComputedTextLength ? t.node().getComputedTextLength() : p.t.length * 10;
         let L = p.a === 'start' ? p.x : p.a === 'end' ? p.x - w : p.x - w / 2;
         L = Math.max(narrow ? 2 : labW + 4, Math.min(L, W - 2 - w));
@@ -288,4 +336,4 @@ dash.draw('mx-time', (el) => {
   svg.selectAll('rect').filter(function () { return +this.getAttribute('height') === H - axisH + 4; }).attr('height', y - axisH + 4);
   svg.selectAll('line').filter(function () { return +this.getAttribute('y2') === H; }).attr('y2', y);
 });
-[['lynas', 0], ['mp', 1], ['caremag', 2], ['lofdal', 3], ['carina', 4], ['ef', 5]].forEach(([k, i]) => dash.draw('mxsw' + i, (el) => { el.style.background = window.yfFCCol(k); }));
+['lynas', 'mp', 'caremag', ...window.yfFCSpec.map(([k]) => k)].forEach((k, i) => dash.draw('mxsw' + i, (el) => { el.style.background = window.yfFCCol(k); }));

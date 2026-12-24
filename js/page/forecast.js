@@ -15,7 +15,10 @@ window.yfFCAssump = (rows) => (rows || []).map((a) => {
   return { ...a, ...(o.capacity != null ? { capacity: o.capacity } : {}), ...sc };
 });
 window.yfFCIsCN = (src) => String(src).startsWith('中国産');
-// projects without a firm outlook (Lofdal, Carina, Energy Fuels: rows with spec = true) count only when the user chooses 「含む」.
+// projects without a firm outlook (rows with spec = true) count only when the user chooses 「含む」: key, and how the source name begins
+window.yfFCSpec = [['lofdal', 'Lofdal'], ['carina', 'Carina'], ['ef', 'Energy Fuels'], ['rockingham', 'Rockingham'], ['longonjo', 'Longonjo'], ['northstanmore', 'North Stanmore'], ['goschen', 'Goschen'], ['src', 'SRC']];
+// source name → the column it is added to
+window.yfFCKey = (src) => { const m = [['lynas', 'Lynas'], ['mp', 'MP'], ['caremag', 'Caremag'], ...window.yfFCSpec].find(([, n]) => String(src).startsWith(n)); return m ? m[0] : 'other'; };
 // The choice lives in window.yfFC.spec; switching it calls dash.recalc, which clears the cached forecast and redraws every tab
 // the same goes for the 中国産迂回輸入分 (window.yfFC.cn). Both boxes are ticked at first
 window.yfFCOn = (rows) => (rows || []).filter((a) => (!a.spec || (window.yfFC && window.yfFC.spec)) && (!window.yfFCIsCN(a.source) || (window.yfFC && window.yfFC.cn)));
@@ -31,12 +34,11 @@ dash.calc('forecast', {
     assumptions.forEach((a) => {
       years.forEach((y) => {
         const key = a.element + '|' + a.scenario + '|' + y;
-        if (!out[key]) out[key] = { key, element: a.element, scenario: a.scenario, year: String(y), lynas: 0, mp: 0, caremag: 0, other: 0, lofdal: 0, carina: 0, ef: 0, total: 0, cn: 0 };
+        if (!out[key]) out[key] = { key, element: a.element, scenario: a.scenario, year: String(y), lynas: 0, mp: 0, caremag: 0, other: 0, ...Object.fromEntries(window.yfFCSpec.map(([k]) => [k, 0])), total: 0, cn: 0 };
         const v = Math.round(Number(a.capacity) * Number(a.share) / 100 * Number(a['r' + y]) / 100);
         // Chinese-origin imports (via detour schemes) are supply, but not non-China supply: kept apart from total
         if (window.yfFCIsCN(a.source)) { out[key].cn += v; return; }
-        const col = a.source.startsWith('Lynas') ? 'lynas' : a.source.startsWith('MP') ? 'mp' : a.source.startsWith('Caremag') ? 'caremag'
-          : a.source.startsWith('Lofdal') ? 'lofdal' : a.source.startsWith('Carina') ? 'carina' : a.source.startsWith('Energy Fuels') ? 'ef' : 'other';
+        const col = window.yfFCKey(a.source);
         out[key][col] += v;
         out[key].total += v;
       });
@@ -48,18 +50,17 @@ window.yfFC = { el: 'all', spec: true, cn: true, demand: {} };
 const yfFCSc = '基本'; // the bars always show 基本; 悲観 and 楽観 are drawn as a range over them
 // same colours as the timeline and world map: Lynas = blue, JOGMEC・商社 projects (MP Materials, Caremag) = orange shades, other = grey
 // projects without a firm outlook: Lofdal and Carina take the fifth chart colour, Carina a lighter shade; Energy Fuels the colour
-// of その他海外 on the timeline and the world map
+// of その他海外 on the timeline and the world map; the five projects added later have their own colours (--fc-… in css/tokens.css)
 const yfFCCol = (k) => (k === 'lynas' ? dash.colors[0] : k === 'caremag' ? dash.colors[1]
   : k === 'mp' ? 'color-mix(in srgb, ' + dash.colors[1] + ' 45%, var(--color-bg))'
-  : k === 'lofdal' ? dash.colors[4] : k === 'carina' ? 'color-mix(in srgb, ' + dash.colors[4] + ' 50%, var(--color-bg))' : k === 'ef' ? dash.colors[5] : 'var(--color-fg-muted)');
+  : k === 'lofdal' ? dash.colors[4] : k === 'carina' ? 'color-mix(in srgb, ' + dash.colors[4] + ' 50%, var(--color-bg))' : k === 'ef' ? dash.colors[5]
+  : window.yfFCSpec.some(([s]) => s === k) ? `var(--fc-${k})` : 'var(--color-fg-muted)');
 window.yfFCCol = yfFCCol;
 const yfFCSrc = [
   { k: 'lynas', label: yfT('Lynas（日本向け）') },
   { k: 'mp', label: yfT('MP Materials（日本向け）') },
   { k: 'caremag', label: yfT('Caremag（日本向け）') },
-  { k: 'lofdal', label: yfT('Lofdal（日本向け、見通し未確定）'), spec: true },
-  { k: 'carina', label: yfT('Carina（日本向け、見通し未確定）'), spec: true },
-  { k: 'ef', label: yfT('Energy Fuels（日本向け、見通し未確定）'), spec: true },
+  ...window.yfFCSpec.map(([k, n]) => ({ k, label: yfT(n + '（日本向け、見通し未確定）'), spec: true })),
   { k: 'other', label: yfT('その他の非中国産') },
 ];
 const yfFCSrcOn = () => yfFCSrc.filter((s2) => !s2.spec || window.yfFC.spec);
@@ -270,18 +271,16 @@ dash.draw('fc-table', (tb) => {
   if (!rows) { const tr = tb.insertRow(); const td = tr.insertCell(); td.colSpan = window.yfFCYears.length + 1; td.textContent = '—'; return; }
   const demand = yfFCDemand(), f = d3.format(',');
   const range = (r) => yfFCRange(window.yfFC.el, r.year) || { lo: r.total + (r.cn || 0), hi: r.total + (r.cn || 0) };
-  // one order for every element: the sources in the order of the stacked bars (Lynas, MP Materials, Caremag, Lofdal,
-  // Carina, Energy Fuels, その他の非中国産, 中国産迂回輸入分), then the total, the 悲観〜楽観 range and the demand ratio, all of what is
-  // stacked. Lofdal / Carina / Energy Fuels / 中国産迂回輸入分 appear only when their box is ticked and the element has them
+  // one order for every element: the sources in the order of the stacked bars (Lynas, MP Materials, Caremag, the projects
+  // without a firm outlook, その他の非中国産, 中国産迂回輸入分), then the total, the 悲観〜楽観 range and the demand ratio, all of what is
+  // stacked. The projects without a firm outlook and 中国産迂回輸入分 appear only when their box is ticked and the element has them
   const has = (k) => rows.some((r) => r[k] > 0);
   const all = (r) => r.total + (r.cn || 0);
   const lines = [
     { label: yfT('Lynas（日本向け）'), k: 'lynas', v: (r) => f(r.lynas) },
     { label: yfT('MP Materials（日本向け）'), k: 'mp', v: (r) => f(r.mp) },
     { label: yfT('Caremag（日本向け）'), k: 'caremag', v: (r) => f(r.caremag) },
-    ...(window.yfFC.spec && has('lofdal') ? [{ label: yfT('Lofdal（日本向け、見通し未確定）'), k: 'lofdal', v: (r) => f(r.lofdal) }] : []),
-    ...(window.yfFC.spec && has('carina') ? [{ label: yfT('Carina（日本向け、見通し未確定）'), k: 'carina', v: (r) => f(r.carina) }] : []),
-    ...(window.yfFC.spec && has('ef') ? [{ label: yfT('Energy Fuels（日本向け、見通し未確定）'), k: 'ef', v: (r) => f(r.ef) }] : []),
+    ...yfFCSrcOn().filter((s) => s.spec && has(s.k)).map((s) => ({ label: s.label, k: s.k, v: (r) => f(r[s.k]) })),
     { label: yfT('その他の非中国産'), k: 'other', v: (r) => f(r.other) },
     ...(has('cn') ? [{ label: yfT('中国産迂回輸入分'), k: 'cn', v: (r) => f(r.cn) }] : []),
     { label: yfT('合計'), total: true, v: (r) => f(all(r)) },
@@ -403,7 +402,7 @@ dash.draw('fc-share', (el) => {
   // its own hatch pattern: the one in the per-element chart sits in a hidden panel while 全体 is shown
   svg.append('defs').append('pattern').attr('id', 'yf-sh-cnhatch').attr('width', 6).attr('height', 6).attr('patternUnits', 'userSpaceOnUse').attr('patternTransform', 'rotate(45)')
     .call((pt) => { pt.append('rect').attr('width', 6).attr('height', 6).style('fill', yfFCCNCol).style('opacity', 0.35); pt.append('line').attr('x1', 0).attr('x2', 0).attr('y1', 0).attr('y2', 6).style('stroke', 'var(--color-bad)').style('stroke-width', 2); });
-  m.t = yfFCLegend(svg, W, 4, anyCN && 'url(#yf-sh-cnhatch)') + (narrow ? 40 : 22); // narrow: room for 「需要100%」 above the first name line
+  m.t = yfFCLegend(svg, W, 4, anyCN && 'url(#yf-sh-cnhatch)', (k) => groups.some((g) => g.rows.some((r) => r[k] > 0))) + (narrow ? 40 : 22); // narrow: room for 「需要100%」 above the first name line
   // narrow screens put the element name and its demand on a header line above the bars;
   // the demand follows the name's measured width, and drops to a second line when it does not fit
   const measure = (txt, bold) => {
