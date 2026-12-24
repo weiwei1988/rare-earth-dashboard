@@ -34,10 +34,13 @@ window.yfElKind = (p, e) => {
   if (p.prod_kind === 'unknown' && J.status === 'ok' && J.data.some((r) => r.project === p.id && r.milestone === 'production' && r.status === 'done')) return 'done';
   return 'spec';
 };
-// a demand ratio as a whole percent, rounded half up: 99.97% shows as 100%
-window.yfPct = (x) => Math.round(x * 100) + '%';
-// demand counts as met when the ratio shows as 100% or more, so the tables, the charts and 脱中国化の達成見込み agree
-window.yfMet = (total, dem) => !!dem && Math.round(total / dem * 100) >= 100;
+// demand counts as met only when the supply before rounding is at least the demand (the margin is for floating-point sums only);
+// the tables, the charts and 脱中国化の達成見込み all judge with this
+window.yfMet = (total, dem) => !!dem && total >= dem * (1 - 1e-9);
+// a demand ratio as a whole percent; a ratio just short of 100% keeps one decimal (99.8%), so it never shows as 100%
+window.yfPct = (x) => (window.yfMet(x, 1) || Math.round(x * 100) < 100 ? Math.round(x * 100) : Math.floor(x * 1000) / 10) + '%';
+// a supply in tonnes for display: the calculation keeps every decimal, the screen shows one below 200 t (demand of Dy and Tb has one too)
+window.yfTon = (v) => d3.format(',')(Math.abs(v) < 200 ? Math.round(v * 10) / 10 : Math.round(v));
 window.yfElKindCls = { done: '', sched: 'sched', spec: 'spec' };
 // the state of a production start as a tag「◉ 生産開始（実績あり）」, on the project cards and the timeline's detail: the mark and the
 // words are copied from the 状態 filter buttons, so the two always agree. kind: prod / prodplan / prodspec / other (yfMapKind)

@@ -23,7 +23,7 @@ PAGES = {
         'description': 'A simulation of when non-Chinese supply of each rare earth element can meet Japan’s domestic demand in 2026–2032, '
                        'based on the projects involving Japan’s public and private sectors. In Japanese, English and Chinese.',
         'alt': 'Simulated year in which non-Chinese supply of each element reaches Japan’s domestic demand. Base scenario: Sm 2026, Dy 2028, '
-               'NdPr 2029, Tb 2030, Y 2031 (including re-routed imports of Chinese origin).',
+               'NdPr 2029, Tb 2031, Y 2031 (including re-routed imports of Chinese origin).',
     },
     'zh': {
         'name': '稀土供应未来模拟',
@@ -31,7 +31,7 @@ PAGES = {
         'sep': '｜',
         'locale': 'zh_CN',
         'description': '梳理日本官民参与的非中国产稀土项目，模拟2026〜2032年各元素何时能满足日本国内需求。支持日语、英语和中文。',
-        'alt': '各元素的非中国产供应达到日本国内需求的模拟年份。标准情景：Sm 2026年、Dy 2028年、NdPr 2029年、Tb 2030年、Y 2031年（含中国产迂回进口部分）。',
+        'alt': '各元素的非中国产供应达到日本国内需求的模拟年份。标准情景：Sm 2026年、Dy 2028年、NdPr 2029年、Tb 2031年、Y 2031年（含中国产迂回进口部分）。',
     },
 }
 

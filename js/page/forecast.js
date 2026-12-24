@@ -35,7 +35,7 @@ dash.calc('forecast', {
       years.forEach((y) => {
         const key = a.element + '|' + a.scenario + '|' + y;
         if (!out[key]) out[key] = { key, element: a.element, scenario: a.scenario, year: String(y), lynas: 0, mp: 0, caremag: 0, other: 0, ...Object.fromEntries(window.yfFCSpec.map(([k]) => [k, 0])), total: 0, cn: 0 };
-        const v = Math.round(Number(a.capacity) * Number(a.share) / 100 * Number(a['r' + y]) / 100);
+        const v = Number(a.capacity) * Number(a.share) / 100 * Number(a['r' + y]) / 100; // not rounded: only the display rounds (yfTon, yfPct)
         // Chinese-origin imports (via detour schemes) are supply, but not non-China supply: kept apart from total
         if (window.yfFCIsCN(a.source)) { out[key].cn += v; return; }
         const col = window.yfFCKey(a.source);
@@ -174,7 +174,7 @@ dash.draw('fc-chart', (el) => {
     const cx = x(r.year) + x.bandwidth() / 2, cw = Math.min(14, x.bandwidth() / 3);
     const tot = r.total + (r.cn || 0), hasR = q.hi > q.lo;
     const halo = (t) => t.style('paint-order', 'stroke').style('stroke', 'var(--color-bg)').style('stroke-width', 3).style('stroke-linejoin', 'round');
-    const fmt = (v) => d3.format(',')(v) + 't';
+    const fmt = (v) => window.yfTon(v) + 't';
     // 中国産の迂回輸入分: on top of the non-China stack, hatched, with its own figure inside. Where the range line runs
     // through it, the figure moves to the left of the line (on two lines when one does not fit)
     if (r.cn > 0) {
@@ -182,7 +182,7 @@ dash.draw('fc-chart', (el) => {
       g.append('rect').attr('x', x(r.year)).attr('width', x.bandwidth()).attr('y', yt).attr('height', yb - yt)
         .style('fill', 'url(#yf-fc-cnhatch)').style('stroke', 'var(--color-bad)').style('stroke-width', 1).style('opacity', Number(r.year) > today ? 0.75 : 1);
       const crossed = hasR && y(q.hi) < yb - 2 && y(q.lo) > yt + 2;
-      const t1 = yfT('中国産'), t2 = d3.format(',')(r.cn) + 't';
+      const t1 = yfT('中国産'), t2 = window.yfTon(r.cn) + 't';
       const lt = (tx, ty, a, txt) => halo(g.append('text').attr('x', tx).attr('y', ty).attr('text-anchor', a).style('font-size', '10px').style('fill', 'var(--color-fg)').style('font-variant-numeric', 'tabular-nums').text(txt));
       const room = x.bandwidth() / 2 - cw / 2 - 4;
       if (tight) { if (!crossed && yb - yt >= 26) { lt(cx, (yt + yb) / 2 - 2, 'middle', t1); lt(cx, (yt + yb) / 2 + 10, 'middle', t2); } }
@@ -203,7 +203,7 @@ dash.draw('fc-chart', (el) => {
     const topY = Math.min(y(tot), hasR ? y(q.hi) - 2 : y(tot));
     const midY = topY - 6;
     halo(g.append('text').attr('x', cx).attr('y', midY).attr('text-anchor', 'middle').style('fill', 'var(--color-fg)')
-      .style('font-size', tight ? '9px' : 'var(--cds-font-size-caption)').style('font-weight', 'var(--cds-font-weight-medium)').style('font-variant-numeric', 'tabular-nums').text(tight ? d3.format(',')(tot) : fmt(tot))); // Y: the whole bar, 中国産迂回輸入分 included
+      .style('font-size', tight ? '9px' : 'var(--cds-font-size-caption)').style('font-weight', 'var(--cds-font-weight-medium)').style('font-variant-numeric', 'tabular-nums').text(tight ? window.yfTon(tot) : fmt(tot))); // Y: the whole bar, 中国産迂回輸入分 included
     if (hasR && !tight) {
       if (q.hi !== tot) {
         let hy = midY - 14;
@@ -229,14 +229,14 @@ dash.draw('fc-chart', (el) => {
       const [px, py] = d3.pointer(ev, el);
       tip.style('display', null).html('');
       tip.append('div').style('font-weight', 'var(--cds-font-weight-medium)').text(yfTf('{y}年（{sc}シナリオ）', { y: r.year, sc: yfT(yfFCSc) }));
-      yfFCSrc.forEach((s) => { if (r[s.k]) tip.append('div').text(s.label + '：' + d3.format(',')(r[s.k]) + ' t'); });
-      tip.append('div').text(yfT(r.cn > 0 ? '非中国の合計：' : '合計：') + d3.format(',')(r.total) + ' t');
+      yfFCSrc.forEach((s) => { if (r[s.k]) tip.append('div').text(s.label + '：' + window.yfTon(r[s.k]) + ' t'); });
+      tip.append('div').text(yfT(r.cn > 0 ? '非中国の合計：' : '合計：') + window.yfTon(r.total) + ' t');
       if (demand) tip.append('div').text(yfT(r.cn > 0 ? '非中国の需要比：' : '需要比：') + window.yfPct(r.total / demand));
       if (r.cn > 0) {
-        tip.append('div').text(yfT('中国産迂回輸入分：') + d3.format(',')(r.cn) + ' t');
-        tip.append('div').text(yfT('中国産を含む合計：') + d3.format(',')(r.total + r.cn) + ' t' + (demand ? yfTf('（需要比 {p}）', { p: window.yfPct((r.total + r.cn) / demand) }) : ''));
+        tip.append('div').text(yfT('中国産迂回輸入分：') + window.yfTon(r.cn) + ' t');
+        tip.append('div').text(yfT('中国産を含む合計：') + window.yfTon(r.total + r.cn) + ' t' + (demand ? yfTf('（需要比 {p}）', { p: window.yfPct((r.total + r.cn) / demand) }) : ''));
       }
-      tip.append('div').text(yfTf(r.cn > 0 ? '3シナリオ（中国産を含む）：悲観 {lo} t ／ 基本 {mid} t ／ 楽観 {hi} t' : '3シナリオ：悲観 {lo} t ／ 基本 {mid} t ／ 楽観 {hi} t', { lo: d3.format(',')(q.lo), mid: d3.format(',')(q.mid), hi: d3.format(',')(q.hi) }));
+      tip.append('div').text(yfTf(r.cn > 0 ? '3シナリオ（中国産を含む）：悲観 {lo} t ／ 基本 {mid} t ／ 楽観 {hi} t' : '3シナリオ：悲観 {lo} t ／ 基本 {mid} t ／ 楽観 {hi} t', { lo: window.yfTon(q.lo), mid: window.yfTon(q.mid), hi: window.yfTon(q.hi) }));
       const tw = tip.node().offsetWidth;
       tip.style('left', Math.min(Math.max(0, px + 12), el.clientWidth - tw) + 'px').style('top', Math.max(0, py - 80) + 'px');
     }).on('pointerleave', () => tip.style('display', 'none'));
@@ -269,7 +269,7 @@ dash.draw('fc-table', (tb) => {
   const rows = yfFCRows();
   tb.replaceChildren();
   if (!rows) { const tr = tb.insertRow(); const td = tr.insertCell(); td.colSpan = window.yfFCYears.length + 1; td.textContent = '—'; return; }
-  const demand = yfFCDemand(), f = d3.format(',');
+  const demand = yfFCDemand(), f = window.yfTon;
   const range = (r) => yfFCRange(window.yfFC.el, r.year) || { lo: r.total + (r.cn || 0), hi: r.total + (r.cn || 0) };
   // one order for every element: the sources in the order of the stacked bars (Lynas, MP Materials, Caremag, the projects
   // without a firm outlook, その他の非中国産, 中国産迂回輸入分), then the total, the 悲観〜楽観 range and the demand ratio, all of what is
@@ -515,12 +515,12 @@ dash.draw('fc-share', (el) => {
         .on('pointermove', (ev) => {
           tip.style('display', null).html('');
           tip.append('div').style('font-weight', 'var(--cds-font-weight-medium)').text(g.name + '｜' + yfTf('{y}年（{sc}）', { y: r.year, sc: yfT(yfFCSc) }));
-          srcs.forEach((s) => { if (r[s.k]) tip.append('div').text(s.label + '：' + d3.format(',')(r[s.k]) + ' t'); });
-          tip.append('div').text(yfTf('合計 {a} t ／ 需要 {b} t ＝ {p}', { a: d3.format(',')(r.total), b: d3.format(',')(g.dem), p: fmtP(pct) }));
+          srcs.forEach((s) => { if (r[s.k]) tip.append('div').text(s.label + '：' + window.yfTon(r[s.k]) + ' t'); });
+          tip.append('div').text(yfTf('合計 {a} t ／ 需要 {b} t ＝ {p}', { a: window.yfTon(r.total), b: d3.format(',')(g.dem), p: fmtP(pct) }));
           tip.append('div').text(yfTf(cn > 0 ? '3シナリオの需要比（中国産を含む）：悲観 {lo} ／ 基本 {mid} ／ 楽観 {hi}' : '3シナリオの需要比：悲観 {lo} ／ 基本 {mid} ／ 楽観 {hi}', { lo: fmtP(lo), mid: fmtP(q.mid / g.dem), hi: fmtP(hi) }));
           if (cn > 0) {
-            tip.append('div').text(yfT('中国産迂回輸入分：') + d3.format(',')(cn) + ' t');
-            tip.append('div').text(yfTf('中国産を含む合計 {a} t ＝ {p}', { a: d3.format(',')(r.total + cn), p: fmtP(pctAll) }));
+            tip.append('div').text(yfT('中国産迂回輸入分：') + window.yfTon(cn) + ' t');
+            tip.append('div').text(yfTf('中国産を含む合計 {a} t ＝ {p}', { a: window.yfTon(r.total + cn), p: fmtP(pctAll) }));
           }
           const tw = tip.node().offsetWidth, th = tip.node().offsetHeight;
           const bx = x(pct) + 44;
@@ -569,7 +569,7 @@ dash.draw('fc-share-table', (tb) => {
     const hasCN = rows.some((r) => r.cn > 0);
     const cells = [name, dem ? d3.format(',')(dem) : '—'].concat(rows.map((r, k) => dem && hasCN ? window.yfPct(r.total / dem) : dem
       ? window.yfPct(r.total / dem) + '（' + window.yfPct(rg[k].lo / dem).replace('%', '') + '〜' + window.yfPct(rg[k].hi / dem).replace('%', '') + '）'
-      : d3.format(',')(r.total) + 't（' + d3.format(',')(rg[k].lo) + '〜' + d3.format(',')(rg[k].hi) + '）'));
+      : window.yfTon(r.total) + 't（' + window.yfTon(rg[k].lo) + '〜' + window.yfTon(rg[k].hi) + '）'));
     cells.forEach((v, i) => {
       const td = tr.insertCell(); td.textContent = v;
       if (i === 0) { const dot = document.createElement('i'); dot.className = 'yf-eldot'; dot.dataset.el = e; dot.style.marginRight = '6px'; td.prepend(dot); }
@@ -610,7 +610,7 @@ const yfTNRows = (el, year) => {
   const val = (src, pick) => { // pick: { capacity, share, rate } → scenario name for each
     const c = get(src, pick.capacity), s2 = get(src, pick.share), r = get(src, pick.rate);
     if (!c || !s2 || !r) return 0;
-    return Math.round(Number(c.capacity) * Number(s2.share) / 100 * Number(r['r' + year]) / 100);
+    return Number(c.capacity) * Number(s2.share) / 100 * Number(r['r' + year]) / 100;
   };
   const B = { capacity: '基本', share: '基本', rate: '基本' };
   const base = sources.reduce((t, src) => t + val(src, B), 0);
@@ -642,7 +642,7 @@ const yfTNSeries = (el) => {
     const m = map.get(r.key); m.pes[i] = r.pes; m.opt[i] = r.opt;
   }));
   const swing = (m) => Math.max(...m.base.map((b, i) => Math.max(Math.abs(m.pes[i] - b), Math.abs(m.opt[i] - b))));
-  const rows = [...map.values()].filter((m) => swing(m) > 0).sort((a, b) => swing(b) - swing(a));
+  const rows = [...map.values()].filter((m) => swing(m) >= 0.5).sort((a, b) => swing(b) - swing(a));
   return [ref].concat(rows);
 };
 dash.draw('fc-tornado', (el) => {
@@ -658,7 +658,7 @@ dash.draw('fc-tornado', (el) => {
     const dem = single ? yfFCDemand() : yfShDemand(e);
     const name = (yfShEls.find(([k]) => k === e) || [e, e])[1];
     const unit = (t) => (dem ? t / dem : t);
-    const lab = (t) => (dem ? fmtP(t / dem) : fmtT(t) + 't');
+    const lab = (t) => (dem ? fmtP(t / dem) : window.yfTon(t) + 't');
     const last = yrs.length - 1;
     // block header: ● element, demand and the 基本 result of the last year
     const box = document.createElement('div'); box.className = 'yf-tn-block'; box.dataset.el = e;
@@ -666,7 +666,7 @@ dash.draw('fc-tornado', (el) => {
     const dot = document.createElement('i'); dot.className = 'yf-eldot';
     h.append(dot, ' ' + name);
     const sub = document.createElement('span'); sub.className = 'yf-muted';
-    sub.textContent = (dem ? yfTf('需要 {n} t/年', { n: fmtT(dem) }) + ' ／ ' : yfT('需要データなし') + ' ／ ') + yfTf('{y}年の基本 {p}（{t} t）', { y: yN, p: lab(S[0].base[last]), t: fmtT(S[0].base[last]) });
+    sub.textContent = (dem ? yfTf('需要 {n} t/年', { n: fmtT(dem) }) + ' ／ ' : yfT('需要データなし') + ' ／ ') + yfTf('{y}年の基本 {p}（{t} t）', { y: yN, p: lab(S[0].base[last]), t: window.yfTon(S[0].base[last]) });
     h.append(' ', sub);
     box.appendChild(h);
     const grid = document.createElement('div'); grid.className = 'yf-tn-grid';
@@ -697,7 +697,7 @@ dash.draw('fc-tornado', (el) => {
       series.forEach(([k, d, c, nm]) => {
         svg.append('path').datum(d).attr('d', line).style('fill', 'none').style('stroke', c).style('stroke-width', k === 'base' ? 1.6 : 2).style('stroke-dasharray', k === 'base' ? '3 2' : null);
         d.forEach((vv, i) => svg.append('circle').attr('cx', x(yrs[i])).attr('cy', y(unit(vv))).attr('r', k === 'base' ? 1.8 : 2.4).style('fill', c)
-          .append('title').text(yfTf('{y}年 {nm}：{p}（{t} t）', { y: yrs[i], nm, p: lab(vv), t: fmtT(vv) })));
+          .append('title').text(yfTf('{y}年 {nm}：{p}（{t} t）', { y: yrs[i], nm, p: lab(vv), t: window.yfTon(vv) })));
       });
     });
   });

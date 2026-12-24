@@ -183,7 +183,7 @@ dash.draw('mx-time', (el) => {
   const lastW = narrow ? 34 : 0, sw = (x1 - x0 - lastW) / (nSlots - (narrow ? 1 : 0));
   const sx = (i) => x0 + i * sw;
   const sEnd = (i) => (narrow && i === nSlots - 1 ? x1 : sx(i) + sw);
-  // a timing → [first slot, last slot] (a whole year covers both halves; "not by 2030" is the last slot)
+  // a timing → [first slot, last slot] (a whole year covers both halves; "not by 2032" is the last slot)
   const span = (t) => (!t ? [nSlots - 1, nSlots - 1] : t.h == null ? [yfMXHalf(t.y, 0), yfMXHalf(t.y, 1)] : [yfMXHalf(t.y, t.h), yfMXHalf(t.y, t.h)]);
   const rowH = narrow ? 24 : 40, headH = 22, gapH = 12, axisH = 34;
   const shown = (g) => (window.yfMXFold.has(g.e) ? g.rows.filter((r) => r.k === 'dem') : g.rows);
@@ -254,7 +254,7 @@ dash.draw('mx-time', (el) => {
       if (dem && name.node().getBBox) { const b = name.node().getBBox(); mark.attr('x', b.x - 5).attr('y', b.y - 2).attr('width', b.width + 10).attr('height', b.height + 4); }
       const so = span(r.opt), sm = span(r.mid), sp = span(r.pes);
       // range from the optimistic start to the pessimistic end: a line with an arrowhead at each end (←→);
-      // the line is dashed when the pessimistic scenario does not get there by 2030
+      // the line is dashed when the pessimistic scenario does not get there by 2032
       const bx0 = sx(so[0]) + 2, bx1 = sEnd(sp[1]) - 2, cy = by + bh / 2, ah = 7, aw = 4.5;
       if (dem) {
         // the band keeps the arrow-shaped ends; a dashed outline and a paler fill when the pessimistic scenario does not get there

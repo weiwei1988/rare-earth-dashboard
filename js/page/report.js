@@ -10,7 +10,7 @@ const yfPressed = (sel) => { const b = document.querySelector(sel); return !!b &
 // timeline in the figure's state: 2025〜2032, 拠点別, 日本の官民案件・政策・規制 on, 状態 = the three kinds of production start (その他イベント off).
 // その他海外 is off in every figure: the report's text covers only Lynas and the Japanese public-private projects
 const yfPrepTL = () => {
-  Object.assign(window.yfTL, { range: 'report', group: 'site', showJp: true, showPol: true, showOth: false, sts: new Set(['prod', 'prodplan', 'prodspec']), sel: null, focusProject: null });
+  Object.assign(window.yfTL, { range: '2025', group: 'site', showJp: true, showPol: true, showOth: false, sts: new Set(['prod', 'prodplan', 'prodspec']), sel: null, focusProject: null });
   window.yfTLSync();
 };
 // forecast / decouple: 全体, and 見通し未確定の案件・中国産迂回輸入分 on or off (the two tabs share these switches)
@@ -21,7 +21,7 @@ const yfPrepFC = (on) => () => {
 // 世界地図 / 元素ごとの案件 in the figures' state: 生産開始 2025〜2032, every 状態 and every 区分 but その他海外 on (the two tabs share these filters)
 const yfPrepProj = () => {
   Object.assign(window.yfMap, { sel: null, grps: new Set(['Lynas', 'JOGMEC・商社', '日本国内']), sts: new Set(['prod', 'prodplan', 'prodspec', 'other']) });
-  window.yfTL.range = 'report';
+  window.yfTL.range = '2025';
   window.yfTLSync();
 };
 const yfPrepMap = () => { yfPrepProj(); if (window.yfMapReset) window.yfMapReset(); };
@@ -71,7 +71,7 @@ if (yfEmbedId && window.yfEmbeds[yfEmbedId]) {
   window.yfShowTab = (name) => {
     if (name === cfg.tab) { showTab(name); return; }
     pending = { type: 'yf-open', tab: name };
-    if (name === 'timeline') pending.tl = { sel: window.yfTL.sel, focusProject: window.yfTL.focusProject, range: window.yfTL.range === 'report' ? 'all' : window.yfTL.range };
+    if (name === 'timeline') pending.tl = { sel: window.yfTL.sel, focusProject: window.yfTL.focusProject, range: window.yfTL.range };
     setTimeout(() => { if (pending) window.parent.postMessage(pending, location.origin); pending = null; }, 0);
   };
   const mapPick = window.yfMapPick;

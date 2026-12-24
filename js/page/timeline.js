@@ -1,7 +1,6 @@
 // ---- interactive timeline ----
 window.yfTL = { range: 'all', group: 'site', showJp: true, showOth: true, showPol: true, sts: new Set(['prod', 'prodplan', 'prodspec', 'other']), sel: null, focusProject: null };
-const yfTLRanges = { all: ['2006-07-01', '2032-12-31'], '2019': ['2019-01-01', '2029-12-31'], '2025': ['2025-01-01', '2032-12-31'],
-  report: ['2025-01-01', '2032-12-31'] }; // report: the period of the report's figures, not on the buttons
+const yfTLRanges = { all: ['2006-07-01', '2032-12-31'], '2019': ['2019-01-01', '2029-12-31'], '2025': ['2025-01-01', '2032-12-31'] };
 window.yfTLRanges = yfTLRanges; // the world map's 期間 filter uses the same ranges
 const yfElName = { NdPr: 'NdPr', LaCe: yfT('La・Ce'), Dy: 'Dy', Tb: 'Tb', Sm: 'Sm', Gd: 'Gd', Y: 'Y', Lu: 'Lu', Sc: 'Sc', HRE: yfT('重希土類（全般）'), NdFeB: yfT('NdFeB磁石') };
 const yfEls = (v) => String(v || '').split('|').filter(Boolean);
