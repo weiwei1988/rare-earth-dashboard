@@ -46,6 +46,12 @@
   --chart-4: #b8a07a; /* 日本の政策, その他 */
   --chart-5: #9b87c7;
   --chart-6: #c278b4; /* その他海外 */
+  /* supply forecast: projects without a firm outlook added on 2026-12-24 */
+  --fc-rockingham: #2f8f86;
+  --fc-longonjo: #d4a72c;
+  --fc-northstanmore: #5468b0;
+  --fc-goschen: #93b340;
+  --fc-src: #6fc3cf;
 
   /* element theme colours. Y・Dy・Sm・Sc follow the design concept (sandbox/claude-structure, where Dy and Tb shared one purple);
      Tb gets its own colour here, and the elements the concept did not cover (NdPr, La・Ce, Gd, Lu, HRE) get colours chosen
@@ -125,6 +131,11 @@
     --cds-chart-grid: #3e3d39;
     --cds-chart-axis: #5a5952;
     --cds-chart-reference: #8a877f;
+    --fc-rockingham: #3fa89e;
+    --fc-longonjo: #d9b040;
+    --fc-northstanmore: #7f92dc;
+    --fc-goschen: #a3c153;
+    --fc-src: #7fd0db;
     --el-Y: #199e70;
     --el-Dy: #9085e9;
     --el-Tb: #e277b5;
@@ -166,6 +177,11 @@
   --cds-chart-grid: #3e3d39;
   --cds-chart-axis: #5a5952;
   --cds-chart-reference: #8a877f;
+  --fc-rockingham: #3fa89e;
+  --fc-longonjo: #d9b040;
+  --fc-northstanmore: #7f92dc;
+  --fc-goschen: #a3c153;
+  --fc-src: #7fd0db;
   --el-Y: #199e70;
   --el-Dy: #9085e9;
   --el-Tb: #e277b5;

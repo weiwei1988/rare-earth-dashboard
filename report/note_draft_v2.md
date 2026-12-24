@@ -5,15 +5,15 @@
 ## Key Takeaway:
 
 - 中国の対日輸出規制が始まってから、まもなく1年になる。日本の官民が関わる非中国のレアアース案件を整理し、元素ごとの非中国産供給が日本の国内需要に届く時期を、2026〜2032年についてシミュレーションした。
-- ジスプロシウム（Dy）、サマリウム（Sm）、ネオジム・プラセオジム（NdPr）は、2029年までに非中国産の供給が国内需要に届く。
-- イットリウム（Y）とテルビウム（Tb）は厳しい。どちらも基本シナリオで2031年、悲観シナリオでは2032年以降も届かない。イットリウムは迂回輸出や見通しが立っていないプロジェクトを取り除くと、最も楽観的なシナリオでも2032年以降も届かない。
-- このまま輸出規制が続いた場合、日本は短中期的に代替を見つける術はほとんどなく、推定在庫も残り数ヶ月単位しか残っていないため、2027年中のどこかで外交的な妥協を探らざるを得ない。それが追い詰められてからになれば、外交的屈服に近い形での決着しか残されなくなる。
+- ジスプロシウム（Dy）、サマリウム（Sm）、ネオジム・プラセオジム（NdPr）は、基本シナリオでは2029年までに非中国産の供給が国内需要に届く。
+- イットリウム（Y）とテルビウム（Tb）は厳しい。需要に届くのは、基本シナリオでどちらも2031年で、悲観シナリオではどちらも2032年までに届かない。イットリウムは、中国産の迂回輸入分と見通しが立っていない案件を除くと、最も楽観的なシナリオでも2032年までに届かない。
+- このまま輸出規制が続いた場合、日本が短中期的に代替を見つける術はほとんどない。イットリウムの推定在庫も数か月分しか残っていないとみられるため、2027年中のどこかで外交的な妥協を探らざるを得ない。それが追い詰められてからになれば、外交的屈服に近い形での決着しか残されなくなる。
 
 ## 1. 輸出規制から1年
 
 　2025年11月の高市首相の台湾有事をめぐる発言を受けて、中国商務部は2026年1月6日、レアアースを含むデュアルユース品目の対日輸出管理を強化した[1]。それから、まもなく1年になる。中国税関の統計によると、2026年1〜9月の対日輸出は、2025年同期と比べて酸化イットリウムが98.0%減、酸化ジスプロシウムが100%減、酸化テルビウムが99.7%減、タングステンが70.6%減となった[2]。回復の目処は立っていない。
 
-　日本政府は、南鳥島沖のレアアース泥の開発や、日米共同の重要鉱物開発・サプライチェーン強靭化[3][4]などの対策を打ち出し、中国の輸出規制は大きな問題にならないという見解を崩していない。
+　日本政府は、南鳥島沖のレアアース泥の開発[3]や、日米共同の重要鉱物開発・サプライチェーン強靭化[6][7]などの対策を打ち出し、中国の輸出規制は大きな問題にならないという見解を崩していない。
 
 　では、この規制が続いた場合、日本は本当に持ちこたえられるのか？それを判断するには、次の2つの問いに答える必要がある。
 
@@ -28,10 +28,10 @@
 
 　これを裏づける報道もある。
 
-- 2026年10月、英フィナンシャル・タイムズが日本政府・企業筋の話として「イットリウムの在庫は残り数か月」と報じた[5]。
-- 2026年11月、日本経済新聞が金属鉱物資源機構（JOGMEC）の決算報告書をもとに、2025年以降、金属備蓄の売却収入が急増していると報じた[6]。
+- 2026年10月、英フィナンシャル・タイムズが日本政府・企業筋の話として「イットリウムの在庫は残り数か月」と報じた[8]。
+- 2026年11月、日本経済新聞が金属鉱物資源機構（JOGMEC）の決算報告書をもとに、2025年以降、金属備蓄の売却収入が急増していると報じた[9]。
 
-　筆者も以前、2012年以降の酸化イットリウムの輸入量と、国内需要およびハイグレード品の輸出量との差がすべて在庫に回ったと仮定した場合、残りの備蓄は**最大で8か月程度**という試算を示した（図1）。
+　筆者も以前、2012年以降の酸化イットリウムの輸入量と、国内需要およびハイグレード品の輸出量との差がすべて在庫に回ったと仮定した場合、残りの備蓄は**最大で8か月程度**という試算を示した[10]（図1）。
 
 ![図1](report/img/fig1-ja-light.png)
 
@@ -39,18 +39,28 @@
 
 　問2には、日本が中国以外で進めているレアアースの採掘・分離精製・権益確保の案件を調べることで答えられる。以下では、まず案件を整理し、次に供給予測モデルによる試算結果を示す。
 
-### 3.1 レアアース供給の脱中国化を目指す6つの案件
+### 3.1 レアアース供給の脱中国化を目指す13の案件
 
-　日本の非中国レアアース案件は、主に経済産業省（実務はJOGMECが主導）と商社などの官民連携で、世界各地で進められている。2025〜2029年に日本の官民が主導または参画している案件は、次の6つである。
+　日本の非中国レアアース案件は、主に経済産業省（実務はJOGMECが主導）と商社などの官民連携で、世界各地で進められている。2025〜2032年に日本の官民が主導または参画している案件と、日米共同の支援候補になっている案件のうち、主要なものは次の6つである。
 
-- 🇲🇾 **Lynas Malaysia（Kuantan）**：豪Lynas社が豪州で採掘した鉱石を、マレーシアで分離・精製。2012年稼働。重希土類（HRE）はジスプロシウム（Dy）を2025年5月、テルビウム（Tb）を同6月、サマリウム（Sm）を2026年3月から生産している[8][9]。イットリウム（Y）は2028年から生産開始予定。双日とJOGMECはJARE（日本オーストラリアレアアース）を通じて出融資しており[10]、2026年3月に12年間の供給契約を更新した。日本向けはHREの50%を確定で引き取り、日本市場向けの上限は75%である[9]。
-- 🇺🇸 **MP Materials（Mountain Pass）**：米国最大のレアアース鉱山・分離拠点。2025年の生産量は分離ネオジム・プラセオジム（NdPr）酸化物2,599tで、住友商事が日本向けNdPr酸化物の独占販売権を持つ[11]。2025年12月にはテキサス州の工場でNdFeB磁石の生産を始めた[12]。Dy・Tbの分離（年200t）は2026年後半に始まる予定である[13]。
-- 🇫🇷 **Caremag（Lacq）**：使用済み磁石と鉱石原料からHREを分離する工場を建設中。2.16億ユーロの調達のうち1.1億ユーロをJOGMECと岩谷産業が出し[14][16]、計画能力はDy 500t/年・Tb 90t/年・NdPr 800t/年である[14][15]。日本向けにはDy約250t/年・Tb約45t/年の長期供給契約がある[16]。当初は2026年末の稼働目標だったが、2027年初めにずれ込む見通しとされる[17]。
-- 🇳🇦 **Lofdal 重希土類プロジェクト（ナミビア）**：JOGMECが2020年から探査し、40%の権益を持つ。2025年12月公表の予備的事業化調査（PFS）は、2029年の生産開始と、平均年産Dy 119t・Tb 17.8t・Y 841tを想定している[18]。2026年3月に豊田通商が参画し、事業化の最終判断は2026年度中の予定で、引取契約もまだ決まっていない[19]。
-- 🇧🇷 **Carina（ブラジル、Aclara社）**：イオン吸着型粘土の鉱山。日米共同ファクトシートで支援候補に挙がった[4]。2026年4月の事業化調査（FS）は、平均年産Dy 156t・Tb 27tを見込む[20]。ただしCarinaはAclaraが100%保有しており、日本の出資や引取権はない[21]。環境許可は審査中で、州の環境当局は2026年4月の立入検査を受けて罰金と一部区画の使用禁止を科した[22]。建設資金と最終投資判断も未定である（EU・米国・アジアの企業と引取MOUを3件締結した[32][33]）。
-- 🇯🇵 **南鳥島沖のレアアース泥**：内閣府SIPとJAMSTECが試験採掘を進めている。2027年2月に日量350tの採掘実証を予定しており[23]、商用化の目標は2028年以降である[24]。2026年3月には日米が商業開発に向けた協力覚書に署名した[25]。
+1. 🇲🇾 **Lynas Malaysia（Kuantan）**：豪Lynas社が豪州で採掘した鉱石を、マレーシアで分離・精製。2012年稼働。重希土類（HRE）はジスプロシウム（Dy）を2025年5月、テルビウム（Tb）を同6月、サマリウム（Sm）を2026年3月から生産している[11][12]。イットリウム（Y）は2028年前半から生産開始予定である[13]。双日とJOGMECはJARE（日本オーストラリアレアアース）を通じて出融資しており[14]、2026年3月に12年間の供給契約を更新した。日本向けはHREの50%を確定で引き取り、日本市場向けの上限は75%である[12]。
+2. 🇺🇸 **MP Materials（Mountain Pass）**：米国最大のレアアース鉱山・分離拠点。2025年の生産量は分離ネオジム・プラセオジム（NdPr）酸化物2,599tで、住友商事が日本向けNdPr酸化物の独占販売権を持つ[16]。2025年12月にはテキサス州の工場でNdFeB磁石の生産を始めた[17]。Dy・Tbの分離（年200t）は2026年後半に始まる予定である[18]。
+3. 🇫🇷 **Caremag（Lacq）**：使用済み磁石と鉱石原料からHREを分離する工場を建設中。2.16億ユーロの調達のうち1.1億ユーロをJOGMECと岩谷産業が出し[19][20]、計画能力はDy 500t/年・Tb 90t/年・NdPr 800t/年である[19][21]。日本向けにはDy約250t/年・Tb約45t/年の長期供給契約がある[20]。当初は2026年末の稼働目標だったが、2027年初めにずれ込む見通しとされる[22]。
+4. 🇳🇦 **Lofdal 重希土類プロジェクト（ナミビア）**：JOGMECが2020年から探査し、40%の権益を持つ。2025年12月公表の予備的事業化調査（PFS）は、2029年の生産開始と、平均年産Dy 119t・Tb 17.8t・Y 841tを想定している[23]。2026年3月に豊田通商が参画し、事業化の最終判断は2026年度中の予定で、引取契約もまだ決まっていない[24]。
+5. 🇧🇷 **Carina（ブラジル、Aclara社）**：イオン吸着型粘土の鉱山。日米共同ファクトシートで支援候補に挙がった[7]。2026年4月の事業化調査（FS）は、平均年産Dy 156t・Tb 27tを見込む[25]。ただしCarinaはAclaraが100%保有しており、日本の出資や引取権はない[26]。環境許可は審査中で、州の環境当局は2026年4月の立入検査を受けて罰金と一部区画の使用禁止を科した[27]。建設資金と最終投資判断も未定である。
+6. 🇯🇵 **南鳥島沖のレアアース泥**：内閣府SIPとJAMSTECが試験採掘を進めている。2027年2月に日量350tの採掘実証を予定しており[4]、政府は2031年から商用利用が可能な形で生産を始める目標を掲げている[3]。2026年3月には日米が商業開発に向けた協力覚書に署名した[5]。
 
-　これ以外に、事業として計画能力と生産開始時期が示されている非中国の重希土類案件はない。6案件のタイムラインを時間軸で整理したのが図2、関連する出来事を日付順に並べたのが図3、所在地を地図に示したのが図4である。
+　上記の6案件のほかに、事業化調査（FS）、出資、日本向け供給契約などのいずれかの情報が公開されておらず、不確実性は高いものの、日本の官民が関わっている案件も複数ある。次の7案件がこれにあたる。
+
+1. 🇦🇺 **Rockingham（豪州、Tronox社）**：モナザイトなどの精鉱を分解し、混合炭酸塩を作る工場の計画。2026年9月にJX金属が協力・出資契約を結び、約3,200万ドルの調査費をTronoxと折半する[28]。酸化物への分離は米国に計画する精製工場が担い、2工場を合わせた計画能力はNdPr 2,200t/年、Dy・Tb 計125t/年である。2028年半ば以降に着工し、2030年末に建設を終える見込みだが、投資判断はこれからである[29]。日本向けの供給量は公表されていない。
+2. 🇦🇴 **Longonjo（アンゴラ、Pensana社）**：建設中の鉱山で、混合炭酸塩を年2万t（NdPr 2,400t、Dy・Tb 計73tを含む）生産する計画。豊田通商が2025年6月に、最大で全量にあたる年2万tを5年間引き取る覚書を結び、インドのTREIで処理する考えだが、拘束力はなく価格も未定である[30]。本格生産は2028年9月の予定で、増資・引取契約・融資承認が2027年2月までにそろうことが条件となる[31]。
+3. 🇦🇺 **North Stanmore（豪州、Victory Metals社）**：重希土類の割合が高い粘土型の鉱山の計画。住友商事が2025年10月に、年産の最大30%を5年間引き取る意向書を結んだが、拘束力はない[32]。2026年8月のPFSは、2028年7〜9月の処理開始と、平均年産Y 229t・NdPr 219t・Sm 37t・Dy 36t・Tb 6t（精鉱に含まれる量）を想定している[33]。投資判断と資金調達はこれからである。
+4. 🇦🇺 **Goschen（豪州、VHM社）**：チタン・ジルコンとレアアースの2種類の精鉱を作る鉱山の計画。レアアースの精鉱はNdPr 990t/年、Dy・Tb 計115t/年を含み[34]、18年間にわたり全量を豪Iluka社が引き取る[35]。三井物産が2026年10月に条件合意したのはチタン・ジルコンの精鉱で、レアアースは対象外である[36]。生産開始の目標は2027年末だが[37]、投資判断はまだ発表されていない。
+5. 🇺🇸 **Ucore（ルイジアナ工場）**：カナダのUcore社が米ルイジアナ州に建設中の分離工場。米州住友商事が2026年6月に協業契約を結び、日本の一部顧客への販売代理と原料調達での協力を担うが、数量・価格・供給開始の時期は発表されていない[38]。最初の設備（原料処理能力600t/年）は2027年前半に試運転を終える目標で、まずNdPrを分離する[39]。その後、計約9,600t/年まで広げる計画である[40]。商業生産の開始時期と元素別の生産量は公表されていない。
+6. 🇺🇸 **Phoenix Tailings（Freedom計画）**：ニューヨーク州ロチェスターに計画する分離工場。鉱石とリサイクル原料から酸化物を年4,400t超生産する構想で、元素別の内訳は公表されていない。ヤマハ発動機と住友商事系のファンドが同社に出資しているが[41][42]、日本向けの引取契約は発表されていない。2027年に生産を立ち上げ、2028年のフル稼働を目指す[43]。米戦争省（旧国防総省）系の5億ドルの融資は条件付きで[44]、許可審査も続いている[43]。
+7. 🇨🇦 **SRC レアアース処理施設（カナダ）**：サスカチュワン州の研究機関SRCが、鉱石の処理から分離、金属化までを一か所で行う施設。2024年から金属を商業規模で生産しており、全体の稼働は2027年中の予定である[45]。増強後の計画能力はNdPr金属 525t/年・Dy 30t/年・Tb 15t/年だが、分離設備の増強資金は2027年に先送りされた[46]。JOGMECは2025年10月に、生産量の約80%の権利を持つ米REalloysと技術移転などの覚書を結んだが[47]、この施設の製品の日本向け供給は発表されていない。
+
+　筆者が確認した範囲では、これら以外に、日本の官民が関わり、元素別の計画能力と生産開始時期の両方が示されている非中国の重希土類開発案件は見当たらない。主要な6案件と不確実性の高い7案件を合わせた13案件について、タイムラインを整理したのが図2、関連する出来事を日付順に並べたのが図3、所在地を地図に示したのが図4である。
 
 ![図2](fig2)
 
@@ -60,11 +70,17 @@
 
 ### 3.2 元素ごとの計画能力と生産開始時期
 
-　6案件のうち、南鳥島のレアアース泥は、技術面・コスト面から実現性が乏しく、事業化の事前評価もまだ行われていない。残る5案件については、企業の決算報告や事業化調査の報告書で、元素ごとの計画能力と生産開始時期が公開されている[9][11][14]〜[16][18][20][26][27]。それを整理したのが図5である。
+　13案件のうち、南鳥島沖のレアアース泥、Ucore、Phoenix Tailingsの3案件は、次の理由から供給予測に含めていない。
+
+- **南鳥島沖のレアアース泥**：元素ごとの比率が不明で、元素別の供給量を計算できない。技術面・コスト面から実現性も乏しく、採算性の評価もこれからである（2028年3月までにまとめる予定）[3]。
+- **Ucore**：商業生産の開始時期も元素別の生産量も公表されていない。住友商事との契約は販売代理などの協業で、日本向けの数量も決まっていない[38]。
+- **Phoenix Tailings**：まだ計画・許可審査の段階にあり[43]、元素別の内訳も公表されていない。日本向けの引取契約も発表されていない。
+
+　残る10案件については、企業の決算報告や事業化調査の報告書で、元素ごとの計画能力と生産開始時期が公開されている[12][13][15][16][18]〜[21][23][25][29][31][33][34][37][45][46]。ただし、Rockinghamは建設完了の見込み（2030年末）までしか示されていないため、生産開始を2030年末以降とみなした。それを整理したのが図5である。
 
 ![図5](fig5)
 
-　図5からわかるとおり、2026年第4四半期の時点で、日本向けの非中国産の供給が実際にあるのは次の2つだけである。
+　図5からわかるとおり、2026年第4四半期の時点で、13案件のうち日本向けの供給が実際にあるのは次の2つだけである。
 
 1. Lynas Malaysia
    ジスプロシウム（Dy）：2025年5月から
@@ -72,12 +88,13 @@
    サマリウム（Sm）：2026年3月から
    ネオジム・プラセオジム（NdPr）：2012年から
 2. MP Materials
-   ジスプロシウム（Dy）・テルビウム（Tb）：2026年後半から
+   ジスプロシウム（Dy）・テルビウム（Tb）：2026年後半から（予定）
    ネオジム・プラセオジム（NdPr）：2023年8月から
    NdFeB磁石：2025年12月から
-   日本向けのNdPr製品は住友商事が独占販売権を持つが[11]、日本向けの数量や比率を定めた契約は公表されていない。また、2028年に稼働予定の10X工場（磁石 年7,000t）[11]の生産分は、全量をアメリカ戦争省が買い取る契約になっている（民間の顧客に販売される場合もある）[12]。
 
-　イットリウム（Y）には、2026年時点で非中国の供給元が存在しない。見通しが立っているのはLynas Malaysiaの精製計画だけで、年1,100tの能力[26]で、2028年前半から生産を始める予定である[27]。
+　なお、MP Materialsの日本向けNdPr製品は住友商事が独占販売権を持つが[16]、日本向けの数量や比率を定めた契約は公表されていない。また、2028年に稼働予定の10X工場（磁石 年7,000t）[16]の生産分は、全量を米戦争省が買い取る契約になっている（民間の顧客に販売される場合もある）[17]。
+
+　イットリウム（Y）は、13案件のうち2026年時点で供給を始めているものがない。見通しが立っているのはLynas Malaysiaの精製計画だけである。計画能力は年1,100tで[15]、2028年前半から生産を始める予定であり[13]、その50%を日本が確定で引き取り、日本市場向けの上限は75%である[12]。
 
 ## 4. シミュレーションの方法
 
@@ -87,11 +104,11 @@
 
 ### 4.1 各元素の国内需要
 
-- イットリウム（Y）：1,400t/年（新金属協会「日本のレアアース需要推移」の2024年値）[28]
+- イットリウム（Y）：1,400t/年（新金属協会「日本のレアアース需要推移」の2024年値）[48]
 - ジスプロシウム（Dy）：108.8t/年（中国税関統計の酸化ジスプロシウムの対日輸出の、2020〜2024年の最大値（2023年））[2]
 - テルビウム（Tb）：85.8t/年（中国税関統計の酸化テルビウムの対日輸出の、2020〜2024年の最大値（2023年））[2]
-- サマリウム（Sm）：80t/年（新金属協会「日本のレアアース需要推移」の2024年値）[28]
-- ネオジム・プラセオジム（NdPr）：6,500t/年（新金属協会による2025年の国内需要）[29]
+- サマリウム（Sm）：80t/年（新金属協会「日本のレアアース需要推移」の2024年値）[48]
+- ネオジム・プラセオジム（NdPr）：6,500t/年（新金属協会による2025年の国内需要）[49]
 
 　DyとTbは国内需要の統計がないため、規制前に中国から輸入していた量の最大値で代用した。
 
@@ -107,16 +124,16 @@
 - 基本シナリオ：契約上の標準的な日本向け比率で、典型的なペースで稼働率が立ち上がった場合
 - 悲観シナリオ：契約上いちばん少ない日本向け比率で、最も遅いペースで稼働率が立ち上がった場合
 
-　日本向けの契約が公表されていない部分（MP MaterialsのDy・Tb・NdPr、CaremagのNdPr、LofdalとCarina）は、日本向け比率を仮定で置いた。稼働率の立ち上がりも、公表された生産開始時期をもとにした仮定である。
+　日本向け比率は、引取量を定めた契約・覚書・意向書がある案件については、その数量を参考に設定した。日本向けの引取量が公表されていない部分（MP MaterialsのDy・Tb・NdPr、CaremagのNdPr、Lofdal、Carina、Rockingham、Goschen、SRC）は、日本向け比率を仮定で置いた。稼働率の立ち上がり方も、公表された生産開始時期をもとにした仮定である。
 
-　NdPrには、6案件のほか、2012年以前から生産が行われているインドのToyotsu Rare Earths India（TREI）からの供給も加えた。2024年に日本へ1,000t超の希土類を出荷したと報じられており[30]、そのうちNdPr酸化物を25%（約250t/年）と仮定した。
+　NdPrには、10案件のほか、2012年以前から生産が行われているインドのToyotsu Rare Earths India（TREI）からの供給も加えた。2024年に日本へ1,000t超の希土類を出荷したと報じられており[50]、そのうちNdPr酸化物を25%（約250t/年）と仮定した。
 
-　Dy・Tb・NdPrには、米国のEnergy Fuels社（ユタ州のWhite Mesa Mill）からの供給も加えた。能力はDy 120t/年・Tb 20t/年・NdPr 1,000t/年で[34]、NdPrは2024年に商業生産を達成しており、Dy・Tbの設備は2028年初めの完成を目標に建設中である[35]。日本向けの購入契約は発表されていないため、日本向け比率は仮定した。LofdalやCarinaと同じく見通しの立っていない案件として扱う。
+　Dy・Tb・NdPrには、米国のEnergy Fuels社（ユタ州のWhite Mesa Mill）からの供給も加えた。能力はDy 120t/年・Tb 20t/年・NdPr 1,000t/年で[51]、NdPrは2024年に商業生産を達成しており、Dy・Tbの設備は2028年初めの完成を目標に建設中である[52]。LofdalやCarinaと同じく見通しの立っていない案件として扱う。
 
-　Yについては、案件からの供給に加えて、2026年の輸入実績から求めた次の2つも積み上げた[31]。どちらも2026年以降は一定と仮定している。
+　Yについては、案件からの供給に加えて、日本の財務省貿易統計に記録されている2026年の酸化イットリウムの輸入実績から求めた次の2つも積み上げた[53]。どちらも2026年以降は一定と仮定している。
 
 - その他の非中国産：108t/年（2026年1〜10月の非中国産の輸入90tを通年に換算）
-- 中国産の迂回輸入分：283t/年（同じく「中国産」として輸入された236tを通年に換算）
+- 中国産の迂回輸入分：283t/年（同じ時期に「中国産」として輸入された236tを通年に換算）
 
 　中国側の統計では、同じ期間に日本へ輸出された酸化イットリウムは18tにすぎない[2]。この差は、規制前に通関を済ませた分や、第三国の保税区・自由貿易区などを経由した迂回輸出と考えられる。
 
@@ -133,17 +150,17 @@
 **ジスプロシウム（Dy）**
 
 - 国内需要に届く時期：楽観2027年／基本2028年／悲観2029年
-- Lynasが2025年5月から生産しており、日本は生産量の50〜75%を確保している。2027年からはCaremagの日本向け供給も加わる見込み。どのシナリオでも2029年までに国内需要を上回る。
+- Lynasが2025年5月から生産しており、日本は生産量の50〜75%を確保している[12]。2027年からはCaremagの日本向け供給も加わる見込みである[20][22]。どのシナリオでも2029年までに国内需要を上回る。
 
 **サマリウム（Sm）**
 
 - 国内需要に届く時期：楽観2026年／基本2026年／悲観2027年
-- Lynasが2026年3月から生産している。計画能力1,100t/年に対して需要は80t/年と小さいため、稼働率が低い段階でも需要を上回る。
+- Lynasが2026年3月から生産している[12]。計画能力1,100t/年[15]に対して需要は80t/年と小さいため、稼働率が低い段階でも需要を上回る。
 
 **ネオジム・プラセオジム（NdPr）**
 
 - 国内需要に届く時期：楽観2026年／基本2029年／悲観は2032年までに届かない
-- Lynasは2012年から生産しており、日本向けは最大7,200t/年を供給できる。MP MaterialsとTREIからも日本向けの供給があり、仏Caremagの日本向け供給が加われば、基本シナリオでは2029年に需要を上回る。悲観シナリオは、Lynasの日本向け比率が低調にとどまり、Caremagからの日本向け供給がない場合で、このとき需要の81%前後で頭打ちになる。
+- Lynasは2012年から生産しており、日本向けは最大7,200t/年を供給できる[12]。MP MaterialsとTREIからも日本向けの供給があり[16][50]、仏Caremagの日本向け供給も加わる。基本シナリオでは、これらだけでも2029年に需要とほぼ並び（99.9%）、Longonjoなど見通しの立っていない案件を加えると2029年に需要を上回る。悲観シナリオは、Lynasの日本向け比率が低調にとどまり、Caremagからの日本向け供給も能力の13%と少ない場合で、このとき2029年までは需要の81〜82%にとどまる。2030年からLongonjoなどの供給が加わっても、2032年に99%までしか届かない。
 
 　これらの元素は、2030年代に入る前に脱中国化を実現できる公算が比較的高い。
 
@@ -152,25 +169,27 @@
 **イットリウム（Y）**
 
 - 国内需要に届く時期：楽観2030年／基本2031年／悲観は2032年までに届かない
-- 非中国の供給で見通しが立っているのは、ほぼLynas Malaysiaの日本向け最大825t/年だけである。これが2028年から最も順調に立ち上がっても、需要の1,400t/年には及ばない。
-- ナミビアのLofdalの事業化が決まり、2029〜2031年に生産が始まってもまだ足りない。中国産の迂回輸入分（約283t/年）まで足し合わせて、ようやく楽観シナリオで2030年に需要に届く。
+- 非中国の供給で見通しが立っているのは、ほぼLynas Malaysiaの日本向け最大825t/年だけである[12][15]。これが2028年から最も順調に立ち上がっても、需要の1,400t/年には及ばない。
+- ナミビアのLofdal[23]など、見通しの立っていない案件が生産を始めれば、楽観シナリオでは2030年に需要に届く。基本シナリオで2031年に届くのは、中国産の迂回輸入分（約283t/年）[53]まで足し合わせた場合で、これを除くと2032年になる。
 
 **テルビウム（Tb）**
 
-- 国内需要に届く時期：楽観2030年／基本2031年／悲観は2032年までに届かない
-- Lynasはすでに生産しているが、日本が確保している枠は最大で約38t/年しかなく、需要86t/年の半分に満たない。
-- 仏CaremagのLacq工場が予定どおり立ち上がれば、日本向けに45t/年が加わる。これでようやく2032年に需要の99％に到達できる。
-- MP Materialsも2026年後半からテルビウムを分離する予定だが、日本向けの契約は公表されていない。アメリカ戦争省向けの供給を最優先しており、日本向けの供給余力は少量と推測される。
+- 国内需要に届く時期：楽観2029年／基本2031年／悲観は2032年までに届かない
+- Lynasはすでに生産しているが、日本が確保している枠は最大で約38t/年しかなく[12][15]、需要85.8t/年の半分に満たない。
+- 仏CaremagのLacq工場が予定どおり立ち上がれば、日本向けに45t/年が加わる[20]。それでも、確度の高い案件だけでは、基本シナリオで2032年に需要の98%に達するにとどまる。
+- MP Materialsも2026年後半からテルビウムを分離する予定だが[18]、日本向けの契約は公表されていない。米戦争省向けの供給を最優先しており、日本向けの供給余力は少量と推測される。
+- 基本シナリオで2031年に届くのは、LofdalやLongonjoなど見通しの立っていない案件を加えた場合である。2030年の供給は85.6t/年で、需要の85.8t/年にわずかに届かない。
 
 ## 6. 甘い仮定を外すとイットリウムは2032年まで届かない
 
 　ここまでのY・Tbの結果は、かなり楽観的な仮定の上に成り立っている。
 
-- ナミビアのLofdalは、事業化の最終判断も引取契約もまだである。それでも、PFSの計画どおり2029〜2031年にYやTbの生産が始まると仮定している（実際には遅れる公算が大きい）。
-- ブラジルのCarinaも、建設資金と最終投資判断が決まっておらず、環境許可も審査中であるが、2029〜2030年からTbの供給が始まると仮定している。
+- ナミビアのLofdalは、事業化の最終判断も引取契約もまだである[24]。それでも、PFSの計画どおり2029〜2031年にYやTbの生産が始まると仮定している（実際には遅れる公算が大きい）。
+- ブラジルのCarinaも、建設資金と最終投資判断が決まっておらず、環境許可も審査中だが[27]、2029〜2031年にDyやTbの供給が始まると仮定している。
+- Rockingham、Longonjo、North Stanmore、Goschen、SRCと米国のEnergy Fuelsも、投資判断、資金調達、日本向けの引取契約のいずれかが決まっていない[29][31][33][37][46][52]。それでも、基本シナリオで2027〜2032年に日本向けの供給が始まると仮定している。
 - 中国からの迂回輸入が、2026年以降も同じ量で続くと仮定している。
 
-　この3つ、つまり見通しの立っていない案件と中国産の迂回輸入分を除いて試算し直したのが図8と図9である。
+　これらの仮定、つまり見通しの立っていない案件と中国産の迂回輸入分を除いて試算し直したのが図8と図9である。
 
 ![図8](fig8)
 
@@ -180,9 +199,9 @@
 
 - **イットリウム（Y）**：3つのシナリオとも、2032年までに国内需要に届かない。2032年時点でも、楽観・基本シナリオで需要の約67%、悲観シナリオでは約47%にとどまる。
 - **テルビウム（Tb）**：楽観シナリオでは2030年に届くが、基本・悲観シナリオでは2032年までに届かない。
-- Dy・Sm・NdPrの見通しは変わらない。
+- Dy・Smの見通しは変わらない。NdPrは、基本シナリオで需要に届く時期が2029年から2030年にずれる（2029年は需要の99.9%）。
 
-　イットリウムは、現在見通しの立っている非中国の供給をすべて最大限に見積もっても、2032年までに国内需要を満たせない。テルビウムも、確度の高い案件だけでは需要にわずかに届かない。中国の輸出規制が長引けば、この2元素は在庫の取り崩しと迂回調達に頼り続けることになる。
+　イットリウムは、現在見通しの立っている非中国の供給をすべて最大限に見積もっても、2032年までに国内需要を満たせない。テルビウムも、確度の高い案件だけでは、基本シナリオで需要にわずかに届かない。中国の輸出規制が長引けば、この2元素は在庫の取り崩しと迂回調達に頼り続けることになる。
 
 ## 7. 結論：日本は持ちこたえられるか？
 
@@ -190,50 +209,68 @@
 
 **問1：在庫はあとどれくらい残っているか？**
 
-　答えを直接裏づける公表データはない。それでも、FTや日経の報道[5][6]と、年間需要と輸入量から逆算した推定在庫[7]を合わせて考えると、**最も状況が厳しいイットリウムの官民在庫は、年単位ではなく月単位でしか残っていないとみられる。**
+　答えを直接裏づける公表データはない。それでも、FTや日経の報道[8][9]と、年間需要と輸入量から逆算した推定在庫[10]を合わせて考えると、最も状況が厳しいイットリウムの官民在庫は、年単位ではなく月単位でしか残っていないとみられる。
 
 **問2：中国に代わる供給先はあるか、いつ需要を満たせるか？**
 
-　答えは、本稿のシミュレーション結果そのものである。中国以外での設備投資によって、ジスプロシウム、サマリウム、ネオジム・プラセオジムは、基本シナリオで2020年代中に脱中国が実現する公算が高い。**一方、イットリウムとテルビウムは、最も楽観的なシナリオでも非中国産が国内需要に届くのは2030年で、短中期の脱中国は見込めない。**見通しの立っていない案件と迂回輸入を除けば、イットリウムは2032年以降も脱中国の見通しが立たない。
+　答えは、本稿のシミュレーション結果そのものである。中国以外での設備投資によって、ジスプロシウム、サマリウム、ネオジム・プラセオジムは、基本シナリオで2020年代中に脱中国が実現する公算が高い。一方、非中国産が国内需要に届くのは、最も楽観的なシナリオでもイットリウムが2030年、テルビウムが2029年で、短中期の脱中国は見込めない。見通しの立っていない案件と迂回輸入を除けば、イットリウムは2032年まで脱中国の見通しが立たない。
 
 　**イットリウムの在庫が月単位でしか残っていないのに対し、非中国産の供給が需要に届くのは早くても2030年代である。その間の数年の空白を、在庫と非中国の供給先だけで埋められる公算は非常に低い。**
 
-　中国がこのまま対日輸出規制を続けるなら、日本は2027年中のどこかで、外交的な妥協を探らざるを得なくなるだろう。そして、その動きが在庫が尽きかけ、追い詰められてからになれば、日本に残される手段は、外交的屈服に近い形での決着しかなくなる。
+　中国がこのまま対日輸出規制を続けるなら、日本は2027年中のどこかで、外交的な妥協を探らざるを得なくなるだろう。それが、在庫が尽きかけ、追い詰められてからの交渉になれば、日本に残されるのは、外交的屈服に近い形での決着だけになる。
 
 ## 注・出典
 
-- [1] 中華人民共和国商務部「商務部公告2026年第1号 关于加强两用物项对日本出口管制的公告」（2026-01-06）https://www.mofcom.gov.cn/zcfb/blgg/art/2026/art_2fd7cc23d7e1472194bb09d180e193db.html
-- [2] 中国税関統計より筆者が算出
-- [3] JST CRDS デイリーウォッチャー（日米の重要鉱物・レアアース供給確保の枠組み、2025-10-27署名）https://www.jst.go.jp/crds/kaigaikiji/20251120-2.html
-- [4] 日米共同ファクトシート（2026-03-19）https://worldjpn.net/documents/texts/JPUS/20260319.O2E.html
-- [5] Financial Times「Japan 'months' from running out of critical rare earth as China squeezes supply」（2026-10-20）https://www.ft.com/content/ebd3244a-9120-4773-b55f-41df77f60c93
-- [6] 日本経済新聞「重要鉱物の政府備蓄、放出額が尖閣危機の4倍超　中国規制で取り崩し」（2026-11-23朝刊）https://www.nikkei.com/article/DGXZQOUA188Y70Y6A111C2000000/
-- [7] 筆者のXへの投稿https://x.com/weiwei882288/status/2118676351922418042
-- [8] Lynas 四半期報告（2025年6月期）https://announcements.asx.com.au/asxpdf/20250724/pdf/06m2pt03fvnyv0.pdf
-- [9] Lynas 四半期報告（2026年3月期）https://announcements.asx.com.au/asxpdf/20260421/pdf/06ypfwgh3p6xmg.pdf
-- [10] 双日・JOGMEC 共同リリース「レアアース(重希土)の日本向け供給確保 ～豪州ライナス社への追加出資～」（2023-03-07）https://www.sojitz.com/news/news_file/file/230307.pdf
-- [11] Rare Earth Directory（Mountain Pass）https://rareearthdirectory.com/rare-earth-mines-in-the-us/mountain-pass/
-- [12] MP Materials 10-Q（2026年7〜9月期）https://www.sec.gov/Archives/edgar/data/0001801368/000180136826000057/mp-20260930.htm
-- [13] Rare Earth Exchanges（Mountain Passの重希土類分離施設）https://rareearthexchanges.com/facilities/mp-materials-mountain-pass-heavy-rare-earth-separation-facility/
-- [14] Fastmarkets（Caremagの2.16億ユーロ調達）https://fastmarkets.com/insights/caremag-raises-216-million-to-build-rare-earths-plant-in-france
-- [15] MINING.COM（Reuters、2025年3月）https://www.mining.com/web/japans-jogmec-iwatani-to-invest-120-million-in-french-rare-earths-project/
-- [16] Argus Media（日本企業のCaremagへの出資と供給契約）https://www.argusmedia.com/en/news-and-insights/latest-market-news/2668346-japanese-firms-invest-in-french-rare-earths-producer
-- [17] Rare Earth Exchanges（Caremag Lacq）https://rareearthexchanges.com/facilities/caremag-lacq/
-- [18] Namibia Critical Metals プレスリリース（2025-12-03、PFS公表）https://www.namibiacriticalmetals.com/wp-content/uploads/2025/12/031225-NMI-Press-Release-PFS-Release-SEDAR.pdf
-- [19] 豊田通商 プレスリリース（2026-03-18）https://www.toyota-tsusho.com/english/press/detail/260318_006808.html
-- [20] Mining Weekly（2026-04-13）https://www.miningweekly.com/article/aclara-confirms-18-year-high-purity-heavy-rare-earth-production-viability-at-carina-2026-04-13
-- [21] Aclara社 プレスリリース（2026-09-08、JOGMECとの探査合弁）https://cdn.prod.website-files.com/67b9c5dc15db73b34fcf2bf3/6a9fb24361bf9d5ea42ee8b8_JOGMEC%20PRESS%20RELEASE_JOG.pdf
-- [22] CNN Brasil（2026-12-07）https://www.cnnbrasil.com.br/infra/goias-autua-aclara-por-informacoes-falsas-em-projeto-de-terras-raras/
-- [23] 第一生命経済研究所（2026-07-24）https://www.dlri.co.jp/files/macro/634646.pdf
-- [24] 笹川平和財団 海洋政策研究所 https://www.spf.org/opri/global-data/opri/perspectives/prsp_036_2025_kobayashi.pdf
-- [25] JETRO ビジネス短信（2026年3月）https://www.jetro.go.jp/biznews/2026/03/ab62054548af3a25.html
-- [26] Lynas ASX発表（2025-10-29、拡張HRE分離設備）https://wcsecure.weblink.com.au/pdf/LYC/03015215.pdf
-- [27] Lynas 四半期報告（2026年6月期）https://announcements.asx.com.au/asxpdf/20260722/pdf/071y3m2j4fp9px.pdf
-- [28] 新金属協会「日本のレアアース需要推移」（2009〜2024年）https://www.jsnm.or.jp/
-- [29] 新金属協会 希土類部会（2026-04-23）https://www.jsnm.or.jp/news/?p=1153
-- [30] Reuters（2025-06-16、Mining Technology経由）https://www.mining-technology.com/news/india-rare-earths-halt-japan-exports
-- [31] 財務省貿易統計（酸化イットリウムの輸入、2026年1〜10月）
-- [32] Resource Recycling「Aclara makes mineral push as production nears」（2026-10-22）https://resource-recycling.com/e-scrap/2026/10/22/aclara-makes-mineral-push-as-production-nears/
-- [33] Aclara Resources 投資家説明会の書き起こし（2026-10-20）https://stockanalysis.com/quote/tsx/ARA/transcripts/761863-investor-day-2026/
-- [34] Energy Fuels「Commercial-Scale Heavy Rare Earth Plant Now Under Construction in Utah」（2026-07-29）https://investors.energyfuels.com/2026-07-29-Commercial-Scale-Heavy-Rare-Earth-Plant-Now-Under-Construction-in-Utah
-- [35] Energy Fuels「Energy Fuels Announces Q3-2026 Results」（2026-11-04）https://investors.energyfuels.com/2026-11-04-Energy-Fuels-Announces-Q3-2026-Results
+- [1] 中国商務部「商務部公告2026年第1号 关于加强两用物项对日本出口管制的公告」（2026-01-06） https://www.mofcom.gov.cn/zcfb/blgg/art/2026/art_2fd7cc23d7e1472194bb09d180e193db.html
+- [2] 中国税関統計（筆者集計）
+- [3] 日本経済新聞：高市首相が2031年の生産開始目標を表明（2026-12-16） https://www.nikkei.com/article/DGXZQOUA16C080W6A211C2000000/
+- [4] 第一生命経済研究所：南鳥島沖のレアアース泥（2026-07-24） https://www.dlri.co.jp/files/macro/634646.pdf
+- [5] JETROビジネス短信：日米の南鳥島沖レアアース泥の協力覚書（2026年3月） https://www.jetro.go.jp/biznews/2026/03/ab62054548af3a25.html
+- [6] JST研究開発戦略センター（CRDS）デイリーウォッチャー：日米の重要鉱物・レアアース供給確保の枠組み（2025-10-27署名） https://www.jst.go.jp/crds/kaigaikiji/20251120-2.html
+- [7] 日米共同ファクトシート（2026-03-19） https://worldjpn.net/documents/texts/JPUS/20260319.O2E.html
+- [8] Financial Times「Japan 'months' from running out of critical rare earth as China squeezes supply」（2026-10-20） https://www.ft.com/content/ebd3244a-9120-4773-b55f-41df77f60c93
+- [9] 日本経済新聞「重要鉱物の政府備蓄、放出額が尖閣危機の4倍超　中国規制で取り崩し」（2026-11-23朝刊） https://www.nikkei.com/article/DGXZQOUA188Y70Y6A111C2000000/
+- [10] 筆者のXへの投稿：酸化イットリウムの在庫の試算 https://x.com/weiwei882288/status/2118676351922418042
+- [11] Lynas：四半期報告（2025年6月期） https://announcements.asx.com.au/asxpdf/20250724/pdf/06m2pt03fvnyv0.pdf
+- [12] Lynas：四半期報告（2026年3月期） https://announcements.asx.com.au/asxpdf/20260421/pdf/06ypfwgh3p6xmg.pdf
+- [13] Lynas：四半期報告（2026年6月期） https://announcements.asx.com.au/asxpdf/20260722/pdf/071y3m2j4fp9px.pdf
+- [14] 双日・JOGMEC「レアアース(重希土)の日本向け供給確保 ～豪州ライナス社への追加出資～」（2023-03-07） https://www.sojitz.com/news/news_file/file/230307.pdf
+- [15] Lynas：拡張HRE分離設備のASX発表（2025-10-29） https://wcsecure.weblink.com.au/pdf/LYC/03015215.pdf
+- [16] Rare Earth Directory：Mountain Pass https://rareearthdirectory.com/rare-earth-mines-in-the-us/mountain-pass/
+- [17] MP Materials：10-Q（2026年7〜9月期） https://www.sec.gov/Archives/edgar/data/0001801368/000180136826000057/mp-20260930.htm
+- [18] Rare Earth Exchanges：Mountain Passの重希土類分離施設 https://rareearthexchanges.com/facilities/mp-materials-mountain-pass-heavy-rare-earth-separation-facility/
+- [19] Fastmarkets：Caremagの2.16億ユーロの調達 https://fastmarkets.com/insights/caremag-raises-216-million-to-build-rare-earths-plant-in-france
+- [20] Argus Media：日本企業のCaremagへの出資と供給契約 https://www.argusmedia.com/en/news-and-insights/latest-market-news/2668346-japanese-firms-invest-in-french-rare-earths-producer
+- [21] Reuters（MINING.COM掲載）：JOGMECと岩谷産業のCaremagへの出資（2025年3月） https://www.mining.com/web/japans-jogmec-iwatani-to-invest-120-million-in-french-rare-earths-project/
+- [22] Rare Earth Exchanges：Caremag Lacq https://rareearthexchanges.com/facilities/caremag-lacq/
+- [23] Namibia Critical Metals：LofdalのPFSの公表（2025-12-03） https://www.namibiacriticalmetals.com/wp-content/uploads/2025/12/031225-NMI-Press-Release-PFS-Release-SEDAR.pdf
+- [24] 豊田通商：Lofdalへの参画（2026-03-18） https://www.toyota-tsusho.com/english/press/detail/260318_006808.html
+- [25] Mining Weekly：CarinaのFSの公表（2026-04-13） https://www.miningweekly.com/article/aclara-confirms-18-year-high-purity-heavy-rare-earth-production-viability-at-carina-2026-04-13
+- [26] Aclara Resources：JOGMECとの探査合弁（2026-09-08） https://cdn.prod.website-files.com/67b9c5dc15db73b34fcf2bf3/6a9fb24361bf9d5ea42ee8b8_JOGMEC%20PRESS%20RELEASE_JOG.pdf
+- [27] CNN Brasil：ゴイアス州によるAclaraへの処分（2026-12-07） https://www.cnnbrasil.com.br/infra/goias-autua-aclara-por-informacoes-falsas-em-projeto-de-terras-raras/
+- [28] Tronox：JX金属との協力・出資契約の締結（2026-09-29） https://s1.q4cdn.com/960380961/files/doc_news/Tronox-Announces-Signing-of-a-Cooperation-and-Investment-Agreement-with-JX-Advanced-Metals-to-Advance-Rare-Earth-Strategy-2026.pdf
+- [29] Tronox：2026年7〜9月期 決算説明会の書き起こし（2026-11-05） https://s1.q4cdn.com/960380961/files/content_files/TROX_3Q26_TRANSCRIPT.pdf
+- [30] Pensana「MOU with Toyota Tsusho Corporation for Rare Earth Offtake」（2025-06-16） https://pensana.co.uk/wp-content/uploads/2025/06/MOU-with-Toyota-Tsusho-Corporation-for-Rare-Earth-Offtake.pdf
+- [31] Pensana「Update on Financing and Mine Development」（2026-10-26） https://www.investegate.co.uk/announcement/prn/pensana--pre/update-on-financing-and-mine-development/9840296
+- [32] Victory Metals「Victory & Sumitomo Advance Rare Earth Partnership」（2025-10-01） https://announcements.asx.com.au/asxpdf/20251001/pdf/06pz0cng5qq3gn.pdf
+- [33] Victory Metals：North StanmoreのPFS（2026-08-18） https://minedocs.com/33/North-Stanmore-PFS-08182026.pdf
+- [34] Small Caps「VHM refreshes Goschen Project DFS」（2026-09-21） https://smallcaps.com.au/article/vhm-refreshes-goschen-project-dfs-with-updated-costs-and-returns
+- [35] Iluka Resources：VHMとのレアアース精鉱の引取契約（2026-07-02） https://announcements.asx.com.au/asxpdf/20260702/pdf/0718h1v5m1m6pg.pdf
+- [36] Mining Weekly：三井物産の重鉱物精鉱の引き取り（2026-10-12） https://www.miningweekly.com/article/vhm-commits-half-of-incoming-heavy-mineral-concentrate-to-mitsui-2026-10-12
+- [37] VHM：四半期報告（2026-04-20） https://announcements.asx.com.au/asxpdf/20260420/pdf/06ynlb6w09d0kv.pdf
+- [38] Ucore・米州住友商事：レアアース供給網での協業（2026-06-15） https://ucore.com/ucore-rare-metals-and-sumitomo-corporation-of-americas-announce-strategic-collaboration-in-rare-earth-supply-chain/
+- [39] Ucore：試運転用の原料の到着と試運転の計画（2026-11-09） https://ucore.com/ucore-receives-initial-machine-a-commissioning-feedstock-at-the-louisiana-smc/
+- [40] Ucore：ルイジアナ工場の大気許可の取得（2026-11-17） https://ucore.com/ucore-receives-louisiana-air-permit-covering-full-9600-tpa-build-out-of-its-strategic-metals-complex/
+- [41] Reuters（MINING.COM掲載）：ヤマハ発動機などのPhoenix Tailingsへの出資（2024-12-31） https://www.mining.com/web/bmw-yamaha-motor-back-us-rare-earths-startup-phoenix-tailings/
+- [42] Reuters（MINING.COM掲載）：住友商事系ファンドのPhoenix Tailingsへの出資（2025-04-30） https://www.mining.com/web/sumitomo-builders-vision-back-us-rare-earths-startup-phoenix-tailings
+- [43] Mining Weekly：Phoenix TailingsのFreedom計画（2026-12-15） https://www.miningweekly.com/article/freedom-rare-earth-separation-project-us-2026-12-15
+- [44] North American Mining：Freedom計画への5億ドルの条件付き融資（2026-06-19） https://northamericanmining.com/index.php/2026/06/19/pentagon-commits-500m-to-phoenix-tailings-freedom-facility/
+- [45] Saskatchewan Research Council（SRC）「Rare Earth Elements」 https://src.sk.ca/ree
+- [46] REalloys「Third Quarter 2026 Results」 https://finviz.com/news/422611/realloys-reports-third-quarter-2026-results
+- [47] Deep News：JOGMECとREalloysの覚書（2025-10-28） https://www.itiger.com/news/1111890059
+- [48] 新金属協会「日本のレアアース需要推移」（2009〜2024年） https://www.jsnm.or.jp/
+- [49] 新金属協会 希土類部会：2025年の国内需要（2026-04-23） https://www.jsnm.or.jp/news/?p=1153
+- [50] Reuters（Mining Technology掲載）：インドの対日レアアース輸出の停止（2025-06-16） https://www.mining-technology.com/news/india-rare-earths-halt-japan-exports
+- [51] Energy Fuels「Commercial-Scale Heavy Rare Earth Plant Now Under Construction in Utah」（2026-07-29） https://investors.energyfuels.com/2026-07-29-Commercial-Scale-Heavy-Rare-Earth-Plant-Now-Under-Construction-in-Utah
+- [52] Energy Fuels「Energy Fuels Announces Q3-2026 Results」（2026-11-04） https://investors.energyfuels.com/2026-11-04-Energy-Fuels-Announces-Q3-2026-Results
+- [53] 財務省貿易統計：酸化イットリウムの輸入（2026年1〜10月、筆者集計）

@@ -1,6 +1,6 @@
 // ---- interactive timeline ----
-window.yfTL = { range: 'all', group: 'site', showJp: true, showOth: true, showPol: true, prodOnly: false, sel: null, focusProject: null };
-const yfTLRanges = { all: ['2006-07-01', '2031-01-01'], '2019': ['2019-01-01', '2029-12-31'], '2025': ['2025-01-01', '2029-12-31'] };
+window.yfTL = { range: 'all', group: 'site', showJp: true, showOth: true, showPol: true, sts: new Set(['prod', 'prodplan', 'prodspec', 'other']), sel: null, focusProject: null };
+const yfTLRanges = { all: ['2006-07-01', '2032-12-31'], '2019': ['2019-01-01', '2029-12-31'], '2025': ['2025-01-01', '2032-12-31'] };
 window.yfTLRanges = yfTLRanges; // the world map's 期間 filter uses the same ranges
 const yfElName = { NdPr: 'NdPr', LaCe: yfT('La・Ce'), Dy: 'Dy', Tb: 'Tb', Sm: 'Sm', Gd: 'Gd', Y: 'Y', Lu: 'Lu', Sc: 'Sc', HRE: yfT('重希土類（全般）'), NdFeB: yfT('NdFeB磁石') };
 const yfEls = (v) => String(v || '').split('|').filter(Boolean);
@@ -20,22 +20,28 @@ window.yfParseDate = (s) => {
   const p = String(s).split('-').map(Number);
   return new Date(Date.UTC(p[0], (p[1] || 1) - 1, p[2] || 1));
 };
+// the 状態 filter follows the markers' legend: ◉ prod / ◎ prodplan / dotted ◎ prodspec / ● other (contracts, investment, construction, trial runs)
+window.yfTLKind = (r) => (r.milestone !== 'production' ? 'other' : r.status === 'done' ? 'prod' : r.status === 'speculative' ? 'prodspec' : 'prodplan');
+// uncertain projects that are not in the supply forecast: listed together after 日本国内 and before その他海外, in this order, inside a bracket with a note
+// (the timeline's 拠点別 lanes and the table of 元素ごとの案件)
+window.yfNoFC = ['ucore', 'phoenix', 'minamitorishima'];
+window.yfNoFCNote = yfT('不確実性が高いため、供給予測に含めていない案件');
 const yfIsOth = (r) => r.group === 'その他海外';
 window.yfTLItems = () => {
   const s = window.yfTL;
   const L = dash.data('lynas_events'), J = dash.data('jp_events'), P = dash.data('policy_events');
   const out = [];
   if (L.status === 'ok') L.data.forEach((r) => {
-    if (s.prodOnly && r.milestone !== 'production') return;
+    if (!s.sts.has(window.yfTLKind(r))) return;
     out.push({ key: 'L:' + r.id, track: 'lynas', d: window.yfParseDate(r.date), e: window.yfParseDate(r.end), r });
   });
   // jp_events holds the Japanese public-private projects and, as a group of its own, その他海外 (no Japanese stake or supply contract)
   if (J.status === 'ok') J.data.forEach((r, i) => {
     if (!(yfIsOth(r) ? s.showOth : s.showJp)) return;
-    if (s.prodOnly && r.milestone !== 'production') return;
+    if (!s.sts.has(window.yfTLKind(r))) return;
     out.push({ key: 'J:' + i, track: 'jp', d: window.yfParseDate(r.date), e: window.yfParseDate(r.end), r });
   });
-  // 「生産開始だけ」 narrows the project events only; policy and regulation events follow their own 「政策・規制」 switch
+  // the 状態 filter narrows the project events only; policy and regulation events follow their own 「政策・規制」 switch
   if (s.showPol && P.status === 'ok') P.data.forEach((r, i) => {
     out.push({ key: 'P:' + i, track: 'policy', d: window.yfParseDate(r.date), e: null, r });
   });
@@ -105,9 +111,13 @@ const yfTLLanes = (items) => {
     };
     const tag = (k) => { const i = its(k)[0]; return i.track === 'lynas' ? ['Lynas', dash.colors[0]] : i.r.group === 'JOGMEC・商社' ? [actors(i.r.project), dash.colors[1]] : i.r.group === '日本国内' ? domTag(i) : yfIsOth(i.r) ? [yfT('その他海外'), dash.colors[5]] : null; };
     // in the legend's order: Lynas first, then JOGMEC・商社, then 日本国内, and その他海外 last in a section of its own; within each, countries kept together as before
-    const rank = (k) => { const i = its(k)[0]; return i.track === 'lynas' ? 0 : i.r.group === '日本国内' ? 2 : yfIsOth(i.r) ? 3 : 1; };
-    [0, 1, 2, 3].forEach((g) => yfByCountry(keys.filter((k) => rank(k) === g), country, first)
-      .forEach((k) => { const ln = add(yfT(g === 3 ? 'その他海外（日本の出資・購入契約の発表なし）' : 'Lynas・官民案件（拠点別）'), k, label(k)); ln.tag = tag(k); ln.items.push(...its(k)); }));
+    const rank = (k) => { const i = its(k)[0]; return i.track === 'lynas' ? 0 : window.yfNoFC.includes(i.r.project) ? 4 : i.r.group === '日本国内' ? 2 : yfIsOth(i.r) ? 3 : 1; };
+    const addRank = (g) => yfByCountry(keys.filter((k) => rank(k) === g), country, first)
+      .forEach((k) => { const ln = add(yfT(g === 3 ? 'その他海外（日本の出資・購入契約の発表なし）' : 'Lynas・官民案件（拠点別）'), k, label(k)); ln.tag = tag(k); ln.items.push(...its(k)); });
+    [0, 1, 2].forEach(addRank);
+    window.yfNoFC.map((p) => 'j:' + p).filter((k) => keys.includes(k))
+      .forEach((k) => { const ln = add(window.yfNoFCNote, k, label(k)); ln.tag = tag(k); ln.noFC = true; ln.items.push(...its(k)); });
+    addRank(3); // その他海外 stays last
   }
   const pol = items.filter((i) => i.track === 'policy');
   if (pol.length) add(yfT('政策・規制'), 'pol', yfT('🇯🇵 政策・🇨🇳 規制')).items.push(...pol);
@@ -140,13 +150,14 @@ dash.draw('tl-chart', {
     const lanes = yfTLLanes(items).filter((ln) => ln.items.some((i) => (i.e || i.d) >= ra && i.d <= rb));
     const W = el.clientWidth || 800;
     const narrow = W < 560;
+    const noFCPad = 8; // the bracketed lanes' names move right to make room for the bracket
     // left label column sized to the longest lane name (capped at 45% of the width)
     // narrow (phone): a slim column beside the chart, so a name and its markers share one row like on wider screens
     let labelW = Math.round(Math.min(110, W * 0.3));
     if (!narrow) {
       const tmp = m.svg.append('text').attr('class', 'lane-label').style('visibility', 'hidden');
       let mx = 0;
-      lanes.forEach((ln) => { tmp.text((ln.tag ? ln.tag[0] + '　' : '') + ln.label); mx = Math.max(mx, tmp.node().getComputedTextLength ? tmp.node().getComputedTextLength() : 0); });
+      lanes.forEach((ln) => { tmp.text((ln.tag ? ln.tag[0] + '　' : '') + ln.label); mx = Math.max(mx, (tmp.node().getComputedTextLength ? tmp.node().getComputedTextLength() : 0) + (ln.noFC ? noFCPad : 0)); });
       tmp.remove();
       labelW = Math.min(Math.max(130, mx + 20), W * 0.45);
     }
@@ -226,7 +237,7 @@ dash.draw('tl-chart', {
           // phone: the name only, in its group's colour (the group name itself is left out for room); cut with 「…」 to fit
           const elLane = r.ln.id.startsWith('e:') ? r.ln.id.slice(2) : null, cy = r.y + r.ex + laneH / 2;
           if (elLane) svg.append('circle').attr('cx', 9).attr('cy', cy).attr('r', 3.5).style('fill', window.yfElColor(elLane));
-          const lx = elLane ? 16 : 4;
+          const lx = elLane ? 16 : r.ln.noFC ? 4 + noFCPad : 4;
           // up to two lines: the first breaks before a bracket or at a space where it can, otherwise at any character;
           // the second is cut with 「…」 when the name is still longer
           const t = svg.append('text').attr('class', 'lane-label').attr('x', lx).style('font-size', '10.5px')
@@ -251,7 +262,7 @@ dash.draw('tl-chart', {
           const elLane = r.ln.id.startsWith('e:') ? r.ln.id.slice(2) : null;
           if (elLane) svg.append('circle').attr('cx', 12).attr('cy', r.y + r.ex + laneH / 2).attr('r', 4).style('fill', window.yfElColor(elLane));
           // group tag (Lynas / JOGMEC・商社) first, in the group colour, then the project name
-          let lx = elLane ? 20 : 8;
+          let lx = elLane ? 20 : r.ln.noFC ? 8 + noFCPad : 8;
           if (r.ln.tag) {
             const tg = svg.append('text').attr('class', 'lane-label').attr('x', lx).attr('y', r.y + r.ex + laneH / 2 + 4)
               .style('fill', r.ln.tag[1]).style('font-weight', 'var(--cds-font-weight-medium)').text(r.ln.tag[0]);
@@ -267,6 +278,12 @@ dash.draw('tl-chart', {
         }
       }
     });
+    // the bracket around the projects left out of the supply forecast (its note is the section name above them)
+    const nf = rows.filter((r) => r.type === 'lane' && r.ln.noFC);
+    if (nf.length) {
+      const z = nf[nf.length - 1], y1 = nf[0].y + 3, y2 = z.y + laneH + z.ex + z.exB - 3;
+      svg.append('path').attr('class', 'nofc-bracket').attr('d', `M9,${y1}H3V${y2}H9`).style('fill', 'none').style('stroke', 'var(--color-fg-2)').style('stroke-width', 1.6);
+    }
     // axes
     const ticks = Math.max(3, Math.floor((W - labelW) / 90));
     const tks = x.ticks(ticks);
@@ -285,7 +302,7 @@ dash.draw('tl-chart', {
       if (tt.node().getBBox && hits()) { tt.attr('x', x(today) - 4).attr('text-anchor', 'end'); if (hits()) tt.attr('x', x(today) + 4).attr('text-anchor', 'start').attr('y', top - 16); }
     }
     // events
-    // the bands (a planned span, a likely slip) go in a layer of their own behind every marker: drawn with their own event,
+    // the bands (a planned span) go in a layer of their own behind every marker: drawn with their own event,
     // they covered the markers of the events that follow, which then could not be clicked
     const bands = svg.append('g').attr('clip-path', 'url(#yf-tl-clip)');
     const g = svg.append('g').attr('clip-path', 'url(#yf-tl-clip)');
@@ -297,18 +314,6 @@ dash.draw('tl-chart', {
         const col = yfTLColor(it), st = yfTLStatus(it), selected = s.sel === it.key;
         const grp = g.append('g').attr('class', 'ev').attr('tabindex', 0).attr('role', 'button').attr('aria-label', (it.r.date_label || '') + ' ' + it.r.title);
         const band = bands.append('g').attr('class', 'ev band');
-        // a production start that is only the earliest target and likely to slip: a band fading out to the right of the marker
-        if (it.r.slip) {
-          const gid = 'yf-slip-' + String(col).replace(/[^a-z0-9]/gi, '');
-          if (svg.select('#' + gid).empty()) {
-            const lgd = svg.select('defs').append('linearGradient').attr('id', gid).attr('x1', 0).attr('x2', 1).attr('y1', 0).attr('y2', 0);
-            lgd.append('stop').attr('offset', 0).style('stop-color', col).style('stop-opacity', 0.45);
-            lgd.append('stop').attr('offset', 1).style('stop-color', col).style('stop-opacity', 0);
-          }
-          const xEnd = Math.max(x(it.d) + 40, x(window.yfParseDate(yfTLRanges[s.range][1])));
-          band.append('rect').attr('x', x(it.d)).attr('y', cy - 6).attr('width', xEnd - x(it.d)).attr('height', 12).attr('rx', 6)
-            .style('fill', `url(#${gid})`).style('stroke', col).style('stroke-opacity', 0.45).style('stroke-dasharray', '3 3').style('stroke-width', 1);
-        }
         if (it.e && it.e > it.d) {
           band.append('rect').attr('x', x(it.d)).attr('y', cy - 5).attr('width', Math.max(4, x(it.e) - x(it.d))).attr('height', 10).attr('rx', 3)
             .style('fill', col).style('opacity', st === 'done' ? 0.8 : 0.35).style('stroke', col).style('stroke-dasharray', (st === 'uncertain' || st === 'speculative') ? '3 2' : null);
@@ -444,7 +449,7 @@ dash.draw('tl-detail', (el) => {
   const h = document.createElement('h3'); h.textContent = r.title;
   const st = f.track === 'policy' ? null : r.status;
   // one tag: a production start is marked as on the 状態 filter, any other event by whether it has happened
-  if (r.milestone === 'production') h.appendChild(window.yfKindTag(r.status === 'done' ? 'prod' : r.status === 'speculative' ? 'prodspec' : 'prodplan'));
+  if (r.milestone === 'production') h.appendChild(window.yfKindTag(window.yfTLKind(r)));
   else if (st) { const b = document.createElement('span'); b.className = 'yf-st ' + st; b.textContent = yfT({ done: '実績', planned: '予定・目標', uncertain: '不確実・未確認' }[st] || st); h.appendChild(b); }
   const meta = document.createElement('p'); meta.className = 'meta';
   const parts = [r.date_label || r.date];
@@ -508,7 +513,8 @@ const yfTLSync = () => {
   document.querySelectorAll('#tl-controls [data-range]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.range === s.range)));
   document.querySelectorAll('#tl-controls [data-group]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.group === s.group)));
   document.querySelectorAll('[data-tl-flagnote]').forEach((n) => { n.hidden = s.group === 'element'; });
-  document.querySelectorAll('#tl-controls [data-show]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.show === 'jp' ? s.showJp : b.dataset.show === 'oth' ? s.showOth : b.dataset.show === 'prod' ? !!s.prodOnly : s.showPol)));
+  document.querySelectorAll('#tl-controls [data-show]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.show === 'jp' ? s.showJp : b.dataset.show === 'oth' ? s.showOth : s.showPol)));
+  document.querySelectorAll('#tl-controls [data-tlst]').forEach((b) => b.setAttribute('aria-pressed', String(s.sts.has(b.dataset.tlst))));
   ['tl-chart', 'tl-detail', 'tl-list'].forEach((n) => dash.draw(n));
   if (window.yfProjRedraw) window.yfProjRedraw(); // the world map and 元素ごとの案件 share this period
 };
@@ -516,7 +522,13 @@ window.yfTLSync = yfTLSync;
 document.querySelectorAll('#tl-controls [data-range]').forEach((b) => b.addEventListener('click', () => { window.yfTL.range = b.dataset.range; yfTLSync(); }));
 document.querySelectorAll('#tl-controls [data-group]').forEach((b) => b.addEventListener('click', () => { window.yfTL.group = b.dataset.group; yfTLSync(); }));
 document.querySelectorAll('#tl-controls [data-show]').forEach((b) => b.addEventListener('click', () => {
-  if (b.dataset.show === 'jp') window.yfTL.showJp = !window.yfTL.showJp; else if (b.dataset.show === 'oth') window.yfTL.showOth = !window.yfTL.showOth; else if (b.dataset.show === 'prod') window.yfTL.prodOnly = !window.yfTL.prodOnly; else window.yfTL.showPol = !window.yfTL.showPol; yfTLSync();
+  if (b.dataset.show === 'jp') window.yfTL.showJp = !window.yfTL.showJp; else if (b.dataset.show === 'oth') window.yfTL.showOth = !window.yfTL.showOth; else window.yfTL.showPol = !window.yfTL.showPol; yfTLSync();
+}));
+// as on the world map, the last 状態 left on stays on
+document.querySelectorAll('#tl-controls [data-tlst]').forEach((b) => b.addEventListener('click', () => {
+  const s = window.yfTL.sts, k = b.dataset.tlst;
+  if (s.has(k)) { if (s.size > 1) s.delete(k); } else s.add(k);
+  yfTLSync();
 }));
 document.querySelectorAll('.yf-zoom [data-tlzoom]').forEach((b) => b.addEventListener('click', () => {
   const z = b.dataset.tlzoom;

@@ -1,4 +1,12 @@
 {
+"{n}案件を非表示": ["{n} projects hidden", "已隐藏{n}个项目"],
+"{e}の案件を表示": ["Show the projects for {e}", "显示{e}的项目"],
+"{e}の案件を隠す": ["Hide the projects for {e}", "隐藏{e}的项目"],
+"Rockingham（日本向け、見通し未確定）": ["Rockingham (for Japan, uncertain outlook)", "Rockingham（面向日本，前景未定）"],
+"Rockingham（見通し未確定）": ["Rockingham (uncertain outlook)", "Rockingham（前景未定）"],
+"Rockingham（日本向け）": ["Rockingham (for Japan)", "Rockingham（面向日本）"],
+"元素別の生産計画は未公表": ["Production plan by element not published", "各元素的生产计划未公布"],
+"不確実性が高いため、供給予測に含めていない案件": ["Highly uncertain: not in the supply forecast", "不确定性高、未纳入供应预测的项目"],
 "レアアース供給未来シミュレーション": [
 "Future Rare Earth Supply Simulation",
 "稀土供应未来模拟"
@@ -91,9 +99,9 @@
 "Policy & regulation",
 "政策・管制"
 ],
-"◉ 生産開始だけ": [
-"◉ Production starts only",
-"◉ 仅显示投产"
+"その他イベント": [
+"Other events",
+"其他事件"
 ],
 "JOGMEC・商社（海外）": [
 "JOGMEC & trading houses (overseas)",
@@ -119,9 +127,13 @@
 "Production start (planned / target)",
 "投产（计划・目标）"
 ],
-"生産開始見込み（契約前・技術的課題あり）": [
-"Expected production start (pre-contract / technical hurdles)",
-"预计投产（签约前・存在技术难题）"
+"生産開始見込み（不確実性が高い）": [
+"Expected production start (highly uncertain)",
+"预计投产（不确定性高）"
+],
+"生産開始見込があるが、契約前・技術的課題・投資の遅れなどで不確実性が高い": [
+"Production start expected, but highly uncertain (no contract yet, technical hurdles, investment delays, etc.)",
+"预计投产，但因尚未签约、存在技术难题、投资延迟等，不确定性较高"
 ],
 "その他イベント（契約・出資・建設・試運転）": [
 "Other events (contracts, investment, construction, trial runs)",
@@ -130,10 +142,6 @@
 "期間（予定の幅）": [
 "Period (planned range)",
 "期间（计划幅度）"
-],
-"最短目標でずれ込む公算が大きい（印の後ろの帯）": [
-"Earliest target, likely to slip (band after the marker)",
-"为最早目标，推迟可能性大（标记后的色带）"
 ],
 "生産開始の点の上は関連元素のフラグ（塗り＝実績、破線＝予定・目標・見込み、色は元素ごと、HRE＝重希土類全般）": [
 "Above each production start are flags of the elements concerned (filled = actual, dashed = planned / target / expected; one colour per element; HRE = heavy rare earths in general)",
@@ -299,10 +307,6 @@
 "A supply forecast that stacks, year by year, the shares for Japan from Lynas, MP Materials and Caremag and other non-Chinese supply",
 "将Lynas・MP Materials・Caremag面向日本的部分及其他非中国产供应逐年累加的供应预测"
 ],
-"予測は「能力 × 日本向け比率 × 各年の稼働率」。能力と比率は公表値（MP Materialsの全元素、CaremagのNdPr、Lofdal・Carina・Energy Fuelsは、日本向け比率が公表されていないため仮定）、稼働率は開示された開始時期をもとにした仮定です ／ 見通し未確定の案件（Lofdal・Carina・Energy Fuels）と中国産迂回輸入分（Y）は、上のチェックを入れたときだけ積み上げます ／ 元素ごとのグラフでは2027年以降の棒を薄い色で表示": [
-"Forecast = capacity × share for Japan × utilization in each year. Capacity and share are published figures (for all elements of MP Materials, NdPr of Caremag, and Lofdal, Carina and Energy Fuels, no share for Japan has been published, so it is assumed); utilization is an assumption based on the disclosed start dates / Projects with an uncertain outlook (Lofdal, Carina, Energy Fuels) and re-routed imports of Chinese origin (Y) are stacked only when ticked above / In the per-element charts, bars from 2027 on are shown in a lighter colour",
-"预测＝“产能 × 面向日本比例 × 各年开工率”。产能和比例为公开数值（MP Materials的所有元素、Caremag的NdPr以及Lofdal・Carina・Energy Fuels，面向日本的比例未公布，因此为假设），开工率为基于已公开投产时间的假设 ／ 前景未定的项目（Lofdal・Carina・Energy Fuels）和中国产迂回进口部分（Y）仅在勾选上方选项时累加 ／ 各元素图表中2027年以后的柱子以浅色显示"
-],
 "元素": [
 "Element",
 "元素"
@@ -314,10 +318,6 @@
 "積み上げに含めるもの": [
 "What to include in the stack",
 "计入累加的项目"
-],
-"見通し未確定の案件（Lofdal・Carina・Energy Fuels）": [
-"Projects with uncertain outlook (Lofdal, Carina, Energy Fuels)",
-"前景未定的项目（Lofdal・Carina・Energy Fuels）"
 ],
 "中国産迂回輸入分（Y）": [
 "Re-routed imports of Chinese origin (Y)",
@@ -414,10 +414,6 @@
 "非中国供給から見る脱中国化の時期": [
 "When decoupling from China happens, judged from non-Chinese supply",
 "从非中国供应看去中国化的时间"
-],
-"見通しが立っていないLofdal（ナミビア）とCarina（ブラジル）を積み上げた判定です。稼働開始の時期と日本向けの量はすべて仮定で、南鳥島沖のレアアース泥は元素比率が不明なため含めていません。": [
-"This judgement stacks Lofdal (Namibia) and Carina (Brazil), whose outlook is not settled. Their start dates and amounts for Japan are all assumptions; the rare earth mud off Minamitorishima is left out because its element ratios are unknown.",
-"此判定累加了前景尚未明朗的Lofdal（纳米比亚）和Carina（巴西）。投产时间和面向日本的数量均为假设，南鸟岛海域的稀土泥因元素比例不明而未计入。"
 ],
 "Lynas（日本向け）": [
 "Lynas (for Japan)",
@@ -920,7 +916,7 @@
 "：面向日本投产"
 ],
 "供給（中国産迂回分を含む）が需要の100%に届く": [
-"Supply (incl. re-routed Chinese origin) reaches 100% of demand",
+"Supply (incl. re-routed) reaches 100% of demand",
 "供应（含中国产迂回部分）达到需求的100%"
 ],
 "非中国の供給が需要の100%に届く": [
@@ -1143,6 +1139,18 @@
 "Caldeira (Brazil)",
 "Caldeira（巴西）"
 ],
+"モナザイト": [
+ "Monazite",
+ "独居石"
+],
+"内訳未公表": [
+ "breakdown undisclosed",
+ "明细未公布"
+],
+"重希土類だけの量は公表されていないため、全体の能力を記載": [
+ "The amount of heavy rare earths alone is undisclosed, so the whole capacity is shown",
+ "仅重稀土的数量未公布，故列出整体产能"
+],
 "レアアース泥": [
 "Rare earth mud",
 "稀土泥"
@@ -1187,9 +1195,9 @@
 "2019–2029",
 "2019〜2029"
 ],
-"2025〜2029": [
-"2025–2029",
-"2025〜2029"
+"2025〜2032": [
+"2025–2032",
+"2025〜2032"
 ],
 "Language / 言語 / 语言": [
 "Language / 言語 / 语言",
@@ -1222,6 +1230,19 @@
 "その他海外（日本の出資・購入契約の発表なし）": ["Other overseas (no announced Japanese investment or purchase contract)", "其他海外（未公布日本出资或采购合同）"],
 "Energy Fuels（日本向け、見通し未確定）": ["Energy Fuels (for Japan, uncertain outlook)", "Energy Fuels（面向日本，前景未定）"],
 "Energy Fuels（見通し未確定）": ["Energy Fuels (uncertain outlook)", "Energy Fuels（前景未定）"],
-"米国のEnergy Fuels（White Mesa）のDy・Tb・NdPrも、見通し未確定の案件として積み上げています。日本向けの購入契約は発表されておらず、日本向け比率は悲観3%・基本5%・楽観7%と仮定しています。": ["Dy, Tb and NdPr from Energy Fuels (White Mesa, US) are also stacked as a project with an uncertain outlook. No purchase contract for Japan has been announced; the share for Japan is assumed to be 3% (pessimistic), 5% (base) and 7% (optimistic).", "美国Energy Fuels（White Mesa）的Dy、Tb、NdPr也作为前景未定的项目计入累加。目前尚未公布对日采购合同，面向日本的比例假设为悲观3%、基本5%、乐观7%。"],
-"Energy Fuels（日本向け）": ["Energy Fuels (for Japan)", "Energy Fuels（面向日本）"]
+"Energy Fuels（日本向け）": ["Energy Fuels (for Japan)", "Energy Fuels（面向日本）"],
+"予測は「能力 × 日本向け比率 × 各年の稼働率」。能力と比率は公表値（MP Materialsの全元素、CaremagのNdPr、見通し未確定の案件の大半は、日本向け比率が公表されていないため仮定）、稼働率は開示された開始時期をもとにした仮定です ／ 見通し未確定の案件（Lofdal・Carina・Energy Fuels・Rockingham・Longonjo・North Stanmore・Goschen・SRC）と中国産迂回輸入分（Y）は、上のチェックを入れたときだけ積み上げます ／ 元素ごとのグラフでは2027年以降の棒を薄い色で表示": ["Forecast = capacity × share for Japan × utilization in each year. Capacity and share are published figures (for all elements of MP Materials, NdPr of Caremag, and most projects with an uncertain outlook, no share for Japan has been published, so it is assumed); utilization is an assumption based on the disclosed start dates / Projects with an uncertain outlook (Lofdal, Carina, Energy Fuels, Rockingham, Longonjo, North Stanmore, Goschen, SRC) and re-routed imports of Chinese origin (Y) are stacked only when ticked above / In the per-element charts, bars from 2027 on are shown in a lighter colour", "预测＝“产能 × 面向日本比例 × 各年开工率”。产能和比例为公开数值（MP Materials的所有元素、Caremag的NdPr以及大多数前景未定的项目，面向日本的比例未公布，因此为假设），开工率为基于已公开投产时间的假设 ／ 前景未定的项目（Lofdal・Carina・Energy Fuels・Rockingham・Longonjo・North Stanmore・Goschen・SRC）和中国产迂回进口部分（Y）仅在勾选上方选项时累加 ／ 各元素图表中2027年以后的柱子以浅色显示"],
+"見通し未確定の案件（Lofdal・Carina・Energy Fuelsなど8件）": ["Projects with uncertain outlook (Lofdal, Carina, Energy Fuels and 5 more)", "前景未定的项目（Lofdal・Carina・Energy Fuels等8个）"],
+"Longonjo（日本向け、見通し未確定）": ["Longonjo (for Japan, uncertain outlook)", "Longonjo（面向日本，前景未定）"],
+"Longonjo（見通し未確定）": ["Longonjo (uncertain outlook)", "Longonjo（前景未定）"],
+"Longonjo（日本向け）": ["Longonjo (for Japan)", "Longonjo（面向日本）"],
+"North Stanmore（日本向け、見通し未確定）": ["North Stanmore (for Japan, uncertain outlook)", "North Stanmore（面向日本，前景未定）"],
+"North Stanmore（見通し未確定）": ["North Stanmore (uncertain outlook)", "North Stanmore（前景未定）"],
+"North Stanmore（日本向け）": ["North Stanmore (for Japan)", "North Stanmore（面向日本）"],
+"Goschen（日本向け、見通し未確定）": ["Goschen (for Japan, uncertain outlook)", "Goschen（面向日本，前景未定）"],
+"Goschen（見通し未確定）": ["Goschen (uncertain outlook)", "Goschen（前景未定）"],
+"Goschen（日本向け）": ["Goschen (for Japan)", "Goschen（面向日本）"],
+"SRC（日本向け、見通し未確定）": ["SRC (for Japan, uncertain outlook)", "SRC（面向日本，前景未定）"],
+"SRC（見通し未確定）": ["SRC (uncertain outlook)", "SRC（前景未定）"],
+"SRC（日本向け）": ["SRC (for Japan)", "SRC（面向日本）"]
 }
