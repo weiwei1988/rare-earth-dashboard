@@ -15,6 +15,7 @@ const yfSiteParts = (site) => {
 };
 window.yfSiteLabel = (site) => { const [c, n] = yfSiteParts(site); return c ? window.yfFlag(c) + ' ' + n : n; };
 const yfProcOrder = ['探査・事業化調査', '採掘', '選鉱', '分解・浸出', '分離・精製', '金属・磁石', '契約・権益', '規制・許認可'];
+window.yfProcOrder = yfProcOrder; // the table of 元素ごとの案件 has the same steps
 window.yfParseDate = (s) => {
   if (!s) return null;
   const p = String(s).split('-').map(Number);

@@ -22,6 +22,7 @@ const yfPrepFC = (on) => () => {
 const yfPrepProj = () => {
   Object.assign(window.yfMap, { sel: null, grps: new Set(['Lynas', 'JOGMEC・商社', '日本国内']), sts: new Set(['prod', 'prodplan', 'prodspec', 'other']) });
   window.yfTL.range = '2025';
+  window.yfMX.group = 'site';
   window.yfTLSync();
 };
 const yfPrepMap = () => { yfPrepProj(); if (window.yfMapReset) window.yfMapReset(); };

@@ -16,7 +16,131 @@ const yfMXFlagCls = window.yfElKindCls;
 // a project's elements in this table: its el_tags, plus mx_tags — elements flagged only here (not on the map or the timeline),
 // for a project whose published capacity covers the whole output (monazite, TREO) and is not split by element
 const yfMXSplit = (v) => String(v || '').split('|').filter(Boolean);
-const yfMXTags = (p) => [...yfMXSplit(p.el_tags), ...yfMXSplit(p.mx_tags)];
+// a project whose elements are undecided, put under a column for now; its cell says so (the map card keeps 「対象元素は未定」)
+const yfMXAssumed = { sojitz_sea: ['HRE'] };
+const yfMXTags = (p) => [...yfMXSplit(p.el_tags), ...yfMXSplit(p.mx_tags), ...(yfMXAssumed[p.id] || [])];
+// 並べ方: 'site' = one row per project (拠点別), 'process' = one row per process step (工程別), with the steps of the timeline's 工程別 lanes
+window.yfMX = { group: 'site' };
+// 工程別: which step(s) each project belongs to. The step is the `process` of the project's production-start events in the timeline
+// data; projects without one go to the step their products come from (stage / summary in jp_projects.json).
+//   els = only these elements (default: all of the project's); cap = the capacity rows that belong to this step, by element (default: all);
+//   ev  = [[event date, label]] start dates to use instead of the production events found by element; ym = use the project's prod_ym;
+//   capNote = a line under the capacity figures;
+//   tags = the step's columns where they are not among the project's own elements; the step's capacity rows then stand there, whatever their element;
+//   kind = the step's own stage, where it differs from the element's at the project ('done' / 'sched' / 'spec'); note = tooltip of the start line
+const yfMXSegNote = yfT('自社の鉱石から、Dy・Tbを約4%（希土類酸化物換算）含む中間品SEG+を生産・備蓄中。Dy・Tbの分離設備は試運転中で生産実績は未確認、採掘・選鉱段階の量は未公表（MP Materials製品ページ）');
+const yfMXSteps = {
+  // the published NdPr figure is what the concentrate contains, so it stands under 選鉱
+  mtweld: [{ proc: '採掘', cap: [] }, { proc: '選鉱', ev: [['2025-12', yfT('拡張設備')]] }],
+  kalgoorlie: [{ proc: '分解・浸出' }],
+  kuantan: [{ proc: '分解・浸出', els: ['NdPr', 'LaCe'], cap: [] }, { proc: '分離・精製', els: ['NdPr', 'LaCe', 'Dy', 'Tb', 'Sm', 'Gd', 'Y', 'Lu'] }, { proc: '金属・磁石', els: ['NdFeB'] }],
+  seadrift: [{ proc: '分離・精製' }],
+  caldeira: [{ proc: '採掘' }],
+  vietnam_ls: [{ proc: '金属・磁石' }],
+  caremag: [{ proc: '分離・精製' }],
+  lofdal: [{ proc: '採掘' }],
+  aclara: [{ proc: '採掘' }],
+  aclara_jv: [{ proc: '探査・事業化調査' }],
+  reelement: [{ proc: '分離・精製' }],
+  // REO = in concentrate. Dy and Tb are in the ore and the concentrate too: the separation circuit is still being commissioned, but they are recovered from them as SEG+
+  // (an oxalate / oxide powder, so a product of the chemical steps, not of 選鉱)
+  mountainpass: [{ proc: '採掘', els: ['NdPr'], cap: [], ym: true }, { proc: '採掘', els: ['Dy', 'Tb'], cap: [], ym: true, kind: 'done', note: yfMXSegNote },
+    { proc: '選鉱', els: ['NdPr'], cap: ['REO'], ym: true }, { proc: '選鉱', els: ['Dy', 'Tb'], cap: [], ym: true, kind: 'done', note: yfMXSegNote }, { proc: '分離・精製', els: ['NdPr', 'Dy', 'Tb'], cap: ['NdPr', 'Dy+Tb'] },
+    { proc: '金属・磁石', els: ['NdFeB'], cap: ['NdFeB'], capLabel: '10X', ev: [['2025-12', 'Independence'], ['2028-01', '10X']] }],
+  minamitorishima: [{ proc: '採掘' }],
+  shinetsu: [{ proc: '分離・精製' }],
+  trei: [{ proc: '分離・精製' }],
+  sareco: [{ proc: '分解・浸出' }], // its product is mixed rare earth carbonate, as at Kalgoorlie: the elements are not separated there
+  dongpao: [{ proc: '採掘' }],
+  ecer: [{ proc: '探査・事業化調査' }],
+  sojitz_sea: [{ proc: '探査・事業化調査' }],
+  whitemesa: [{ proc: '分離・精製' }],
+  copi: [{ proc: '採掘' }],
+  ucore: [{ proc: '分離・精製' }],
+  // mixed carbonate too; the oxides are separated at the planned US refinery, and the published figures are for the two plants together
+  rockingham: [{ proc: '分解・浸出', capNote: yfT('豪・米2工場の合計') }],
+  longonjo: [{ proc: '採掘' }],
+  northstanmore: [{ proc: '採掘' }],
+  goschen: [{ proc: '採掘' }],
+  phoenix: [{ proc: '分離・精製' }],
+  // its NdPr figure is metal, which belongs in the NdFeB column (as its heading says); its Dy and Tb figures are oxides.
+  // Metal is already produced commercially, while the whole facility is still planned
+  src: [{ proc: '分離・精製', cap: ['Dy', 'Tb'] }, { proc: '金属・磁石', tags: ['NdFeB'], cap: ['NdPr'], capLabel: yfT('NdPr金属'), capNote: yfT('増強後の計画'), kind: 'done', ev: [['2024-07', yfT('金属の商業生産')], ['2027-12', yfT('全体稼働')]] }],
+};
+// 「重希土類（全般）」 in an event covers these elements
+const yfMXHeavy = ['Dy', 'Tb', 'Sm', 'Gd', 'Y', 'Lu', 'HRE'];
+const yfMXSmall = (text, cls, title) => { const s = document.createElement('small'); if (cls) s.className = cls; s.textContent = text; if (title) s.title = title; return s; };
+// one capacity figure of an element's cell: 「日本向け 250t」「Dy+Tb 127t」; `label` stands in front of it
+const yfMXCapLine = (r, label) => {
+  const s = document.createElement('small'), v = document.createElement('span'); v.className = 'nw'; v.textContent = window.yfCapText(r).replace(' ' + yfT('t/年'), 't');
+  s.append((r.jp ? yfT('日本向け ') : '') + (label ? label + ' ' : ''), v); if (r.jp) s.className = 'jp';
+  s.title = r.basis + '（' + r.source + '）';
+  return s;
+};
+const yfMXNameBtn = (p, name) => {
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'yf-mx-link';
+  b.textContent = window.yfFlag(p.country) + ' ' + name;
+  b.title = (name === p.name ? '' : p.name + '｜') + yfT('世界地図でこの案件を表示');
+  b.addEventListener('click', () => { window.yfShowTab('map'); window.scrollTo({ top: 0 }); window.yfMapPick(p.id); });
+  return b;
+};
+// 工程別: rows = process steps, columns = elements, each cell = the projects of that step and element with capacity and start
+const yfMXByProcess = (tb, P, caps) => {
+  const J = dash.data('jp_events'), L = dash.data('lynas_events');
+  const evs = [...(L.status === 'ok' ? L.data : []).map((r) => [window.yfLynasSiteToProject(r.site), r]), ...(J.status === 'ok' ? J.data : []).map((r) => [r.project, r])];
+  // → [{ mark, text, date, title }]
+  const starts = (p, st, e) => {
+    const line = (r, label) => ({ text: (label ? label + ' ' : '') + (r.status === 'done' ? '◉\u00a0' : '◎\u00a0') + r.date_label, date: r.date, title: r.title + '（' + r.source + '）' });
+    const own = evs.filter(([id]) => id === p.id).map(([, r]) => r);
+    if (st.ev) return st.ev.map(([d, label]) => { const r = own.find((x) => x.process === st.proc && x.date.startsWith(d)) || own.find((x) => x.date.startsWith(d) && x.milestone === 'production'); return r && line(r, label); }).filter(Boolean);
+    if (!st.ym) {
+      const hit = own.filter((r) => { const els = yfMXSplit(r.elements); return r.milestone === 'production' && (els.includes(e) || (els.includes('HRE') && yfMXHeavy.includes(e))); }).sort((a, b) => String(a.date).localeCompare(String(b.date)));
+      const r = hit.find((x) => x.process === st.proc) || hit[0];
+      if (r) return [line(r)];
+      if (p.prod_kind === 'actual') return []; // prod_ym is about the project's other elements
+    }
+    return [{ text: p.prod_ym || '—', date: '9999', title: st.note || p.prod_note }];
+  };
+  const rank = { done: 0, sched: 1, spec: 2 };
+  window.yfProcOrder.forEach((proc) => {
+    const its = P.flatMap((p) => (yfMXSteps[p.id] || []).filter((st) => st.proc === proc).map((st) => ({ p, st, tags: st.tags || yfMXTags(p).filter((e) => !st.els || st.els.includes(e)), caps: caps.filter((r) => r.project === p.id && (!st.cap || st.cap.includes(r.element))) })));
+    if (!its.length) return;
+    const tr = tb.insertRow(), c0 = tr.insertCell(); c0.className = 'yf-mx-name yf-mx-proc';
+    const h = document.createElement('b'); h.textContent = yfT(proc);
+    c0.append(h, yfMXSmall(yfTf('{n}案件', { n: new Set(its.map((x) => x.p.id)).size })));
+    // what the element columns cannot show: whole-project figures of projects that also have figures by element, and projects without an element
+    its.forEach(({ p, tags, caps: cs }) => {
+      const nm = yfMXShort(p);
+      if (!tags.length) { const d = document.createElement('div'); d.className = 'yf-mx-it spec'; d.append(yfMXNameBtn(p, nm), yfMXSmall(yfT('対象の元素は未定')), yfMXSmall(p.prod_ym || '—', 'start', p.prod_note)); c0.appendChild(d); }
+      if (cs.some((r) => !window.yfCapIsAgg(r))) cs.filter(window.yfCapIsAgg).forEach((r) => c0.appendChild(yfMXSmall(nm + '｜' + yfT(r.element) + '：' + window.yfCapText(r), 'cap', r.basis + '（' + r.source + '）')));
+    });
+    yfMXEls.forEach((e) => {
+      const td = tr.insertCell(); td.className = 'yf-mx-c';
+      const here = its.filter((x) => x.tags.includes(e)).map((x) => ({ ...x, kind: x.st.kind || yfMXKind(x.p, e), start: starts(x.p, x.st, e) }))
+        .sort((a, b) => rank[a.kind] - rank[b.kind] || String(a.start.length ? a.start[0].date : '9999').localeCompare(String(b.start.length ? b.start[0].date : '9999')));
+      if (!here.length) { td.classList.add('empty'); td.textContent = '·'; return; }
+      td.classList.add('on'); td.dataset.el = e;
+      here.forEach(({ p, st, caps: cs, kind, start }) => {
+        const d = document.createElement('div'); d.className = 'yf-mx-it ' + kind;
+        const b = yfMXNameBtn(p, yfMXShort(p));
+        if (window.yfNoFC.includes(p.id)) { b.append('\u2060※'); b.title += '｜' + window.yfNoFCNote; } // the word joiner keeps the mark on the name's line
+        d.appendChild(b);
+        const own = cs.filter((r) => st.tags || r.element === e || ((e === 'Dy' || e === 'Tb') && r.element === 'Dy+Tb'));
+        const agg = cs.some((r) => !window.yfCapIsAgg(r)) ? [] : cs.filter(window.yfCapIsAgg);
+        own.forEach((r) => d.appendChild(yfMXCapLine(r, st.capLabel || (r.element !== e ? yfT(r.element) : ''))));
+        if (own.length && st.capNote) d.appendChild(yfMXSmall(st.capNote));
+        if (!own.length && agg.length) d.append(...agg.map((r) => yfMXCapLine(r, yfT(r.element))), yfMXSmall(yfT('元素別は未公表')));
+        if (!own.length && !agg.length) d.appendChild(yfMXSmall(yfT('能力 —')));
+        if (yfMXAssumed[p.id]) d.appendChild(yfMXSmall(yfT('対象の元素は未定')));
+        if (start.length) start.forEach((s) => d.appendChild(yfMXSmall(s.text, 'start', s.title)));
+        else d.appendChild(yfMXSmall(yfT('時期 —'), 'start'));
+        td.appendChild(d);
+      });
+    });
+  });
+};
+// a project's name without its bracketed part, for the narrow cells
+const yfMXShort = (p) => p.name.replace(/\s*[（(].*?[）)]/g, '');
 dash.draw('mx-table', (wrap) => {
   const P = dash.data('jp_projects'), C = dash.data('capacity'), LE = dash.data('lynas_events');
   wrap.classList.remove('dash-skeleton');
@@ -24,18 +148,25 @@ dash.draw('mx-table', (wrap) => {
   if (P.status !== 'ok') { wrap.textContent = yfT('案件データを読み込めませんでした。'); return; }
   const caps = C.status === 'ok' ? C.data : [];
   // the same 区分・状態・生産開始 filter as the world map (shared state)
-  const PS = yfMXProjects(P.data).filter((p) => !window.yfProjOk || window.yfProjOk(p));
+  const ok = P.data.filter((p) => !window.yfProjOk || window.yfProjOk(p));
+  const byProc = window.yfMX.group === 'process';
+  document.querySelectorAll('[data-mxgroup]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mxgroup === window.yfMX.group)));
+  document.querySelectorAll('[data-mxshow]').forEach((x) => { x.hidden = x.dataset.mxshow !== window.yfMX.group; });
+  // 工程別 has Mt Weld and Kalgoorlie at their own steps
+  const PS = byProc ? ok : yfMXProjects(ok);
   if (!PS.length) { const m = document.createElement('p'); m.className = 'yf-muted'; m.textContent = yfT('この絞り込みに当てはまる案件はありません。'); wrap.appendChild(m); return; }
-  const tbl = document.createElement('table'); tbl.className = 'yf-table yf-mx';
+  const tbl = document.createElement('table'); tbl.className = 'yf-table yf-mx' + (byProc ? ' byproc' : '');
   // header: element symbol, and how many projects produce / plan it
   const thead = tbl.createTHead(), hr = thead.insertRow();
-  const h0 = document.createElement('th'); h0.textContent = yfT('案件'); hr.appendChild(h0);
+  const h0 = document.createElement('th'); h0.textContent = byProc ? yfT('工程') : yfT('案件'); hr.appendChild(h0);
   yfMXEls.forEach((e) => {
     const th = document.createElement('th'); th.dataset.el = e; th.className = 'yf-mx-eh';
     const dot = document.createElement('i'); dot.className = 'yf-eldot';
     const nm = document.createElement('span'); nm.textContent = yfMXElName[e];
-    const has = PS.filter((p) => yfMXTags(p).includes(e));
-    const n = (k) => has.filter((p) => yfMXKind(p, e) === k).length;
+    // 工程別 also counts a project under a column that only one of its steps has (st.tags), with that step's own stage
+    const own = (p) => (byProc && !yfMXTags(p).includes(e) ? (yfMXSteps[p.id] || []).find((st) => st.tags && st.tags.includes(e)) : null);
+    const has = PS.filter((p) => yfMXTags(p).includes(e) || own(p));
+    const n = (k) => has.filter((p) => ((own(p) || {}).kind || yfMXKind(p, e)) === k).length;
     const ct = document.createElement('small'); ct.textContent = yfTf('実績{a}・予定{b}・計画{c}', { a: n('done'), b: n('sched'), c: n('spec') });
     th.append(dot, nm, ct);
     if (e === 'HRE') th.title = yfT('重希土類（全般）：元素を特定しない重希土類');
@@ -43,6 +174,7 @@ dash.draw('mx-table', (wrap) => {
     hr.appendChild(th);
   });
   const tb = tbl.createTBody();
+  if (byProc) { yfMXByProcess(tb, PS, caps); wrap.appendChild(tbl); return; }
   // the projects left out of the supply forecast come after 日本国内 and before その他海外, in a bracket with a note, as on the timeline
   const noFC = (p) => window.yfNoFC.includes(p.id);
   [...yfMXGroups.slice(0, 3), [null, window.yfNoFCNote], ...yfMXGroups.slice(3)].forEach(([g, gname]) => {
@@ -57,10 +189,7 @@ dash.draw('mx-table', (wrap) => {
     ps.forEach((p, i) => {
       const tr = tb.insertRow(); if (!g) tr.className = 'yf-mx-nofc' + (i === ps.length - 1 ? ' last' : '');
       const c0 = tr.insertCell(); c0.className = 'yf-mx-name';
-      const b = document.createElement('button'); b.type = 'button'; b.className = 'yf-mx-link';
-      b.textContent = window.yfFlag(p.country) + ' ' + p.name;
-      b.title = yfT('世界地図でこの案件を表示');
-      b.addEventListener('click', () => { window.yfShowTab('map'); window.scrollTo({ top: 0 }); window.yfMapPick(p.id); });
+      const b = yfMXNameBtn(p, p.name);
       const st = document.createElement('small'); st.textContent = p.stage + (p.prod_ym ? '／' + yfT('生産開始 ') + p.prod_ym : '');
       if (!g) { const gd = gdot(p.group); gd.title = yfT(p.group); c0.append(gd); } // no group heading above these rows: a dot in the group's colour
       c0.append(b, st);
@@ -84,7 +213,8 @@ dash.draw('mx-table', (wrap) => {
         // capacity of this element at this project (combined Dy+Tb figures are shown under both, marked as combined)
         // every row the map card lists for this element: its own figure and a combined Dy+Tb figure are both shown
         const crs = caps.filter((r) => r.project === p.id && (r.element === e || ((e === 'Dy' || e === 'Tb') && r.element === 'Dy+Tb')));
-        crs.forEach((cr) => { const s = document.createElement('small'); const v = document.createElement('span'); v.className = 'nw'; v.textContent = window.yfCapText(cr).replace(' ' + yfT('t/年'), 't'); s.append((cr.jp ? yfT('日本向け ') : '') + (cr.element !== e ? yfT(cr.element) + ' ' : ''), v); if (cr.jp) s.className = 'jp'; s.title = cr.basis + '（' + cr.source + '）'; td.appendChild(s); });
+        crs.forEach((cr) => td.appendChild(yfMXCapLine(cr, cr.element !== e ? yfT(cr.element) : '')));
+        if (yfMXAssumed[p.id]) td.appendChild(yfMXSmall(yfT('対象の元素は未定')));
         // an element flagged through mx_tags: the project's whole capacity, marked as not split by element
         if (yfMXSplit(p.mx_tags).includes(e)) caps.filter((r) => r.project === p.id && window.yfCapIsAgg(r)).forEach((r) => {
           const s = document.createElement('small'), v = document.createElement('span'); v.className = 'nw'; v.textContent = window.yfCapText(r).replace(' ' + yfT('t/年'), 't'); s.append(yfT(r.element) + ' ', v); s.title = r.basis + '（' + r.source + '）';
@@ -102,6 +232,7 @@ dash.draw('mx-table', (wrap) => {
   });
   wrap.appendChild(tbl);
 });
+document.querySelectorAll('[data-mxgroup]').forEach((b) => b.addEventListener('click', () => { window.yfMX.group = b.dataset.mxgroup; dash.draw('mx-table'); }));
 
 // ---- (2) いつから届くか: when each new source starts producing for Japan, and when demand is first met, per scenario ----
 // Half-year steps (上期 = Jan–Jun, 下期 = Jul–Dec). The ramp-up assumptions are yearly, so a year is narrowed to a half
@@ -161,8 +292,8 @@ const yfMXTimeRows = () => {
   });
   return out;
 };
-// elements whose project rows are hidden (the −／＋ button at each element's name); the 需要の100% row always stays
-window.yfMXFold = new Set();
+// elements whose project rows are hidden (the −／＋ button at each element's name): all of them at first; the 需要の100% row always stays
+window.yfMXFold = new Set(yfMXTimeEls);
 const yfMXToggle = (e) => {
   const f = window.yfMXFold;
   if (f.has(e)) f.delete(e); else f.add(e);
@@ -243,15 +374,13 @@ dash.draw('mx-time', (el) => {
     y += headH;
     shown(g).forEach((r) => {
       if (r.k === 'dem' && !fold && nProj) svg.append('path').attr('d', `M8,${yHead + 19}V${y - 8}H12`).style('fill', 'none').style('stroke', 'var(--color-border-strong)'); // the group the button hides
-      // the row that answers the tab's question (需要の100%に届く) stands out: a filled band instead of a line, and highlighted text
+      // the row that answers the tab's question (需要の100%に届く) stands out: a filled band instead of a line, and bold text
       const dem = r.k === 'dem';
       const by = narrow ? y + 5 : y + 3, bh = 13, ty = by + bh + (dem ? 13 : 11);
-      const mark = dem ? svg.append('rect').attr('rx', 4).style('fill', 'color-mix(in srgb, var(--color-ok) 24%, transparent)') : null;
-      const name = svg.append('text').attr('x', narrow ? 16 : labW).attr('y', by + 10).attr('text-anchor', narrow ? 'start' : 'end')
+      svg.append('text').attr('x', narrow ? 16 : labW).attr('y', by + 10).attr('text-anchor', narrow ? 'start' : 'end')
         .style('font-size', narrow ? '11px' : 'var(--cds-font-size-caption)').style('fill', dem ? 'var(--color-fg)' : 'var(--color-fg-2)')
         .style('font-weight', dem ? 700 : null).text(narrow ? r.short : r.label)
         .call((t) => { window.yfFitText(t, narrow ? labW - 16 : labW - 8); });
-      if (dem && name.node().getBBox) { const b = name.node().getBBox(); mark.attr('x', b.x - 5).attr('y', b.y - 2).attr('width', b.width + 10).attr('height', b.height + 4); }
       const so = span(r.opt), sm = span(r.mid), sp = span(r.pes);
       // range from the optimistic start to the pessimistic end: a line with an arrowhead at each end (←→);
       // the line is dashed when the pessimistic scenario does not get there by 2032

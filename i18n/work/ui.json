@@ -1244,5 +1244,22 @@
 "Goschen（日本向け）": ["Goschen (for Japan)", "Goschen（面向日本）"],
 "SRC（日本向け、見通し未確定）": ["SRC (for Japan, uncertain outlook)", "SRC（面向日本，前景未定）"],
 "SRC（見通し未確定）": ["SRC (uncertain outlook)", "SRC（前景未定）"],
-"SRC（日本向け）": ["SRC (for Japan)", "SRC（面向日本）"]
+"SRC（日本向け）": ["SRC (for Japan)", "SRC（面向日本）"],
+"表の並べ方": ["How the table is grouped", "表格的排列方式"],
+"工程": ["Process step", "工序"],
+"拡張設備": ["Expansion", "扩建设备"],
+"金属の商業生産": ["Metal production", "金属商业化生产"],
+"全体稼働": ["Full operation", "全面运行"],
+"{n}案件": ["{n} projects", "{n}个项目"],
+"対象の元素は未定": ["Elements undecided", "对象元素未定"],
+"NdPr金属": ["NdPr metal", "NdPr金属"],
+"増強後の計画": ["planned, after expansion", "扩产后的规划"],
+"豪・米2工場の合計": ["Australian and US plants combined", "澳・美两座工厂合计"],
+"元素別は未公表": ["no split by element published", "未公布各元素数量"],
+"能力 —": ["Capacity —", "产能 —"],
+"時期 —": ["Start —", "时间 —"],
+"＝その工程・元素の開始時期（◉実績・◎予定や目標）": ["= start of that step for that element (◉ actual, ◎ planned or target)", "＝该工序・元素的开始时间（◉实绩・◎计划或目标）"],
+"＝公表値を確認できていない": ["= no published figure found", "＝未能确认公布数值"],
+"＝不確実性が高いため、供給予測に含めていない案件": ["= highly uncertain: not in the supply forecast", "＝不确定性高、未纳入供应预测的项目"],
+"自社の鉱石から、Dy・Tbを約4%（希土類酸化物換算）含む中間品SEG+を生産・備蓄中。Dy・Tbの分離設備は試運転中で生産実績は未確認、採掘・選鉱段階の量は未公表（MP Materials製品ページ）": ["MP produces and stockpiles SEG+, an intermediate from its own ore with about 4% Dy and Tb (of total rare earth oxides). The Dy and Tb separation circuit is being commissioned, with no confirmed output; amounts at the mining and beneficiation steps are not published (MP Materials product page)", "用自有矿石生产并储备中间品SEG+，含约4%的Dy・Tb（按稀土氧化物计）。Dy・Tb分离设备正在试运行，尚未确认生产实绩；开采・选矿阶段的数量未公布（MP Materials产品页面）"]
 }
