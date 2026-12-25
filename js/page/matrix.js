@@ -26,6 +26,7 @@ window.yfMX = { group: 'site' };
 //   els = only these elements (default: all of the project's); cap = the capacity rows that belong to this step, by element (default: all);
 //   ev  = [[event date, label]] start dates to use instead of the production events found by element; ym = use the project's prod_ym;
 //   capNote = a line under the capacity figures;
+//   tags = the step's columns where they are not among the project's own elements; the step's capacity rows then stand there, whatever their element;
 //   kind = the step's own stage, where it differs from the element's at the project ('done' / 'sched' / 'spec'); note = tooltip of the start line
 const yfMXSegNote = yfT('自社の鉱石から、Dy・Tbを約4%（希土類酸化物換算）含む中間品SEG+を生産・備蓄中。Dy・Tbの分離設備は試運転中で生産実績は未確認、採掘・選鉱段階の量は未公表（MP Materials製品ページ）');
 const yfMXSteps = {
@@ -62,8 +63,9 @@ const yfMXSteps = {
   northstanmore: [{ proc: '採掘' }],
   goschen: [{ proc: '採掘' }],
   phoenix: [{ proc: '分離・精製' }],
-  // its NdPr figure is metal, its Dy and Tb figures are oxides
-  src: [{ proc: '分離・精製', cap: ['Dy', 'Tb'] }, { proc: '金属・磁石', els: ['NdPr'], cap: ['NdPr'], ev: [['2024-07', yfT('金属の商業生産')], ['2027-12', yfT('全体稼働')]] }],
+  // its NdPr figure is metal, which belongs in the NdFeB column (as its heading says); its Dy and Tb figures are oxides.
+  // Metal is already produced commercially, while the whole facility is still planned
+  src: [{ proc: '分離・精製', cap: ['Dy', 'Tb'] }, { proc: '金属・磁石', tags: ['NdFeB'], cap: ['NdPr'], capLabel: yfT('NdPr金属'), capNote: yfT('増強後の計画'), kind: 'done', ev: [['2024-07', yfT('金属の商業生産')], ['2027-12', yfT('全体稼働')]] }],
 };
 // 「重希土類（全般）」 in an event covers these elements
 const yfMXHeavy = ['Dy', 'Tb', 'Sm', 'Gd', 'Y', 'Lu', 'HRE'];
@@ -101,7 +103,7 @@ const yfMXByProcess = (tb, P, caps) => {
   };
   const rank = { done: 0, sched: 1, spec: 2 };
   window.yfProcOrder.forEach((proc) => {
-    const its = P.flatMap((p) => (yfMXSteps[p.id] || []).filter((st) => st.proc === proc).map((st) => ({ p, st, tags: yfMXTags(p).filter((e) => !st.els || st.els.includes(e)), caps: caps.filter((r) => r.project === p.id && (!st.cap || st.cap.includes(r.element))) })));
+    const its = P.flatMap((p) => (yfMXSteps[p.id] || []).filter((st) => st.proc === proc).map((st) => ({ p, st, tags: st.tags || yfMXTags(p).filter((e) => !st.els || st.els.includes(e)), caps: caps.filter((r) => r.project === p.id && (!st.cap || st.cap.includes(r.element))) })));
     if (!its.length) return;
     const tr = tb.insertRow(), c0 = tr.insertCell(); c0.className = 'yf-mx-name yf-mx-proc';
     const h = document.createElement('b'); h.textContent = yfT(proc);
@@ -123,9 +125,9 @@ const yfMXByProcess = (tb, P, caps) => {
         const b = yfMXNameBtn(p, yfMXShort(p));
         if (window.yfNoFC.includes(p.id)) { b.append('\u2060※'); b.title += '｜' + window.yfNoFCNote; } // the word joiner keeps the mark on the name's line
         d.appendChild(b);
-        const own = cs.filter((r) => r.element === e || ((e === 'Dy' || e === 'Tb') && r.element === 'Dy+Tb'));
+        const own = cs.filter((r) => st.tags || r.element === e || ((e === 'Dy' || e === 'Tb') && r.element === 'Dy+Tb'));
         const agg = cs.some((r) => !window.yfCapIsAgg(r)) ? [] : cs.filter(window.yfCapIsAgg);
-        own.forEach((r) => d.appendChild(yfMXCapLine(r, r.element !== e ? yfT(r.element) : st.capLabel)));
+        own.forEach((r) => d.appendChild(yfMXCapLine(r, st.capLabel || (r.element !== e ? yfT(r.element) : ''))));
         if (own.length && st.capNote) d.appendChild(yfMXSmall(st.capNote));
         if (!own.length && agg.length) d.append(...agg.map((r) => yfMXCapLine(r, yfT(r.element))), yfMXSmall(yfT('元素別は未公表')));
         if (!own.length && !agg.length) d.appendChild(yfMXSmall(yfT('能力 —')));
@@ -161,8 +163,10 @@ dash.draw('mx-table', (wrap) => {
     const th = document.createElement('th'); th.dataset.el = e; th.className = 'yf-mx-eh';
     const dot = document.createElement('i'); dot.className = 'yf-eldot';
     const nm = document.createElement('span'); nm.textContent = yfMXElName[e];
-    const has = PS.filter((p) => yfMXTags(p).includes(e));
-    const n = (k) => has.filter((p) => yfMXKind(p, e) === k).length;
+    // 工程別 also counts a project under a column that only one of its steps has (st.tags), with that step's own stage
+    const own = (p) => (byProc && !yfMXTags(p).includes(e) ? (yfMXSteps[p.id] || []).find((st) => st.tags && st.tags.includes(e)) : null);
+    const has = PS.filter((p) => yfMXTags(p).includes(e) || own(p));
+    const n = (k) => has.filter((p) => ((own(p) || {}).kind || yfMXKind(p, e)) === k).length;
     const ct = document.createElement('small'); ct.textContent = yfTf('実績{a}・予定{b}・計画{c}', { a: n('done'), b: n('sched'), c: n('spec') });
     th.append(dot, nm, ct);
     if (e === 'HRE') th.title = yfT('重希土類（全般）：元素を特定しない重希土類');
