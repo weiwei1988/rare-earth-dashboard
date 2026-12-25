@@ -154,8 +154,9 @@
 
 **サマリウム（Sm）**
 
-- 国内需要に届く時期：楽観2026年／基本2026年／悲観2027年
-- Lynasが2026年3月から生産している[12]。計画能力1,100t/年[15]に対して需要は80t/年と小さいため、稼働率が低い段階でも需要を上回る。
+- 国内需要に届く時期：楽観2027年／基本2027年／悲観2029年
+- Lynasが2026年3月から生産している[12]。ただし、磁石メーカーの認証に合わせて生産を抑えており、2026年7〜9月期の生産は約10tにとどまる[54]。このため2026年の日本向け供給は、基本シナリオで年約41t、需要の約5割と見積もった。
+- 現在の設備の能力は年約400tで[12]、2028年前半に設備を拡張し[55]、計画能力は1,100t/年になる[15]。基本シナリオでは、2027年の生産を年110t（現在の設備の3割弱）と仮定した。需要が80t/年と小さいため、日本向け比率75%でも需要をわずかに上回る（103%）。認証が遅れれば、需要に届く時期は2028年以降にずれる。
 
 **ネオジム・プラセオジム（NdPr）**
 
@@ -274,3 +275,5 @@
 - [51] Energy Fuels「Commercial-Scale Heavy Rare Earth Plant Now Under Construction in Utah」（2026-07-29） https://investors.energyfuels.com/2026-07-29-Commercial-Scale-Heavy-Rare-Earth-Plant-Now-Under-Construction-in-Utah
 - [52] Energy Fuels「Energy Fuels Announces Q3-2026 Results」（2026-11-04） https://investors.energyfuels.com/2026-11-04-Energy-Fuels-Announces-Q3-2026-Results
 - [53] 財務省貿易統計：酸化イットリウムの輸入（2026年1〜10月、筆者集計）
+- [54] Lynas：2026年9月期の電話会議の書き起こし（ROIC AI掲載、2026-10-28） https://www.roic.ai/quote/ASX-LYC/transcripts/2027-year/1-quarter
+- [55] Lynas：2026年6月期通期決算の電話会議の書き起こし（ROIC AI掲載、2026-08-26） https://www.roic.ai/quote/ASX-LYC/transcripts/2026-year/4-quarter
