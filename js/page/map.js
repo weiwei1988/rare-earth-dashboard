@@ -147,7 +147,7 @@ const yfMapLabels = (svg, pts, W, H, hover) => {
   // project's note, so only the chosen project gets one (the cards below list them all)
   const vis = pts.filter((o) => o.x >= -4 && o.x <= W + 4 && o.y >= -4 && o.y <= H + 4);
   const noted = W >= 560 ? vis : vis.filter((o) => o.sel);
-  const short = !narrow && noted.length > yfMapMaxFull;
+  const short = noted.length > (W < 1000 ? 6 : yfMapMaxFull); // full notes need room: below 1000px only a few of them fit
   document.querySelectorAll('[data-map-short]').forEach((n) => { n.hidden = !short; });
   document.querySelectorAll('[data-map-full]').forEach((n) => { n.hidden = short; });
   const layer = svg.append('g').attr('class', 'yf-map-notes');
@@ -169,7 +169,7 @@ const yfMapLabels = (svg, pts, W, H, hover) => {
       if (brief) {
         const nm = tx.append('tspan').style('fill', minor ? 'var(--color-fg-muted)' : null).text(t[0]);
         // a long name is cut with 「…」 (the whole name is in the note under the pointer)
-        let s = t[0]; while (s.length > 6 && nm.node().getComputedTextLength && nm.node().getComputedTextLength() > (W < 900 ? 125 : 176)) { s = s.slice(0, -1).trimEnd(); nm.text(s + '…'); }
+        let s = t[0]; while (s.length > 6 && nm.node().getComputedTextLength && nm.node().getComputedTextLength() > (narrow ? 92 : W < 900 ? 125 : 176)) { s = s.slice(0, -1).trimEnd(); nm.text(s + '…'); }
         if (t[1]) tx.append('tspan').attr('dx', 6).style('fill', 'var(--color-fg-muted)').style('font-weight', 'normal').text(t[1]);
       } else if (Array.isArray(t)) { // country・stage, then who is behind it in the group's colour (like the timeline's group tags)
         tx.append('tspan').text(t[0]);
@@ -228,7 +228,7 @@ const yfMapLabels = (svg, pts, W, H, hover) => {
   const crowd = (it) => vis.filter((q) => Math.hypot(q.x - it.o.x, q.y - it.o.y) < 140).length;
   items.sort((a, b) => (b.o.sel - a.o.sel) || crowd(b) - crowd(a));
   const radii = short ? [14, 22, 32, 45, 60, 80, 105, 135, 170, 210, 270, 340] : [14, 30, 55, 85, 120, 160, 210, 270, 340];
-  const near = narrow ? 10 : short ? 6 : 26; // how close another marker may come to a note
+  const near = short ? 6 : narrow ? 10 : 26; // how close another marker may come to a note
   // candidate spots around each marker (rings × 24 directions), the box anchored by the corner/edge nearest the marker
   items.forEach((it) => {
     it.cands = [];
@@ -261,7 +261,8 @@ const yfMapLabels = (svg, pts, W, H, hover) => {
   // (either way round) is the worst after notes overlapping each other, so a line never reads as pointing at the wrong note.
   // The farthest spot of a short note costs about 11,000 by its distance alone, so its clashes must cost more than that:
   // otherwise two notes on top of each other are cheaper than one long line.
-  const lineW = narrow ? 4000 : short ? 25000 : 9000, noteW = short ? 40000 : 5000, crossW = short ? 5000 : 1500;
+  const lineW = short ? 25000 : narrow ? 4000 : 9000, crossW = short ? 5000 : 1500;
+  let noteW = short ? 40000 : 5000;
   const cost = (it, b, others) => {
     let c = b.base;
     others.forEach((q) => {
@@ -294,7 +295,10 @@ const yfMapLabels = (svg, pts, W, H, hover) => {
     // put them back in turn, the clashing one first; keep the result when the group as a whole costs less
     const sum = () => { let c = 0; order.forEach((it, i) => { c += it.box.base + pairs(it, order.slice(i + 1)); }); return c; };
     const pairs = (it, others) => cost(it, it.box, others) - it.box.base;
-    if (short) for (let round = 0; round < 3; round++) {
+    // full notes: only when two of them still overlap, and then an overlap weighs as much as between short notes
+    const clash = !short && order.some((it, i) => order.slice(i + 1).some((q) => ovl(it.box, q.box) > 0));
+    if (clash) noteW = 40000;
+    if (short || clash) for (let round = 0; round < 3; round++) {
       const bad = order.filter((it) => pairs(it, order.filter((q) => q !== it)) > 0);
       if (!bad.length) break;
       let better = false;
