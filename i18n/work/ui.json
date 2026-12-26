@@ -1262,5 +1262,6 @@
 "＝公表値を確認できていない": ["= no published figure found", "＝未能确认公布数值"],
 "＝不確実性が高いため、供給予測に含めていない案件": ["= highly uncertain: not in the supply forecast", "＝不确定性高、未纳入供应预测的项目"],
 "自社の鉱石から、Dy・Tbを約4%（希土類酸化物換算）含む中間品SEG+を生産・備蓄中。Dy・Tbの分離設備は試運転中で生産実績は未確認、採掘・選鉱段階の量は未公表（MP Materials製品ページ）": ["MP produces and stockpiles SEG+, an intermediate from its own ore with about 4% Dy and Tb (of total rare earth oxides). The Dy and Tb separation circuit is being commissioned, with no confirmed output; amounts at the mining and beneficiation steps are not published (MP Materials product page)", "用自有矿石生产并储备中间品SEG+，含约4%的Dy・Tb（按稀土氧化物计）。Dy・Tb分离设备正在试运行，尚未确认生产实绩；开采・选矿阶段的数量未公布（MP Materials产品页面）"],
-"枠＝国・案件名・生産開始（案件が多いための省略表示。枠や印に乗せると段階・日本側の企業なども表示、拡大すると全項目）": ["Box = country, project name, production start (shortened because there are many projects; point at a box or marker for the stage, the Japanese side and more, or zoom in for full boxes)", "方框＝国家・项目名称・投产（因项目较多而省略显示；指向方框或标记可查看阶段、日方企业等，放大后显示全部内容）"]
+"枠＝国・案件名・生産開始（案件が多いための省略表示。「一部」は元素によって時期が異なる案件。枠や印に乗せると段階・日本側の企業なども表示、拡大すると全項目）": ["Box = country, project name, production start (shortened because there are many projects; “partly” = elements start at different times; point at a box or marker for the stage, the Japanese side and more, or zoom in for full boxes)", "方框＝国家・项目名称・投产（因项目较多而省略显示；“部分”＝各元素投产时间不同；指向方框或标记可查看阶段、日方企业等，放大后显示全部内容）"],
+"（一部）": [" (partly)", "（部分）"]
 }

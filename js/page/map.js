@@ -116,7 +116,27 @@ window.yfMapPick = yfMapPick;
 
 // a project's name / start of production without the bracketed part
 window.yfShortName = (p) => p.name.replace(/\s*[（(].*?[）)]/g, '');
-const yfShortStart = (p) => String(p.prod_ym || '').replace(/\s*[（(].*?[）)]/g, '').replace(/\s*\/\s*(月不明|月份不明|month unknown)/, '').trim();
+// a project's production-start events (the timeline's ◉ / ◎), in date order
+const yfProdEvents = (pid) => {
+  const J = dash.data('jp_events'), L = dash.data('lynas_events');
+  return [...(J.status === 'ok' ? J.data.filter((r) => r.project === pid) : []), ...(L.status === 'ok' ? L.data.filter((r) => window.yfLynasSiteToProject(r.site) === pid) : [])]
+    .filter((r) => r.milestone === 'production' && r.date).sort((a, b) => String(a.date).localeCompare(String(b.date)));
+};
+// the first production start of each group of elements, when the project's elements do not all start together; otherwise none
+const yfSplitStarts = (p) => {
+  const seen = new Set(), out = [];
+  yfProdEvents(p.id).forEach((r) => {
+    const els = String(r.elements || '').split('|').filter((e) => e && !seen.has(e));
+    els.forEach((e) => seen.add(e));
+    if (els.length) out.push({ els, r });
+  });
+  return new Set(out.map((o) => o.r.date)).size > 1 ? out : [];
+};
+// 「（一部）」 stays where the date is for some of the elements only, so it does not read as the start of all of them
+const yfShortStart = (p) => {
+  const t = String(p.prod_ym || '').replace(/\s*[（(].*?[）)]/g, '').replace(/\s*\/\s*(月不明|月份不明|month unknown)/, '').trim();
+  return t && yfSplitStarts(p).length ? t + yfT('（一部）') : t;
+};
 // more notes than this on screen → short notes: flag, name, start of production and element flags; one line for a project without
 // a start of production. The rest is in the note under the pointer, and zooming in or choosing a project brings the full note back
 const yfMapMaxFull = 16;
@@ -137,7 +157,7 @@ const yfMapLabels = (svg, pts, W, H, hover) => {
     // wide: name / country・stage｜who is behind it (Lynas, JOGMEC, trading houses…) / production start — three rows,
     // so the notes are no taller than before
     const brief = short && !o.sel, minor = brief && yfMapKind(p) === 'other';
-    const rows = brief ? [[window.yfFlag(p.country) + ' ' + window.yfShortName(p), minor ? '' : yfShortStart(p)]] : narrow ? [p.name.replace(/[（(].*?[）)]/g, '') + '｜' + (p.prod_ym || '—').replace(/[（(].*?[）)]/g, '')] : [p.name, [window.yfFlag(p.country) + ' ' + p.stage, window.yfWho(p)], yfT('生産開始 ') + (p.prod_ym || '—')];
+    const rows = brief ? [[window.yfFlag(p.country) + ' ' + window.yfShortName(p), minor ? '' : yfShortStart(p)]] : narrow ? [p.name.replace(/[（(].*?[）)]/g, '') + '｜' + (yfShortStart(p) || '—')] : [p.name, [window.yfFlag(p.country) + ' ' + p.stage, window.yfWho(p)], yfT('生産開始 ') + (p.prod_ym || '—')];
     const g = boxes.append('g').style('cursor', 'pointer').on('click', (ev) => { ev.stopPropagation(); yfMapPick(p.id); });
     const rect = g.append('rect').attr('rx', 3).style('fill', 'var(--color-bg)').style('fill-opacity', 0.94)
       .style('stroke', o.sel ? 'var(--color-fg)' : o.col).style('stroke-width', o.sel ? 1.8 : 1);
@@ -347,7 +367,9 @@ dash.draw('map-chart', {
       const p = o.p, add = (t, st) => { const d = m.tip.append('div').text(t); if (st) d.style('font-weight', 'var(--cds-font-weight-medium)'); return d; };
       m.tip.style('display', null).html('');
       add(p.name, true); add(window.yfFlag(p.country) + ' ' + p.stage); add(window.yfWho(p)).style('color', o.col); add(yfT('生産開始 ') + (p.prod_ym || '—'));
-      const els = String(p.el_tags || '').split('|').filter(Boolean); if (els.length) add(els.map((e) => yfMapElName[e] || e).join(yfT('・')));
+      const els = String(p.el_tags || '').split('|').filter(Boolean); const nm = (es) => es.map((e) => (e === 'HRE' ? 'HRE' : yfMapElName[e] || e)).join(yfT('・')), sp = yfSplitStarts(p);
+      if (sp.length) sp.forEach(({ els: es, r }) => add((r.status === 'done' ? '◉ ' : '◎ ') + nm(es) + '　' + r.date_label)); // each group of elements with its own start
+      else if (els.length) add(nm(els));
       const [x, y] = d3.pointer(ev, el), tw = m.tip.node().offsetWidth, th = m.tip.node().offsetHeight;
       m.tip.style('left', Math.max(0, x + 16 + tw > el.clientWidth ? x - 16 - tw : x + 16) + 'px').style('top', Math.max(0, Math.min(y + 14, el.clientHeight - th)) + 'px');
     }).on('pointerleave.tip', () => m.tip.style('display', 'none'));
