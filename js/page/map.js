@@ -43,6 +43,8 @@ const yfMapFlags = (p) => {
 };
 // a capacity row for the whole project rather than for one element
 window.yfCapIsAgg = (r) => window.yfElKey(r.element) === 'other';
+// `els` on such a row (「NdPr|Dy|Tb」) = the elements it covers, so an event about other elements leaves it out
+window.yfCapEls = (r) => String(r.els || '').split('|').filter(Boolean);
 // 「1,500 t/年」; a figure in another unit keeps its unit (「1,000超 t（2024年）」)
 window.yfCapText = (r) => (typeof r.capacity === 'number' ? d3.format(',')(r.capacity) : String(r.capacity)) + ' ' + yfT(r.unit);
 window.yfCapTable = (pid, onlyEls) => {
@@ -64,9 +66,9 @@ window.yfCapTable = (pid, onlyEls) => {
     if (proj && tag) return window.yfElKindCls[window.yfElKind(proj, tag)];
     return r.status === 'actual' ? '' : r.status === 'planned' ? 'sched' : 'spec';
   };
-  // rows not tied to one element (TREO, REO, RE酸化物, RE（対日出荷）, 混合炭酸希土, レアアース泥…) are shown whatever the filter,
+  // rows not tied to one element (TREO, REO, RE酸化物, RE（対日出荷）, 混合炭酸希土, レアアース泥…) are shown whatever the filter, unless `els` says which elements they cover,
   // so the timeline, the map card and 元素ごとの案件 list the same figures for a project
-  const rows = d.data.filter((r) => r.project === pid && (!filt || window.yfCapIsAgg(r) || hit(r.element)));
+  const rows = d.data.filter((r) => r.project === pid && (!filt || (window.yfCapIsAgg(r) ? !r.els || window.yfCapEls(r).some(hit) : hit(r.element))));
   if (!rows.length) return note(yfT(filt ? '関係する元素の能力は、公表値を確認できていません。' : '元素別の能力は、公表値を確認できていません。'));
   // one line per element: the whole capacity, the part for Japan (rows with jp) beside it, then what each figure is based on
   const lines = [];
@@ -112,38 +114,75 @@ const yfMapPick = (id) => {
 window.yfMapPick = yfMapPick;
 ['Lynas', 'JOGMEC・商社', '日本国内', 'その他海外'].forEach((g, i) => dash.draw('mk' + i, (el) => { el.style.background = yfGrpColor(g); el.style.borderColor = yfGrpColor(g); }));
 
+// a project's name / start of production without the bracketed part
+window.yfShortName = (p) => p.name.replace(/\s*[（(].*?[）)]/g, '');
+// a project's production-start events (the timeline's ◉ / ◎), in date order
+const yfProdEvents = (pid) => {
+  const J = dash.data('jp_events'), L = dash.data('lynas_events');
+  return [...(J.status === 'ok' ? J.data.filter((r) => r.project === pid) : []), ...(L.status === 'ok' ? L.data.filter((r) => window.yfLynasSiteToProject(r.site) === pid) : [])]
+    .filter((r) => r.milestone === 'production' && r.date).sort((a, b) => String(a.date).localeCompare(String(b.date)));
+};
+// the first production start of each group of elements, when the project's elements do not all start together; otherwise none
+const yfSplitStarts = (p) => {
+  const seen = new Set(), out = [];
+  yfProdEvents(p.id).forEach((r) => {
+    const els = String(r.elements || '').split('|').filter((e) => e && !seen.has(e));
+    els.forEach((e) => seen.add(e));
+    if (els.length) out.push({ els, r });
+  });
+  return new Set(out.map((o) => o.r.date)).size > 1 ? out : [];
+};
+// 「（一部）」 stays where the date is for some of the elements only, so it does not read as the start of all of them
+const yfShortStart = (p) => {
+  const t = String(p.prod_ym || '').replace(/\s*[（(].*?[）)]/g, '').replace(/\s*\/\s*(月不明|月份不明|month unknown)/, '').trim();
+  return t && yfSplitStarts(p).length ? t + yfT('（一部）') : t;
+};
+// more notes than this on screen → short notes: flag, name, start of production and element flags; one line for a project without
+// a start of production. The rest is in the note under the pointer, and zooming in or choosing a project brings the full note back
+const yfMapMaxFull = 16;
 // always-on project notes, placed in screen space so they never overlap each other or the markers
-const yfMapLabels = (svg, pts, W, H) => {
+const yfMapLabels = (svg, pts, W, H, hover) => {
   const narrow = W < 700, fs = narrow ? 9.5 : W < 1100 ? 10 : 11, lh = fs + 3, pad = 4; // a size smaller on mid-width maps, where the notes are crowded
   // vis: every marker on screen; the notes keep clear of all of them. On a phone the map is too small for every
   // project's note, so only the chosen project gets one (the cards below list them all)
   const vis = pts.filter((o) => o.x >= -4 && o.x <= W + 4 && o.y >= -4 && o.y <= H + 4);
   const noted = W >= 560 ? vis : vis.filter((o) => o.sel);
+  const short = noted.length > (W < 1000 ? 6 : yfMapMaxFull); // full notes need room: below 1000px only a few of them fit
+  document.querySelectorAll('[data-map-short]').forEach((n) => { n.hidden = !short; });
+  document.querySelectorAll('[data-map-full]').forEach((n) => { n.hidden = short; });
   const layer = svg.append('g').attr('class', 'yf-map-notes');
   const lines = layer.append('g'), boxes = layer.append('g');
   const items = noted.map((o) => {
     const p = o.p;
     // wide: name / country・stage｜who is behind it (Lynas, JOGMEC, trading houses…) / production start — three rows,
     // so the notes are no taller than before
-    const rows = narrow ? [p.name.replace(/[（(].*?[）)]/g, '') + '｜' + (p.prod_ym || '—').replace(/[（(].*?[）)]/g, '')] : [p.name, [window.yfFlag(p.country) + ' ' + p.stage, window.yfWho(p)], yfT('生産開始 ') + (p.prod_ym || '—')];
+    const brief = short && !o.sel, minor = brief && yfMapKind(p) === 'other';
+    const rows = brief ? [[window.yfFlag(p.country) + ' ' + window.yfShortName(p), minor ? '' : yfShortStart(p)]] : narrow ? [p.name.replace(/[（(].*?[）)]/g, '') + '｜' + (yfShortStart(p) || '—')] : [p.name, [window.yfFlag(p.country) + ' ' + p.stage, window.yfWho(p)], yfT('生産開始 ') + (p.prod_ym || '—')];
     const g = boxes.append('g').style('cursor', 'pointer').on('click', (ev) => { ev.stopPropagation(); yfMapPick(p.id); });
     const rect = g.append('rect').attr('rx', 3).style('fill', 'var(--color-bg)').style('fill-opacity', 0.94)
       .style('stroke', o.sel ? 'var(--color-fg)' : o.col).style('stroke-width', o.sel ? 1.8 : 1);
+    if (brief) hover(g, o);
     rows.forEach((t, r) => {
       const tx = g.append('text').attr('x', pad).attr('y', pad + fs - 1 + r * lh)
         .style('font-size', fs + 'px').style('fill', r ? 'var(--color-fg-muted)' : 'var(--color-fg)')
         .style('font-weight', r ? null : 'var(--cds-font-weight-medium)').style('font-variant-numeric', 'tabular-nums');
-      if (Array.isArray(t)) { // country・stage, then who is behind it in the group's colour (like the timeline's group tags)
+      if (brief) {
+        const nm = tx.append('tspan').style('fill', minor ? 'var(--color-fg-muted)' : null).text(t[0]);
+        // a long name is cut with 「…」 (the whole name is in the note under the pointer)
+        let s = t[0]; while (s.length > 6 && nm.node().getComputedTextLength && nm.node().getComputedTextLength() > (narrow ? 92 : W < 900 ? 125 : 176)) { s = s.slice(0, -1).trimEnd(); nm.text(s + '…'); }
+        if (t[1]) tx.append('tspan').attr('dx', 6).style('fill', 'var(--color-fg-muted)').style('font-weight', 'normal').text(t[1]);
+      } else if (Array.isArray(t)) { // country・stage, then who is behind it in the group's colour (like the timeline's group tags)
         tx.append('tspan').text(t[0]);
         tx.append('tspan').style('fill', o.col).style('font-weight', 'var(--cds-font-weight-medium)').text('｜' + t[1]);
       } else tx.text(t);
     });
     let w = 0; g.selectAll('text').each(function () { w = Math.max(w, this.getComputedTextLength ? this.getComputedTextLength() : String(this.textContent).length * fs * 0.6); });
     if (!w) w = Math.max(...rows.map((t) => (Array.isArray(t) ? t.join('｜') : t).length)) * fs * 0.95;
+    if (brief && rows[0][1]) w += 6; // the gap (dx) before the start of production is not in the text length
     // element flags (wide notes): which elements the project produces, in the same three kinds as on 元素ごとの案件 —
     // filled = 生産中・実績あり, solid outline = 生産開始の予定・目標あり, dashed outline = 計画段階
     // drawn when the map is at least 1100px wide; on narrower maps the notes are already crowded, and the cards below show the flags
-    const els = W < 1100 ? [] : String(p.el_tags || '').split('|').filter(Boolean);
+    const els = W < 1100 || minor ? [] : String(p.el_tags || '').split('|').filter(Boolean);
     let extra = 0;
     if (els.length) {
       const fy = pad + rows.length * lh + 1, fh = fs + 3, ffs = fs - 1;
@@ -167,7 +206,7 @@ const yfMapLabels = (svg, pts, W, H) => {
     }
     const bw = Math.ceil(w) + pad * 2, bh = rows.length * lh + pad * 2 - 3 + extra;
     rect.attr('width', bw).attr('height', bh);
-    return { o, g, bw, bh };
+    return { o, g, rect, bw, bh };
   });
   const hit = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
   const ovl = (a, b) => Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)) * Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
@@ -188,47 +227,57 @@ const yfMapLabels = (svg, pts, W, H) => {
   // crowded markers first: they have the fewest good spots
   const crowd = (it) => vis.filter((q) => Math.hypot(q.x - it.o.x, q.y - it.o.y) < 140).length;
   items.sort((a, b) => (b.o.sel - a.o.sel) || crowd(b) - crowd(a));
-  const radii = [14, 30, 55, 85, 120, 160, 210, 270, 340];
+  const radii = short ? [14, 22, 32, 45, 60, 80, 105, 135, 170, 210, 270, 340] : [14, 30, 55, 85, 120, 160, 210, 270, 340];
+  const near = short ? 6 : narrow ? 10 : 26; // how close another marker may come to a note
   // candidate spots around each marker (rings × 24 directions), the box anchored by the corner/edge nearest the marker
   items.forEach((it) => {
     it.cands = [];
     radii.forEach((r, ri) => {
       for (let a = 0; a < 24; a++) {
         const th = a / 24 * Math.PI * 2, cx = it.o.x + Math.cos(th) * r, cy = it.o.y + Math.sin(th) * r;
-        const x = Math.cos(th) > 0.3 ? cx : Math.cos(th) < -0.3 ? cx - it.bw : cx - it.bw / 2;
+        const side = Math.cos(th) > 0.3 ? 0 : Math.cos(th) < -0.3 ? 1 : 0.5;
         const y = Math.sin(th) > 0.3 ? cy : Math.sin(th) < -0.3 ? cy - it.bh : cy - it.bh / 2;
-        if (x < 2 || y < 2 || x + it.bw > W - 2 || y + it.bh > H - 2) continue;
+        // straight above or below its marker a short note may also stand shifted sideways: more ways round the others
+        (short && side === 0.5 ? [0.5, 0.15, 0.85] : [side]).forEach((sh) => {
+        const x = cx - it.bw * sh;
+        if (x < 2 || y < 2 || x + it.bw > W - 2 || y + it.bh > H - 2) return;
         const b = { x, y, w: it.bw, h: it.bh };
-        b.seg = leader(it.o, b); b.base = ri * 60 + r * 1.2;
+        b.seg = leader(it.o, b); b.base = short ? r * 3 + r * r / 12 : ri * 60 + r * 1.2; // short notes fit near their markers, so long lines cost much more
         // fixed costs: zoom buttons and markers under the box, other markers next to the box or on its line
         marks.forEach((q) => { if (hit(b, q)) b.base += 3000 + ovl(b, q) * 4; });
         vis.forEach((q) => {
           if (q === it.o) return;
-          if (hit({ x: x - (narrow ? 10 : 26), y: y - (narrow ? 10 : 26), w: it.bw + (narrow ? 20 : 52), h: it.bh + (narrow ? 20 : 52) }, { x: q.x, y: q.y, w: 0.1, h: 0.1 })) b.base += 700;
+          if (hit({ x: x - near, y: y - near, w: it.bw + near * 2, h: it.bh + near * 2 }, { x: q.x, y: q.y, w: 0.1, h: 0.1 })) b.base += 700;
           if (segDist(b.seg[0], b.seg[1], [q.x, q.y]) < 9) b.base += 900;
         });
         it.cands.push(b);
+        });
       }
     });
   });
+  // cheapest first, so pick() can stop as soon as a spot's fixed cost alone is above the best total
+  if (short) items.forEach((it) => it.cands.sort((a, b) => a.base - b.base));
   // cost of putting `it` at box b, given where the other notes are now. A leader line running through another note
   // (either way round) is the worst after notes overlapping each other, so a line never reads as pointing at the wrong note.
-  const lineW = narrow ? 4000 : 9000;
+  // The farthest spot of a short note costs about 11,000 by its distance alone, so its clashes must cost more than that:
+  // otherwise two notes on top of each other are cheaper than one long line.
+  const lineW = short ? 25000 : narrow ? 4000 : 9000, crossW = short ? 5000 : 1500;
+  let noteW = short ? 40000 : 5000;
   const cost = (it, b, others) => {
     let c = b.base;
     others.forEach((q) => {
       const ob = q.box;
-      if (hit(b, ob)) c += 5000 + ovl(b, ob) * 4;
+      if (hit(b, ob)) c += noteW + ovl(b, ob) * 4;
       // a line through another note weighs more than two notes touching on wide maps; on narrow maps (one-line notes,
       // little room) notes overlapping each other is the worse of the two, so the line weighs less there
       if (segBox(b.seg[0], b.seg[1], ob)) c += lineW;
       if (segBox(ob.seg[0], ob.seg[1], b)) c += lineW;
-      if (cross(b.seg[0], b.seg[1], ob.seg[0], ob.seg[1])) c += 1500;
+      if (cross(b.seg[0], b.seg[1], ob.seg[0], ob.seg[1])) c += crossW;
     });
     return c;
   };
   const fallback = (it) => { const b = { x: Math.min(Math.max(2, it.o.x + 12), W - it.bw - 2), y: Math.min(Math.max(2, it.o.y - it.bh / 2), H - it.bh - 2), w: it.bw, h: it.bh, base: 0 }; b.seg = leader(it.o, b); return b; };
-  const pick = (it, others) => { let best = null, bc = Infinity; it.cands.forEach((b) => { const c = cost(it, b, others); if (c < bc) { bc = c; best = b; } }); return best || fallback(it); };
+  const pick = (it, others) => { let best = null, bc = Infinity; for (const b of it.cands) { if (short && b.base >= bc) break; const c = cost(it, b, others); if (c < bc) { bc = c; best = b; } } return best || fallback(it); };
   // greedy placement in a given order, then rounds of re-placing each note against all the others until nothing improves
   const solve = (order) => {
     const done = [];
@@ -241,6 +290,28 @@ const yfMapLabels = (svg, pts, W, H) => {
         if (nb !== it.box && cost(it, nb, others) < cost(it, it.box, others) - 1) { it.box = nb; moved = true; }
       });
       if (!moved) break;
+    }
+    // moving one note at a time can get stuck with a clash: take a clashing note out together with the notes around it and
+    // put them back in turn, the clashing one first; keep the result when the group as a whole costs less
+    const sum = () => { let c = 0; order.forEach((it, i) => { c += it.box.base + pairs(it, order.slice(i + 1)); }); return c; };
+    const pairs = (it, others) => cost(it, it.box, others) - it.box.base;
+    // full notes: only when two of them still overlap, and then an overlap weighs as much as between short notes
+    const clash = !short && order.some((it, i) => order.slice(i + 1).some((q) => ovl(it.box, q.box) > 0));
+    if (clash) noteW = 40000;
+    if (short || clash) for (let round = 0; round < 3; round++) {
+      const bad = order.filter((it) => pairs(it, order.filter((q) => q !== it)) > 0);
+      if (!bad.length) break;
+      let better = false;
+      bad.forEach((it) => {
+        if (pairs(it, order.filter((q) => q !== it)) === 0) return;
+        const before = sum(), old = order.map((q) => q.box);
+        const grp = order.filter((q) => q !== it).sort((p, q) => Math.hypot(p.o.x - it.o.x, p.o.y - it.o.y) - Math.hypot(q.o.x - it.o.x, q.o.y - it.o.y)).slice(0, 5);
+        const kept = order.filter((q) => q !== it && !grp.includes(q));
+        [it, ...grp].forEach((q) => { q.box = pick(q, kept); kept.push(q); });
+        [it, ...grp].forEach((q) => { q.box = pick(q, order.filter((s) => s !== q)); });
+        if (sum() < before - 1) better = true; else order.forEach((q, i) => { q.box = old[i]; });
+      });
+      if (!better) break;
     }
     // total: each note's own cost plus each pair counted once
     let total = 0;
@@ -257,8 +328,11 @@ const yfMapLabels = (svg, pts, W, H) => {
     it.g.attr('transform', `translate(${best.x},${best.y})`);
     // leader line from the marker to the nearest point of the box
     const [[x1, y1], [nx, ny]] = best.seg;
-    if (Math.hypot(nx - x1, ny - y1) > 9) lines.append('line').attr('x1', x1).attr('y1', y1).attr('x2', nx).attr('y2', ny)
-      .style('stroke', it.o.col).style('stroke-width', 1).style('opacity', 0.8);
+    const ln = Math.hypot(nx - x1, ny - y1) > 9 ? lines.append('line').attr('x1', x1).attr('y1', y1).attr('x2', nx).attr('y2', ny)
+      .style('stroke', it.o.col).style('stroke-width', 1).style('opacity', 0.8) : null;
+    // the note under the pointer and its line stand out, so the marker it belongs to is easy to find
+    if (short) it.g.on('pointerenter.line', () => { it.rect.style('stroke-width', 2); if (ln) ln.style('stroke-width', 2.2).style('opacity', 1); })
+      .on('pointerleave.line', () => { it.rect.style('stroke-width', it.o.sel ? 1.8 : 1); if (ln) ln.style('stroke-width', 1).style('opacity', 0.8); });
   });
 };
 
@@ -317,9 +391,22 @@ dash.draw('map-chart', {
       }
       g.on('click', (ev) => { ev.stopPropagation(); yfMapPick(p.id); })
         .on('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); yfMapPick(p.id); } });
-      pts.push({ p, x: m.t.applyX(px), y: m.t.applyY(py), col, sel });
+      pts.push({ p, g, x: m.t.applyX(px), y: m.t.applyY(py), col, sel });
     });
-    yfMapLabels(svg, pts, W, H);
+    // what the short notes leave out, in a note beside the pointer's marker or note
+    const hover = (g, o) => g.on('pointermove.tip', (ev) => {
+      const p = o.p, add = (t, st) => { const d = m.tip.append('div').text(t); if (st) d.style('font-weight', 'var(--cds-font-weight-medium)'); return d; };
+      m.tip.style('display', null).html('');
+      add(p.name, true); add(window.yfFlag(p.country) + ' ' + p.stage); add(window.yfWho(p)).style('color', o.col); add(yfT('生産開始 ') + (p.prod_ym || '—'));
+      const els = String(p.el_tags || '').split('|').filter(Boolean); const nm = (es) => es.map((e) => (e === 'HRE' ? 'HRE' : yfMapElName[e] || e)).join(yfT('・')), sp = yfSplitStarts(p);
+      if (sp.length) sp.forEach(({ els: es, r }) => add((r.status === 'done' ? '◉ ' : '◎ ') + nm(es) + '　' + r.date_label)); // each group of elements with its own start
+      else if (els.length) add(nm(els));
+      const [x, y] = d3.pointer(ev, el), tw = m.tip.node().offsetWidth, th = m.tip.node().offsetHeight;
+      m.tip.style('left', Math.max(0, x + 16 + tw > el.clientWidth ? x - 16 - tw : x + 16) + 'px').style('top', Math.max(0, Math.min(y + 14, el.clientHeight - th)) + 'px');
+    }).on('pointerleave.tip', () => m.tip.style('display', 'none'));
+    m.tip.style('display', 'none');
+    pts.forEach((o) => hover(o.g, o));
+    yfMapLabels(svg, pts, W, H, hover);
     if (!m.zoom) {
       m.zoom = d3.zoom().scaleExtent([1, 12]).on('zoom', (ev) => { m.t = ev.transform; dash.draw('map-chart'); });
       svg.call(m.zoom);

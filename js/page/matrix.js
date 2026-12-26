@@ -108,11 +108,10 @@ const yfMXByProcess = (tb, P, caps) => {
     const tr = tb.insertRow(), c0 = tr.insertCell(); c0.className = 'yf-mx-name yf-mx-proc';
     const h = document.createElement('b'); h.textContent = yfT(proc);
     c0.append(h, yfMXSmall(yfTf('{n}案件', { n: new Set(its.map((x) => x.p.id)).size })));
-    // what the element columns cannot show: whole-project figures of projects that also have figures by element, and projects without an element
-    its.forEach(({ p, tags, caps: cs }) => {
+    // what the element columns cannot show: projects without an element (whole-project figures are on 拠点別 and the map card)
+    its.forEach(({ p, tags }) => {
       const nm = yfMXShort(p);
       if (!tags.length) { const d = document.createElement('div'); d.className = 'yf-mx-it spec'; d.append(yfMXNameBtn(p, nm), yfMXSmall(yfT('対象の元素は未定')), yfMXSmall(p.prod_ym || '—', 'start', p.prod_note)); c0.appendChild(d); }
-      if (cs.some((r) => !window.yfCapIsAgg(r))) cs.filter(window.yfCapIsAgg).forEach((r) => c0.appendChild(yfMXSmall(nm + '｜' + yfT(r.element) + '：' + window.yfCapText(r), 'cap', r.basis + '（' + r.source + '）')));
     });
     yfMXEls.forEach((e) => {
       const td = tr.insertCell(); td.className = 'yf-mx-c';
@@ -140,7 +139,7 @@ const yfMXByProcess = (tb, P, caps) => {
   });
 };
 // a project's name without its bracketed part, for the narrow cells
-const yfMXShort = (p) => p.name.replace(/\s*[（(].*?[）)]/g, '');
+const yfMXShort = window.yfShortName;
 dash.draw('mx-table', (wrap) => {
   const P = dash.data('jp_projects'), C = dash.data('capacity'), LE = dash.data('lynas_events');
   wrap.classList.remove('dash-skeleton');
