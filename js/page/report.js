@@ -42,7 +42,7 @@ window.yfEmbeds = {
   fig9: { tab: 'decouple', hide: yfDCHide, prep: yfPrepFC(false) },
 };
 
-// projects on the dashboard that the report does not cover: its text counts thirteen projects (「13案件」), so its figures leave these out.
+// projects on the dashboard that the report does not cover: its text counts fourteen projects (「14案件」), so its figures leave these out.
 // (Energy Fuels is left out of figures 2-5 by その他海外 being off; the forecast includes it, as the text of 4.2 says)
 const yfReportSkip = ['copi'];
 const yfDropSkipped = () => [['jp_projects', 'id'], ['jp_events', 'project'], ['capacity', 'project']].forEach(([id, key]) => {

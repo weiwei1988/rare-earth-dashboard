@@ -25,7 +25,7 @@ window.yfParseDate = (s) => {
 window.yfTLKind = (r) => (r.milestone !== 'production' ? 'other' : r.status === 'done' ? 'prod' : r.status === 'speculative' ? 'prodspec' : 'prodplan');
 // uncertain projects that are not in the supply forecast: listed together after 日本国内 and before その他海外, in this order, inside a bracket with a note
 // (the timeline's 拠点別 lanes and the table of 元素ごとの案件)
-window.yfNoFC = ['ucore', 'phoenix', 'minamitorishima'];
+window.yfNoFC = ['ucore', 'phoenix', 'reelement', 'minamitorishima'];
 window.yfNoFCNote = yfT('不確実性が高いため、供給予測に含めていない案件');
 const yfIsOth = (r) => r.group === 'その他海外';
 window.yfTLItems = () => {
@@ -191,36 +191,72 @@ dash.draw('tl-chart', {
       });
       return { out, rows: Math.max(1, ends.length) };
     };
+    // 工程別 puts many projects in one lane, so its flags stand beside their marker instead of above the lane: to the right, or to the
+    // left where the right edge is too near, on as many lines as the room needs. A marker and its flags are one block; blocks that
+    // would touch go on the next free level, and the small ● fill what is left. No leader lines are needed.
+    const beside = s.group === 'process', gapF = 13, gapB = 12;
+    const wrapFlags = (els, room) => {
+      const lines = [];
+      els.forEach((e) => { const w = measureFlag(e), l = lines[lines.length - 1]; if (l && l.w + 2 + w <= room) { l.els.push(e); l.w += 2 + w; } else lines.push({ els: [e], w }); });
+      return lines;
+    };
+    const placeBeside = (ln, xf) => {
+      const lv = new Map(), side = new Map(), taken = []; // taken[k] = blocks [from, to] and ● [x] of a level
+      const free = (k, a, b) => !(taken[k] || []).some((q) => (q.length === 2 ? a < q[1] + gapB && q[0] < b + gapB : false));
+      let prodLv = 0;
+      ln.items.filter((i) => i.r.milestone === 'production').sort((a, b) => a.d - b.d).forEach((it) => {
+        const px = xf(it.d), end = it.e && it.e > it.d ? Math.max(px, xf(it.e)) : px, els = yfEls(it.r.elements);
+        let a = px - 9, b = Math.max(px + 9, end), n = 1;
+        if (els.length && px >= labelW + 4 && px <= W - 2) {
+          const from = Math.max(px + gapF, end + 4), R = wrapFlags(els, W - 4 - from), Lf = wrapFlags(els, px - gapF - labelW - 6);
+          const ok = (ls, room) => ls.every((l) => l.w <= room);
+          const right = ok(R, W - 4 - from) && (R.length <= Lf.length || !ok(Lf, px - gapF - labelW - 6));
+          const lines = right ? R : Lf, w = Math.max(...lines.map((l) => l.w)); n = lines.length;
+          if (right) b = from + w; else a = px - gapF - w;
+          side.set(it.key, lines.map((l) => ({ els: l.els, fx: right ? from : px - gapF - l.w })));
+        }
+        let k = 0; while (d3.range(k, k + n).some((j) => !free(j, a, b))) k++;
+        d3.range(k, k + n).forEach((j) => (taken[j] ||= []).push([a, b]));
+        lv.set(it.key, k); prodLv = Math.max(prodLv, k + n);
+      });
+      ln.items.filter((i) => i.r.milestone !== 'production').sort((a, b) => a.d - b.d).forEach((it) => {
+        const px = xf(it.d), end = it.e && it.e > it.d ? Math.max(px, xf(it.e)) : px; let k = 0;
+        while (taken[k] && taken[k].some((q) => (q.length === 2 ? px - 7 < q[1] && q[0] < end + 7 : Math.abs(px - q[0]) < 6))) k++;
+        (taken[k] ||= []).push([px]); lv.set(it.key, k);
+      });
+      return { lv, side, levels: taken.length, prodLv };
+    };
     let y = top; const rows = [];
     let lastSec = null;
     lanes.forEach((ln) => {
       if (ln.sec !== lastSec) { rows.push({ type: 'sec', y, label: ln.sec }); y += secH; lastSec = ln.sec; }
       // same height for every lane, with room above the markers for the element flags
       // room above the markers for the element flags; 元素別 has no flags (the lane already says the element)
-      const ex = s.group === 'element' ? 0 : 16 + (placeFlags(ln, xPre).rows - 1) * flagRowH;
+      const bs = beside ? placeBeside(ln, xPre) : null;
+      const ex = s.group === 'element' || beside ? 0 : 16 + (placeFlags(ln, xPre).rows - 1) * flagRowH;
       // production markers (◉ / ◎) closer than a marker's width go on extra levels below, so none hides another;
       // the lane grows by one step per extra level.
-      const lv = new Map(), lastX = [];
-      ln.items.filter((i) => i.r.milestone === 'production').sort((a, b) => a.d - b.d).forEach((it) => {
+      const lv = bs ? bs.lv : new Map(), lastX = [], taken = [];
+      if (!bs) ln.items.filter((i) => i.r.milestone === 'production').sort((a, b) => a.d - b.d).forEach((it) => {
         const px = xPre(it.d); let k = 0;
         while (lastX[k] != null && px - lastX[k] < 19) k++;
         lastX[k] = px; lv.set(it.key, k);
       });
       // the other events (small ●) then take the highest level where they stay at least half in sight: 11px from a production
       // marker's centre, 6px from another ●. Without this, events close in time lay exactly on each other and could not be clicked.
-      const taken = [];
-      ln.items.forEach((it) => { if (lv.has(it.key)) (taken[lv.get(it.key)] ||= []).push([xPre(it.d), 11]); });
-      ln.items.filter((i) => i.r.milestone !== 'production').sort((a, b) => a.d - b.d).forEach((it) => {
+      if (!bs) ln.items.forEach((it) => { if (lv.has(it.key)) (taken[lv.get(it.key)] ||= []).push([xPre(it.d), 11]); });
+      if (!bs) ln.items.filter((i) => i.r.milestone !== 'production').sort((a, b) => a.d - b.d).forEach((it) => {
         const px = xPre(it.d); let k = 0;
         while (taken[k] && taken[k].some(([q, gap]) => Math.abs(px - q) < gap)) k++;
         (taken[k] ||= []).push([px, 6]); lv.set(it.key, k);
       });
       // levels → px below the first one: levels of small ● only sit closer together than levels with a ◉ / ◎
-      const rad = taken.map((_, k) => (k < lastX.length ? 9 : 5)), off = [0];
-      for (let k = 1; k < taken.length; k++) off[k] = off[k - 1] + (rad[k - 1] + rad[k] === 18 ? stepY : rad[k - 1] + rad[k] + 1);
+      const nLv = bs ? bs.levels : taken.length, nProd = bs ? bs.prodLv : lastX.length;
+      const rad = d3.range(nLv).map((k) => (k < nProd ? 9 : 5)), off = [0];
+      for (let k = 1; k < nLv; k++) off[k] = off[k - 1] + (rad[k - 1] + rad[k] === 18 ? stepY : rad[k - 1] + rad[k] + 1);
       lv.forEach((k, key) => lv.set(key, off[k]));
       const exB = off[off.length - 1];
-      rows.push({ type: 'lane', y, ln, ex, exB, lv }); y += laneH + ex + exB;
+      rows.push({ type: 'lane', y, ln, ex, exB, lv, side: bs && bs.side }); y += laneH + ex + exB;
     });
     const H = y + bottom;
     const svg = m.svg.attr('viewBox', `0 0 ${W} ${H}`).attr('height', H);
@@ -361,30 +397,37 @@ dash.draw('tl-chart', {
     })();
     // always-on element flags for production-start events (filled = started, outlined dashed = planned)
     const pf = svg.append('g').attr('clip-path', 'url(#yf-tl-clip)').style('pointer-events', 'none');
+    // a row of flags from fx: in each element's theme colour, filled tint + dot = started, dashed outline + ring = planned
+    const drawFlags = (g2, els, fx, fy, it) => {
+      const done = it.r.status === 'done', sel = s.sel === it.key;
+      els.forEach((e) => {
+        const ec = window.yfElColor(e), w = measureFlag(e);
+        g2.append('rect').attr('x', fx).attr('y', fy).attr('width', w).attr('height', 13).attr('rx', 6.5)
+          .style('fill', done ? `color-mix(in srgb, ${ec} 18%, var(--color-bg))` : 'var(--color-bg)').style('stroke', ec).style('stroke-width', sel ? 1.8 : 1)
+          .style('stroke-dasharray', done ? null : '2 1.5');
+        g2.append('circle').attr('cx', fx + 6).attr('cy', fy + 6.5).attr('r', done ? 2.8 : 2.2)
+          .style('fill', done ? ec : 'none').style('stroke', done ? null : ec).style('stroke-width', done ? null : 1.2);
+        g2.append('text').style('font-size', '10px').style('font-weight', 'var(--cds-font-weight-medium)').attr('x', fx + 11).attr('y', fy + 10).style('fill', 'var(--color-fg)').text(flagText(e));
+        fx += w + 2;
+      });
+    };
+    rows.filter((r) => r.type === 'lane' && r.side).forEach((r) => {
+      r.ln.items.filter((i) => r.side.has(i.key)).forEach((it) => {
+        const g2 = pf.append('g'), cy = r.y + r.ex + laneH / 2 + r.lv.get(it.key);
+        r.side.get(it.key).forEach((l, j) => drawFlags(g2, l.els, l.fx, cy - 6.5 + j * stepY, it));
+      });
+    });
     rows.filter((r) => r.type === 'lane' && r.ex).forEach((r) => {
       const cy = r.y + r.ex + laneH / 2;
       const maxK = Math.round((r.ex - 16) / flagRowH), placed = placeFlags(r.ln, x).out;
       r.ln.items.filter((i) => placed.has(i.key)).forEach((it) => {
-        const els = yfEls(it.r.elements), px = x(it.d), pl = placed.get(it.key), total = pl.total;
-        let fx = pl.fx;
+        const px = x(it.d), pl = placed.get(it.key), total = pl.total, fx = pl.fx;
         const fy = cy - 25 - Math.min(pl.k, maxK) * flagRowH;
         const g2 = pf.append('g');
-        const parts = els.map((e) => ({ t: g2.append('text').style('font-size', '10px').style('font-weight', 'var(--cds-font-weight-medium)').text(flagText(e)), e, w: measureFlag(e) }));
         // a marker on a lower level, or flags moved aside or up a row, get a leader line up to the flags
-        if (Math.abs(fx - (px - total / 2)) > 1 || pl.k > 0 || (r.lv.get(it.key) || 0) > 0) g2.insert('line', ':first-child').attr('x1', px).attr('x2', Math.min(Math.max(px, fx + 4), fx + total - 4)).attr('y1', cy + (r.lv.get(it.key) || 0) - 9).attr('y2', fy + 13)
+        if (Math.abs(fx - (px - total / 2)) > 1 || pl.k > 0 || (r.lv.get(it.key) || 0) > 0) g2.append('line').attr('x1', px).attr('x2', Math.min(Math.max(px, fx + 4), fx + total - 4)).attr('y1', cy + (r.lv.get(it.key) || 0) - 9).attr('y2', fy + 13)
           .style('stroke', 'var(--color-fg-muted)').style('stroke-width', 1);
-        const done = it.r.status === 'done', sel = s.sel === it.key;
-        parts.forEach((p) => {
-          // element flag in the element's theme colour: filled tint + dot = started, dashed outline + ring = planned
-          const ec = window.yfElColor(p.e);
-          g2.insert('rect', () => p.t.node()).attr('x', fx).attr('y', fy).attr('width', p.w).attr('height', 13).attr('rx', 6.5)
-            .style('fill', done ? `color-mix(in srgb, ${ec} 18%, var(--color-bg))` : 'var(--color-bg)').style('stroke', ec).style('stroke-width', sel ? 1.8 : 1)
-            .style('stroke-dasharray', done ? null : '2 1.5');
-          g2.insert('circle', () => p.t.node()).attr('cx', fx + 6).attr('cy', fy + 6.5).attr('r', done ? 2.8 : 2.2)
-            .style('fill', done ? ec : 'none').style('stroke', done ? null : ec).style('stroke-width', done ? null : 1.2);
-          p.t.attr('x', fx + 11).attr('y', fy + 10).style('fill', 'var(--color-fg)');
-          fx += p.w + 2;
-        });
+        drawFlags(g2, yfEls(it.r.elements), fx, fy, it);
       });
     });
     if (s.group !== 'element' && selPos && selPos.it.r.milestone !== 'production' && selPos.x > labelW && selPos.x < W) {

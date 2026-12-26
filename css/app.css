@@ -177,6 +177,7 @@
 .yf-cap-t td { padding: 3px 10px 3px 0; border-bottom: 1px solid var(--color-border-line); vertical-align: top; line-height: 1.6; }
 .yf-cap-t td.v { white-space: nowrap; text-align: right; font-variant-numeric: tabular-nums; font-weight: var(--cds-font-weight-medium); }
 .yf-cap-t td.b { color: var(--color-fg-muted); }
+.yf-cap-t .yf-flag[data-el="other"] { white-space: normal; max-width: 230px; } /* a combined figure lists its elements, so its label may take more lines */
 /* on a phone: flag, capacity and the part for Japan in one line, the basis below */
 @media (max-width: 700px) { .yf-cap-t tr { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; padding: 4px 0; border-bottom: 1px solid var(--color-border-line); } .yf-cap-t td { padding: 0; border: 0; } .yf-cap-t td.b { flex-basis: 100%; } .yf-cap-t td:empty { display: none; } }
 .yf-pcard .yf-flag { font-size: 11px; padding: 0 6px 0 5px; }

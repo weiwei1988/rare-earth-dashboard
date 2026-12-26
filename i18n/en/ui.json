@@ -41,7 +41,7 @@
 "生産開始見込があるが、契約前・技術的課題・投資の遅れなどで不確実性が高い": "Production start expected, but highly uncertain (no contract yet, technical hurdles, investment delays, etc.)",
 "その他イベント（契約・出資・建設・試運転）": "Other events (contracts, investment, construction, trial runs)",
 "期間（予定の幅）": "Period (planned range)",
-"生産開始の点の上は関連元素のフラグ（塗り＝実績、破線＝予定・目標・見込み、色は元素ごと、HRE＝重希土類全般）": "Above each production start are flags of the elements concerned (filled = actual, dashed = planned / target / expected; one colour per element; HRE = heavy rare earths in general)",
+"生産開始の点のそばは関連元素のフラグ（塗り＝実績、破線＝予定・目標・見込み、色は元素ごと、HRE＝重希土類全般）": "Next to each production start are flags of the elements concerned (filled = actual, dashed = planned / target / expected; one colour per element; HRE = heavy rare earths in general)",
 "タイムラインの拡大・縮小": "Zoom the timeline",
 "拡大": "Zoom in",
 "縮小": "Zoom out",
@@ -349,5 +349,6 @@
 "＝その工程・元素の開始時期（◉実績・◎予定や目標）": "= start of that step for that element (◉ actual, ◎ planned or target)",
 "＝公表値を確認できていない": "= no published figure found",
 "＝不確実性が高いため、供給予測に含めていない案件": "= highly uncertain: not in the supply forecast",
-"自社の鉱石から、Dy・Tbを約4%（希土類酸化物換算）含む中間品SEG+を生産・備蓄中。Dy・Tbの分離設備は試運転中で生産実績は未確認、採掘・選鉱段階の量は未公表（MP Materials製品ページ）": "MP produces and stockpiles SEG+, an intermediate from its own ore with about 4% Dy and Tb (of total rare earth oxides). The Dy and Tb separation circuit is being commissioned, with no confirmed output; amounts at the mining and beneficiation steps are not published (MP Materials product page)"
+"自社の鉱石から、Dy・Tbを約4%（希土類酸化物換算）含む中間品SEG+を生産・備蓄中。Dy・Tbの分離設備は試運転中で生産実績は未確認、採掘・選鉱段階の量は未公表（MP Materials製品ページ）": "MP produces and stockpiles SEG+, an intermediate from its own ore with about 4% Dy and Tb (of total rare earth oxides). The Dy and Tb separation circuit is being commissioned, with no confirmed output; amounts at the mining and beneficiation steps are not published (MP Materials product page)",
+"枠＝国・案件名・生産開始（案件が多いための省略表示。枠や印に乗せると段階・日本側の企業なども表示、拡大すると全項目）": "Box = country, project name, production start (shortened because there are many projects; point at a box or marker for the stage, the Japanese side and more, or zoom in for full boxes)"
 }

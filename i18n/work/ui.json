@@ -143,9 +143,9 @@
 "Period (planned range)",
 "期间（计划幅度）"
 ],
-"生産開始の点の上は関連元素のフラグ（塗り＝実績、破線＝予定・目標・見込み、色は元素ごと、HRE＝重希土類全般）": [
-"Above each production start are flags of the elements concerned (filled = actual, dashed = planned / target / expected; one colour per element; HRE = heavy rare earths in general)",
-"投产点上方为相关元素标签（实心＝实绩，虚线＝计划・目标・预计，颜色按元素区分，HRE＝重稀土整体）"
+"生産開始の点のそばは関連元素のフラグ（塗り＝実績、破線＝予定・目標・見込み、色は元素ごと、HRE＝重希土類全般）": [
+"Next to each production start are flags of the elements concerned (filled = actual, dashed = planned / target / expected; one colour per element; HRE = heavy rare earths in general)",
+"投产点旁边为相关元素标签（实心＝实绩，虚线＝计划・目标・预计，颜色按元素区分，HRE＝重稀土整体）"
 ],
 "タイムラインの拡大・縮小": [
 "Zoom the timeline",
@@ -1261,5 +1261,6 @@
 "＝その工程・元素の開始時期（◉実績・◎予定や目標）": ["= start of that step for that element (◉ actual, ◎ planned or target)", "＝该工序・元素的开始时间（◉实绩・◎计划或目标）"],
 "＝公表値を確認できていない": ["= no published figure found", "＝未能确认公布数值"],
 "＝不確実性が高いため、供給予測に含めていない案件": ["= highly uncertain: not in the supply forecast", "＝不确定性高、未纳入供应预测的项目"],
-"自社の鉱石から、Dy・Tbを約4%（希土類酸化物換算）含む中間品SEG+を生産・備蓄中。Dy・Tbの分離設備は試運転中で生産実績は未確認、採掘・選鉱段階の量は未公表（MP Materials製品ページ）": ["MP produces and stockpiles SEG+, an intermediate from its own ore with about 4% Dy and Tb (of total rare earth oxides). The Dy and Tb separation circuit is being commissioned, with no confirmed output; amounts at the mining and beneficiation steps are not published (MP Materials product page)", "用自有矿石生产并储备中间品SEG+，含约4%的Dy・Tb（按稀土氧化物计）。Dy・Tb分离设备正在试运行，尚未确认生产实绩；开采・选矿阶段的数量未公布（MP Materials产品页面）"]
+"自社の鉱石から、Dy・Tbを約4%（希土類酸化物換算）含む中間品SEG+を生産・備蓄中。Dy・Tbの分離設備は試運転中で生産実績は未確認、採掘・選鉱段階の量は未公表（MP Materials製品ページ）": ["MP produces and stockpiles SEG+, an intermediate from its own ore with about 4% Dy and Tb (of total rare earth oxides). The Dy and Tb separation circuit is being commissioned, with no confirmed output; amounts at the mining and beneficiation steps are not published (MP Materials product page)", "用自有矿石生产并储备中间品SEG+，含约4%的Dy・Tb（按稀土氧化物计）。Dy・Tb分离设备正在试运行，尚未确认生产实绩；开采・选矿阶段的数量未公布（MP Materials产品页面）"],
+"枠＝国・案件名・生産開始（案件が多いための省略表示。枠や印に乗せると段階・日本側の企業なども表示、拡大すると全項目）": ["Box = country, project name, production start (shortened because there are many projects; point at a box or marker for the stage, the Japanese side and more, or zoom in for full boxes)", "方框＝国家・项目名称・投产（因项目较多而省略显示；指向方框或标记可查看阶段、日方企业等，放大后显示全部内容）"]
 }
