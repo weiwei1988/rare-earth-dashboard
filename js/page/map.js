@@ -169,7 +169,7 @@ const yfMapLabels = (svg, pts, W, H, hover) => {
       if (brief) {
         const nm = tx.append('tspan').style('fill', minor ? 'var(--color-fg-muted)' : null).text(t[0]);
         // a long name is cut with 「…」 (the whole name is in the note under the pointer)
-        let s = t[0]; while (s.length > 6 && nm.node().getComputedTextLength && nm.node().getComputedTextLength() > 176) { s = s.slice(0, -1).trimEnd(); nm.text(s + '…'); }
+        let s = t[0]; while (s.length > 6 && nm.node().getComputedTextLength && nm.node().getComputedTextLength() > (W < 900 ? 125 : 176)) { s = s.slice(0, -1).trimEnd(); nm.text(s + '…'); }
         if (t[1]) tx.append('tspan').attr('dx', 6).style('fill', 'var(--color-fg-muted)').style('font-weight', 'normal').text(t[1]);
       } else if (Array.isArray(t)) { // country・stage, then who is behind it in the group's colour (like the timeline's group tags)
         tx.append('tspan').text(t[0]);
@@ -235,9 +235,12 @@ const yfMapLabels = (svg, pts, W, H, hover) => {
     radii.forEach((r, ri) => {
       for (let a = 0; a < 24; a++) {
         const th = a / 24 * Math.PI * 2, cx = it.o.x + Math.cos(th) * r, cy = it.o.y + Math.sin(th) * r;
-        const x = Math.cos(th) > 0.3 ? cx : Math.cos(th) < -0.3 ? cx - it.bw : cx - it.bw / 2;
+        const side = Math.cos(th) > 0.3 ? 0 : Math.cos(th) < -0.3 ? 1 : 0.5;
         const y = Math.sin(th) > 0.3 ? cy : Math.sin(th) < -0.3 ? cy - it.bh : cy - it.bh / 2;
-        if (x < 2 || y < 2 || x + it.bw > W - 2 || y + it.bh > H - 2) continue;
+        // straight above or below its marker a short note may also stand shifted sideways: more ways round the others
+        (short && side === 0.5 ? [0.5, 0.15, 0.85] : [side]).forEach((sh) => {
+        const x = cx - it.bw * sh;
+        if (x < 2 || y < 2 || x + it.bw > W - 2 || y + it.bh > H - 2) return;
         const b = { x, y, w: it.bw, h: it.bh };
         b.seg = leader(it.o, b); b.base = short ? r * 3 + r * r / 12 : ri * 60 + r * 1.2; // short notes fit near their markers, so long lines cost much more
         // fixed costs: zoom buttons and markers under the box, other markers next to the box or on its line
@@ -248,27 +251,32 @@ const yfMapLabels = (svg, pts, W, H, hover) => {
           if (segDist(b.seg[0], b.seg[1], [q.x, q.y]) < 9) b.base += 900;
         });
         it.cands.push(b);
+        });
       }
     });
   });
+  // cheapest first, so pick() can stop as soon as a spot's fixed cost alone is above the best total
+  if (short) items.forEach((it) => it.cands.sort((a, b) => a.base - b.base));
   // cost of putting `it` at box b, given where the other notes are now. A leader line running through another note
   // (either way round) is the worst after notes overlapping each other, so a line never reads as pointing at the wrong note.
-  const lineW = narrow ? 4000 : 9000;
+  // The farthest spot of a short note costs about 11,000 by its distance alone, so its clashes must cost more than that:
+  // otherwise two notes on top of each other are cheaper than one long line.
+  const lineW = narrow ? 4000 : short ? 25000 : 9000, noteW = short ? 40000 : 5000, crossW = short ? 5000 : 1500;
   const cost = (it, b, others) => {
     let c = b.base;
     others.forEach((q) => {
       const ob = q.box;
-      if (hit(b, ob)) c += 5000 + ovl(b, ob) * 4;
+      if (hit(b, ob)) c += noteW + ovl(b, ob) * 4;
       // a line through another note weighs more than two notes touching on wide maps; on narrow maps (one-line notes,
       // little room) notes overlapping each other is the worse of the two, so the line weighs less there
       if (segBox(b.seg[0], b.seg[1], ob)) c += lineW;
       if (segBox(ob.seg[0], ob.seg[1], b)) c += lineW;
-      if (cross(b.seg[0], b.seg[1], ob.seg[0], ob.seg[1])) c += 1500;
+      if (cross(b.seg[0], b.seg[1], ob.seg[0], ob.seg[1])) c += crossW;
     });
     return c;
   };
   const fallback = (it) => { const b = { x: Math.min(Math.max(2, it.o.x + 12), W - it.bw - 2), y: Math.min(Math.max(2, it.o.y - it.bh / 2), H - it.bh - 2), w: it.bw, h: it.bh, base: 0 }; b.seg = leader(it.o, b); return b; };
-  const pick = (it, others) => { let best = null, bc = Infinity; it.cands.forEach((b) => { const c = cost(it, b, others); if (c < bc) { bc = c; best = b; } }); return best || fallback(it); };
+  const pick = (it, others) => { let best = null, bc = Infinity; for (const b of it.cands) { if (short && b.base >= bc) break; const c = cost(it, b, others); if (c < bc) { bc = c; best = b; } } return best || fallback(it); };
   // greedy placement in a given order, then rounds of re-placing each note against all the others until nothing improves
   const solve = (order) => {
     const done = [];
@@ -281,6 +289,25 @@ const yfMapLabels = (svg, pts, W, H, hover) => {
         if (nb !== it.box && cost(it, nb, others) < cost(it, it.box, others) - 1) { it.box = nb; moved = true; }
       });
       if (!moved) break;
+    }
+    // moving one note at a time can get stuck with a clash: take a clashing note out together with the notes around it and
+    // put them back in turn, the clashing one first; keep the result when the group as a whole costs less
+    const sum = () => { let c = 0; order.forEach((it, i) => { c += it.box.base + pairs(it, order.slice(i + 1)); }); return c; };
+    const pairs = (it, others) => cost(it, it.box, others) - it.box.base;
+    if (short) for (let round = 0; round < 3; round++) {
+      const bad = order.filter((it) => pairs(it, order.filter((q) => q !== it)) > 0);
+      if (!bad.length) break;
+      let better = false;
+      bad.forEach((it) => {
+        if (pairs(it, order.filter((q) => q !== it)) === 0) return;
+        const before = sum(), old = order.map((q) => q.box);
+        const grp = order.filter((q) => q !== it).sort((p, q) => Math.hypot(p.o.x - it.o.x, p.o.y - it.o.y) - Math.hypot(q.o.x - it.o.x, q.o.y - it.o.y)).slice(0, 5);
+        const kept = order.filter((q) => q !== it && !grp.includes(q));
+        [it, ...grp].forEach((q) => { q.box = pick(q, kept); kept.push(q); });
+        [it, ...grp].forEach((q) => { q.box = pick(q, order.filter((s) => s !== q)); });
+        if (sum() < before - 1) better = true; else order.forEach((q, i) => { q.box = old[i]; });
+      });
+      if (!better) break;
     }
     // total: each note's own cost plus each pair counted once
     let total = 0;
