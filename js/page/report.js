@@ -28,7 +28,7 @@ const yfPrepProj = () => {
 const yfPrepMap = () => { yfPrepProj(); if (window.yfMapReset) window.yfMapReset(); };
 // the figures show no filter buttons (期間・並べ方・区分・元素など): the report shows each figure in the one state it describes
 const yfFCKeep = ['#fc-share'];
-const yfDCHide = ['#decouple > .yf-eyebrow', '#decouple > h1', '#decouple > .yf-bar'];
+const yfDCHide = ['#decouple > .yf-eyebrow', '#decouple > h1', '#decouple > .yf-bar', '#mx-years-box'];
 window.yfEmbeds = {
   fig2: { tab: 'timeline', keep: ['#timeline .yf-panel:has(#tl-chart)'], prep: yfPrepTL },
   // the list without its heading and the detail box above it (a row click has nothing to show here)

@@ -159,7 +159,8 @@ const yfMapLabels = (svg, pts, W, H, hover) => {
     const brief = short && !o.sel, minor = brief && yfMapKind(p) === 'other';
     const rows = brief ? [[window.yfFlag(p.country) + ' ' + window.yfShortName(p), minor ? '' : yfShortStart(p)]] : narrow ? [p.name.replace(/[（(].*?[）)]/g, '') + '｜' + (yfShortStart(p) || '—')] : [p.name, [window.yfFlag(p.country) + ' ' + p.stage, window.yfWho(p)], yfT('生産開始 ') + (p.prod_ym || '—')];
     const g = boxes.append('g').style('cursor', 'pointer').on('click', (ev) => { ev.stopPropagation(); yfMapPick(p.id); });
-    const rect = g.append('rect').attr('rx', 3).style('fill', 'var(--color-bg)').style('fill-opacity', 0.94)
+    g.attr('class','yf-maplabel');
+    const rect = g.append('rect').attr('rx', 5).style('fill', 'var(--color-bg)').style('fill-opacity', 0.94)
       .style('stroke', o.sel ? 'var(--color-fg)' : o.col).style('stroke-width', o.sel ? 1.8 : 1);
     if (brief) hover(g, o);
     rows.forEach((t, r) => {
@@ -330,6 +331,16 @@ const yfMapLabels = (svg, pts, W, H, hover) => {
     const [[x1, y1], [nx, ny]] = best.seg;
     const ln = Math.hypot(nx - x1, ny - y1) > 9 ? lines.append('line').attr('x1', x1).attr('y1', y1).attr('x2', nx).attr('y2', ny)
       .style('stroke', it.o.col).style('stroke-width', 1).style('opacity', 0.8) : null;
+    // Keep the point, its leader and its label visually connected.
+    const emphasize = (active) => {
+      it.g.classed('yf-linked', active);
+      it.o.g.classed('yf-linked', active);
+      if (ln) ln.classed('yf-leader', active);
+    };
+    for (const node of [it.g, it.o.g]) {
+      node.on('pointerenter.link focus.link', () => emphasize(true))
+          .on('pointerleave.link blur.link', () => emphasize(false));
+    }
     // the note under the pointer and its line stand out, so the marker it belongs to is easy to find
     if (short) it.g.on('pointerenter.line', () => { it.rect.style('stroke-width', 2); if (ln) ln.style('stroke-width', 2.2).style('opacity', 1); })
       .on('pointerleave.line', () => { it.rect.style('stroke-width', it.o.sel ? 1.8 : 1); if (ln) ln.style('stroke-width', 1).style('opacity', 0.8); });
@@ -364,10 +375,16 @@ dash.draw('map-chart', {
     const path = d3.geoPath(proj);
     m.proj = proj; m.W = W; m.H = H;
     const root = svg.append('g').attr('transform', m.t);
-    root.append('rect').attr('x', -W * 4).attr('y', -H * 4).attr('width', W * 9).attr('height', H * 9).style('fill', 'var(--color-panel)');
-    root.append('g').selectAll('path').data(m.features).join('path').attr('d', path)
-      .style('fill', 'var(--color-bg)').style('stroke', 'var(--color-border-line)').style('stroke-width', 0.6 / m.t.k);
+    root.append('rect').attr('x', -W * 4).attr('y', -H * 4).attr('width', W * 9).attr('height', H * 9).style('fill', 'var(--map-sea)');
+    root.append('path').attr('d',path(d3.geoGraticule().step([20,20])()))
+      .attr('fill','none').attr('stroke','var(--map-grid)').attr('stroke-width',0.6/m.t.k);
     const vis = yfMapVisible();
+    // the countries of the projects shown (after the filters) are tinted; country names in jp_projects → names in the base map
+    const countries = { 'オーストラリア':'Australia','マレーシア':'Malaysia','米国':'United States of America','ブラジル':'Brazil','ベトナム':'Vietnam','フランス':'France','ナミビア':'Namibia','日本':'Japan','インド':'India','カザフスタン':'Kazakhstan','ラオス':'Laos','カンボジア':'Cambodia','アンゴラ':'Angola','カナダ':'Canada' };
+    const hosts = new Set(vis.flatMap(p => p.country.split('・').map(c => countries[c])));
+    root.append('g').selectAll('path').data(m.features).join('path').attr('d', path)
+      .style('fill', f => hosts.has(f.properties.name) ? 'var(--map-host)' : 'var(--map-land)')
+      .style('stroke', 'var(--map-coast)').style('stroke-width', 0.65 / m.t.k);
     const k = m.t.k, s = window.yfMap;
     const mk = root.append('g');
     const pts = [];
@@ -377,6 +394,7 @@ dash.draw('map-chart', {
       const g = mk.append('g').attr('transform', `translate(${px},${py})`).style('cursor', 'pointer').attr('tabindex', 0).attr('role', 'button').attr('aria-label', p.name);
       // ◉ production started, ◎ production start planned; otherwise small ● / ○ / dashed ○ by status
       const mkind = yfMapKind(p); // the same kinds as the 状態 filter
+      g.append('circle').attr('class','yf-halo').attr('r', 14/k).attr('fill',col).attr('opacity',sel ? .26 : .10);
       if (sel) g.append('circle').attr('r', 14 / k).style('fill', 'none').style('stroke', 'var(--color-fg)').style('stroke-width', 2 / k);
       if (mkind === 'prod' || mkind === 'prodplan' || mkind === 'prodspec') {
         g.append('circle').attr('r', 8.5 / k).style('fill', 'var(--color-bg)').style('stroke', col).style('stroke-width', 2.2 / k)

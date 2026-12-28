@@ -168,10 +168,32 @@ dash.draw('mx-table', (wrap) => {
     const n = (k) => has.filter((p) => ((own(p) || {}).kind || yfMXKind(p, e)) === k).length;
     const ct = document.createElement('small'); ct.textContent = yfTf('実績{a}・予定{b}・計画{c}', { a: n('done'), b: n('sched'), c: n('spec') });
     th.append(dot, nm, ct);
+    th.style.setProperty('--el',window.yfElColor(e));
+    const distribution = document.createElement('div');
+    distribution.className = 'yf-mx-dist';
+    distribution.setAttribute('aria-hidden','true');
+    for(const status of ['done','sched','spec']){
+      const segment = document.createElement('i');
+      segment.className = status;
+      segment.style.flexGrow = n(status);
+      distribution.appendChild(segment);
+    }
+    th.appendChild(distribution);
     if (e === 'HRE') th.title = yfT('重希土類（全般）：元素を特定しない重希土類');
     if (e === 'NdFeB') th.title = yfT('NdFeB磁石・合金（NdPr金属を含む）。酸化物のNdPrとは分けて数える');
     hr.appendChild(th);
   });
+  let currentColumn = -1;
+  const highlightColumn = (index) => {
+    if(currentColumn === index) return;
+    currentColumn = index;
+    for(const row of tbl.rows){
+      if(row.cells.length < 2) continue;
+      for(const cell of row.cells) cell.classList.toggle('yf-mx-col', index > 0 && cell.cellIndex === index);
+    }
+  };
+  tbl.onpointerover = event => highlightColumn(event.target.closest('td,th')?.cellIndex ?? -1);
+  tbl.onpointerleave = () => highlightColumn(-1);
   const tb = tbl.createTBody();
   if (byProc) { yfMXByProcess(tb, PS, caps); wrap.appendChild(tbl); return; }
   // the projects left out of the supply forecast come after 日本国内 and before その他海外, in a bracket with a note, as on the timeline
@@ -285,12 +307,43 @@ const yfMXTimeRows = () => {
       const fr = F.data.filter((x) => x.element === e);
       const withCN = fr.some((x) => x.cn > 0);
       const when = (sc) => { const y = yfMXYears.find((yy) => { const r = fr.find((x) => x.scenario === sc && x.year === String(yy)); return r && window.yfMet(r.total + (r.cn || 0), d); }); return y ? { y, h: null } : null; };
-      rows.push({ label: yfT(withCN ? '供給（中国産迂回分を含む）が需要の100%に届く' : '非中国の供給が需要の100%に届く'), short: yfT('需要100%'), k: 'dem', opt: when('楽観'), mid: when('基本'), pes: when('悲観') });
+      rows.push({ label: yfT(withCN ? '供給（中国産迂回分を含む）が需要の100%に届く' : '非中国の供給が需要の100%に届く'), short: yfT('需要100%'), k: 'dem', withCN, opt: when('楽観'), mid: when('基本'), pes: when('悲観') });
     }
     out.push({ e, dem: d, rows });
   });
   return out;
 };
+// 国内需要の100%に初めて届く年: the timeline's 需要の100% rows as a table (the same inputs and threshold)
+dash.draw('mx-years', (el) => {
+  const data = yfMXTimeRows(), note = document.getElementById('mx-years-note');
+  const t = d3.select(el).html('');
+  note.hidden = true;
+  if (!data) { t.append('tbody').append('tr').append('td').text(yfT('前提データを読み込めませんでした。')); return; }
+  const scs = [['opt', '楽観'], ['mid', '基本'], ['pes', '悲観']];
+  const hr = t.append('thead').append('tr');
+  hr.append('th').attr('scope', 'col').text(yfT('元素'));
+  scs.forEach(([k, l]) => hr.append('th').attr('scope', 'col').attr('class', k).text(yfT(l)));
+  const tb = t.append('tbody'), notes = new Set();
+  data.forEach((g) => {
+    const r = g.rows.find((x) => x.k === 'dem'), tr = tb.append('tr');
+    const th = tr.append('th').attr('scope', 'row');
+    th.append('i').attr('class', 'yf-eldot').attr('data-el', g.e);
+    th.append('b').text(g.e + (r && r.withCN ? '*' : ''));
+    th.append('small').text((yfShEls.find(([e]) => e === g.e) || ['', ''])[1].slice(g.e.length).replace(/[（）()]/g, '').trim());
+    if (r && r.withCN) notes.add('* ' + yfT('Yは中国産迂回輸入分を含む'));
+    scs.forEach(([k]) => {
+      const td = tr.append('td').attr('class', k);
+      if (!r) { td.text('—').attr('title', yfT('需要データなし')); return; }
+      td.attr('title', yfMXLabel(r[k]));
+      if (!r[k]) { td.append('span').attr('class', 'cov-below').text(yfT('未達')); notes.add(yfTf('未達＝{y}年までに国内需要の100%に届かない', { y: yfMXY1 })); return; }
+      td.append('strong').text(r[k].y);
+      const sc = td.append('span').attr('class', 'cov-scale').attr('aria-hidden', 'true'); // where the year falls in the forecast period
+      yfMXYears.forEach((y) => sc.append('i').classed('hit', y === r[k].y));
+    });
+  });
+  note.textContent = [...notes].join(' ／ ');
+  note.hidden = !notes.size;
+});
 // elements whose project rows are hidden (the −／＋ button at each element's name): all of them at first; the 需要の100% row always stays
 window.yfMXFold = new Set(yfMXTimeEls);
 const yfMXToggle = (e) => {

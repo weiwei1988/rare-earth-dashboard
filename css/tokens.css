@@ -39,6 +39,12 @@
   --cds-chart-grid: #ecebe6;
   --cds-chart-axis: #cfcbbd;
   --cds-chart-reference: #9a978f;
+  /* world map: sea, land, countries of the projects shown, coast lines, 20° grid */
+  --map-sea: #f3f1ea;
+  --map-land: #ffffff;
+  --map-host: #ccd6e3;
+  --map-coast: #c3bfb1;
+  --map-grid: #e0dccf;
   /* series colours, read by the runtime into dash.colors (order matters; fixed across all tabs) */
   --chart-1: #6a9bcc; /* Lynas */
   --chart-2: #d97757; /* JOGMEC・商社（海外）, Caremag */
@@ -131,6 +137,11 @@
     --cds-chart-grid: #3e3d39;
     --cds-chart-axis: #5a5952;
     --cds-chart-reference: #8a877f;
+    --map-sea: #2b2a27;
+    --map-land: #3d3c38;
+    --map-host: #55657a;
+    --map-coast: #6a6860;
+    --map-grid: #3b3a36;
     --fc-rockingham: #3fa89e;
     --fc-longonjo: #d9b040;
     --fc-northstanmore: #7f92dc;
@@ -177,6 +188,11 @@
   --cds-chart-grid: #3e3d39;
   --cds-chart-axis: #5a5952;
   --cds-chart-reference: #8a877f;
+  --map-sea: #2b2a27;
+  --map-land: #3d3c38;
+  --map-host: #55657a;
+  --map-coast: #6a6860;
+  --map-grid: #3b3a36;
   --fc-rockingham: #3fa89e;
   --fc-longonjo: #d9b040;
   --fc-northstanmore: #7f92dc;

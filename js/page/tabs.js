@@ -81,6 +81,9 @@ window.yfShowTab = (name) => {
   if (!found) name = 'report';
   secs.forEach((s) => { s.hidden = s.dataset.tab !== name; });
   document.querySelectorAll('.yf [data-tab-btn]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tabBtn === name)));
+  // the row of tabs scrolls sideways on narrow screens: keep the open one in view
+  const on = document.querySelector('.yf-tabs [aria-selected="true"]'), bar = on && on.parentElement;
+  if (bar) bar.scrollLeft = on.offsetLeft - bar.offsetLeft - (bar.clientWidth - on.offsetWidth) / 2;
   window.yfTabs.current = name;
   dash.setLink(name);
 };
@@ -89,7 +92,7 @@ document.querySelectorAll('.yf [data-tab-btn]').forEach((b) => {
 });
 (() => {
   const h = (location.hash || '').replace('#', '');
-  if (['report', 'timeline', 'elements', 'map', 'forecast', 'decouple'].includes(h)) window.yfShowTab(h);
+  if (['report', 'timeline', 'elements', 'map', 'forecast', 'decouple', 'progress', 'inventory', 'routes'].includes(h)) window.yfShowTab(h);
 })();
 window.addEventListener('beforeprint', () => {
   document.querySelectorAll('.yf section[data-tab]').forEach((s) => { s.hidden = false; });
