@@ -125,7 +125,7 @@
     metrics(el,[
       [T('最低必要在庫','Minimum stock required','最低必要库存'),tons(required),months(required)+(peak?' · '+peak+T('年末に最大',' (peak at year-end)','年末达到峰值'):''),'key'],
       [T('仮の初期在庫','Assumed starting stock','假设的期初库存'),tons(initial),months(initial)],
-      [T('最初の供給不足','First shortfall','首次短缺'),first||T('期間内なし','None','期间内无'),T('年間需要','Annual demand','年需求')+' '+tons(d),first?'warn':''],
+      [T('最初の供給不足','First shortfall','首次短缺'),first||T('期間内なし','None','期间内无'),(s.cut?T('削減後の年間需要','Annual demand after the reduction','削减后的年需求'):T('年間需要','Annual demand','年需求'))+' '+tons(demand),first?'warn':''],
       [T('累積未充足量','Cumulative unmet demand','累计未满足需求'),tons(totalLoss),s.year+' – '+years.at(-1),totalLoss?'warn':'']
     ]);
     const step=s.step, count=years.length*12;

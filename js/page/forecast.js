@@ -48,7 +48,7 @@ dash.calc('forecast', {
     return Object.values(out);
   },
 });
-window.yfFC = { el: 'all', spec: true, cn: true, demand: {} };
+window.yfFC = { el: 'all', spec: true, cn: true };
 const yfFCSc = '基本'; // the bars always show 基本; 悲観 and 楽観 are drawn as a range over them
 // same colours as the timeline and world map: Lynas = blue, JOGMEC・商社 projects (MP Materials, Caremag) = orange shades, other = grey
 // projects without a firm outlook: Lofdal and Carina take the fifth chart colour, Carina a lighter shade; Energy Fuels the colour
@@ -66,12 +66,20 @@ const yfFCSrc = [
   { k: 'other', label: yfT('その他の非中国産') },
 ];
 const yfFCSrcOn = () => yfFCSrc.filter((s2) => !s2.spec || window.yfFC.spec);
-const yfFCDemand = () => {
-  const s = window.yfFC;
-  if (s.demand[s.el] != null) return s.demand[s.el];
-  const dj = dash.data('demand_jp');
-  if (dj.status === 'ok') { const r = dj.data.find((x) => x.element === s.el); if (r) return Number(r.demand); }
+// Japan's demand by element: one setting for every view (the 全体 and per-element views here, 必要在庫分析 and 供給経路のボトルネック)
+window.yfShDem = window.yfShDem || {};
+const yfShDemand = (el) => {
+  if (Object.prototype.hasOwnProperty.call(window.yfShDem, el)) return window.yfShDem[el];
+  const d = dash.data('demand_jp');
+  if (d.status === 'ok') { const r = d.data.find((x) => x.element === el); if (r) return Number(r.demand); }
   return null;
+};
+const yfFCDemand = () => yfShDemand(window.yfFC.el);
+// an empty box goes back to the published figure
+const yfSetDemand = (el, text) => {
+  const v = text.trim();
+  if (v === '') delete window.yfShDem[el]; else window.yfShDem[el] = Math.max(0, Number(v)) || null;
+  ['fc-chart', 'fc-table-head', 'fc-table', 'fc-tornado', 'fc-cover', 'fc-share', 'fc-share-table', 'inventory', 'routes'].forEach((n) => dash.draw(n));
 };
 // totals of one element in one year for 悲観 / 基本 / 楽観 (drawn as a range line over each bar)
 const yfFCRange = (el, year) => {
@@ -376,10 +384,8 @@ document.querySelectorAll('[data-finc]').forEach((b) => b.addEventListener('clic
 }));
 window.yfFCSpecSync();
 document.querySelectorAll('#fc-demand').forEach((inp) => inp.addEventListener('input', () => {
-  const v = inp.value.trim();
-  window.yfFC.demand[window.yfFC.el] = v === '' ? null : Math.max(0, Number(v));
-  if (v === '') delete window.yfFC.demand[window.yfFC.el];
-  ['fc-chart', 'fc-table-head', 'fc-table', 'fc-tornado'].forEach((n) => dash.draw(n));
+  yfSetDemand(window.yfFC.el, inp.value);
+  document.querySelectorAll(`#fc-share-dem [data-dem="${window.yfFC.el}"]`).forEach((o) => { o.value = inp.value.trim() || (yfFCDemand() ?? ''); });
 }));
 dash.onData(() => {
   if (window.yfFC.inputInit) return;
@@ -392,13 +398,6 @@ dash.onData(() => {
 // ---- demand coverage by element (stacked % of Japan demand) ----
 // Gd is left out: no figure for Japan's demand could be found
 const yfShEls = [['Y', yfT('Y（イットリウム）')], ['Dy', yfT('Dy（ジスプロシウム）')], ['Tb', yfT('Tb（テルビウム）')], ['Sm', yfT('Sm（サマリウム）')], ['NdPr', yfT('NdPr（ネオジム・プラセオジム）')]];
-window.yfShDem = window.yfShDem || {};
-const yfShDemand = (el) => {
-  if (Object.prototype.hasOwnProperty.call(window.yfShDem, el)) return window.yfShDem[el];
-  const d = dash.data('demand_jp');
-  if (d.status === 'ok') { const r = d.data.find((x) => x.element === el); if (r) return Number(r.demand); }
-  return null;
-};
 dash.draw('fc-share', (el) => {
   const d = dash.data('forecast');
   if (d.status !== 'ok' || !Array.isArray(d.data)) {
@@ -570,11 +569,7 @@ dash.draw('fc-share', (el) => {
   });
   svg.append('text').attr('x', x(1) + 4).attr('y', narrow ? m.t - 14 : m.t - 1).style('fill', 'var(--color-bad)').style('font-size', '10px').text(yfT('需要100%'));
 });
-document.querySelectorAll('#fc-share-dem [data-dem]').forEach((inp) => inp.addEventListener('input', () => {
-  const v = inp.value.trim();
-  if (v === '') delete window.yfShDem[inp.dataset.dem]; else window.yfShDem[inp.dataset.dem] = Math.max(0, Number(v)) || null;
-  ['fc-cover', 'fc-share', 'fc-share-table', 'fc-tornado'].forEach((n) => dash.draw(n));
-}));
+document.querySelectorAll('#fc-share-dem [data-dem]').forEach((inp) => inp.addEventListener('input', () => yfSetDemand(inp.dataset.dem, inp.value)));
 dash.onData(() => {
   if (window.yfShInit) return;
   const d = dash.data('demand_jp');

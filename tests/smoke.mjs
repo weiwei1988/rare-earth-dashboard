@@ -63,6 +63,21 @@ try {
     expect('progress: start dates', String(await page.locator('.pr-box .pr-detail').count()), '35');
     await page.click('#progress-controls [data-value="1"]');
     expect('progress: capacity', String(await page.locator('.pr-box .pr-detail').count()), '47');
+    // a demand figure changed for one element reaches the added tabs, and the shortage card shows the reduced demand
+    const card = () => page.$eval('#inventory .an-cards > div:nth-child(3) small', (e) => e.textContent);
+    await page.click('[data-tab-btn="forecast"]');
+    await page.click('[data-fel="Y"]');
+    await page.fill('#fc-demand', '2800');
+    await page.click('[data-tab-btn="inventory"]');
+    await page.waitForTimeout(300);
+    expect('inventory with a changed demand', await figures('inventory'), '10,030 t / 1,867 t / 2027/10 / 8,163 t');
+    await page.locator('#inventory-sliders input').nth(1).fill('50');
+    expect('demand after a 50% reduction', await card(), '削減後の年間需要 1,400 t');
+    await page.locator('#inventory-sliders input').nth(1).fill('0');
+    await page.click('[data-tab-btn="forecast"]');
+    await page.fill('#fc-demand', '');
+    await page.click('[data-fel="all"]');
+    expect('demand box of the all-elements view', await page.inputValue('[data-dem="Y"]'), '1400');
     await page.click('[data-tab-btn="timeline"]');
     for (const r of ['all', '2019', '2025']) await page.click(`[data-range="${r}"]`);
     await page.close();
