@@ -48,11 +48,16 @@ try {
     const firstYears = await row('mx-years', 2);
     if (firstYears !== '2027 2028 2029') errors.push(`${scheme} mx-years Dy: ${firstYears}`);
     // fixed cases of the added tabs, with the forecast's settings untouched
-    const figures = (id) => page.$$eval(`#${id} .an-cards strong`, (els) => els.map((e) => e.textContent).join(' / '));
+    const figures = (id) => page.$$eval(`#${id} .an-cards:not(.an-cuts) strong`, (els) => els.map((e) => e.textContent).join(' / '));
     const expect = (what, got, want) => { if (got !== want) errors.push(`${scheme} ${what}: ${got} (expected ${want})`); };
     await page.click('[data-tab-btn="inventory"]');
     await page.waitForTimeout(300);
     expect('inventory', await figures('inventory'), '2,299 t / 933 t / 2027/12 / 1,366 t');
+    const cuts = () => page.$$eval('#inventory .an-cuts strong', (els) => els.map((e) => e.textContent).join(' / '));
+    expect('demand reduction needed for Y', await cuts(), '32% / 1,400 t / 952 t / 2029年末');
+    await page.click('#inventory-controls [data-value="Dy"]');
+    expect('demand reduction needed for Dy', await cuts(), '削減不要 / 109 t / 109 t / —');
+    await page.click('#inventory-controls [data-value="Y"]');
     await page.click('[data-tab-btn="routes"]');
     await page.waitForTimeout(300);
     expect('routes', await figures('routes'), '8,588 t / 132% / 0 t / 31 t');

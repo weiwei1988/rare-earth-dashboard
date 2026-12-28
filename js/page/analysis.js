@@ -85,6 +85,7 @@
       const c=add(cards,'div','yf-panel '+(tone||''));
       add(c,'div','',title);add(c,'strong','',value);add(c,'small','',note);
     }
+    return cards;
   }
   function table(el,heads,body){
     const table=add(add(el,'div','yf-tablewrap an-table'),'table','yf-table');
@@ -95,6 +96,21 @@
       const tr=tb.insertRow();
       values.forEach((v,i)=>add(tr,i?'td':'th','',v));
     }
+  }
+  // The smallest cut in demand that keeps stock from running out from s.year to the last year, for one element under the
+  // chosen conditions. Supply is even within a year, so stock is tightest at a year-end: demand may not exceed
+  // (starting stock + supply so far) / years elapsed at any of them. The rate is rounded up to a whole % so that it is enough.
+  function cutNeeded(e,s){
+    const d=yfShDemand(e);
+    if(!d)return null;
+    const rows=yfFCAssump(dash.data('forecast_assumptions').data).filter(a=>a.element===e&&a.scenario===s.scenario&&(s.spec||!a.spec));
+    let have=d*s.months/12,most=Infinity,year=null;
+    yfFCYears.filter(y=>y>=s.year).forEach((y,i)=>{
+      have+=rows.reduce((v,a)=>v+yfFCVolume(a,y)*(yfFCIsCN(a.source)?(s.cn?s.rate/100:0):1),0);
+      if(have/(i+1)<most-1e-9){most=have/(i+1);year=y}
+    });
+    const rate=Math.min(100,Math.max(0,Math.ceil((1-most/d)*100-1e-9)));
+    return {d,rate,left:d*(1-rate/100),year};
   }
   function inventory(el,s,d,rows){
     const years=yfFCYears.filter(y=>y>=s.year), demand=d*(1-s.cut/100), initial=d*s.months/12;
@@ -128,6 +144,13 @@
       [T('最初の供給不足','First shortfall','首次短缺'),first||T('期間内なし','None','期间内无'),(s.cut?T('削減後の年間需要','Annual demand after the reduction','削减后的年需求'):T('年間需要','Annual demand','年需求'))+' '+tons(demand),first?'warn':''],
       [T('累積未充足量','Cumulative unmet demand','累计未满足需求'),tons(totalLoss),s.year+' – '+years.at(-1),totalLoss?'warn':'']
     ]);
+    const c=cutNeeded(s.e,s);
+    metrics(el,[
+      [T('必要な削減率','Reduction needed','所需削减率'),c.rate?c.rate+'%':T('削減不要','None needed','无需削减'),T('期間内に供給不足を出さない最小の率','Smallest cut that avoids a shortage in the period','期间内不出现供应短缺的最小削减率'),c.rate?'warn':''],
+      [T('年間実需','Actual annual demand','年实际需求'),tons(c.d),T('削減前','Before the reduction','削减前')],
+      [T('削減後の年間需要','Annual demand after the reduction','削减后的年需求'),tons(c.left),c.rate?T('必要な削減率を当てはめた場合','With the reduction needed applied','按所需削减率计算'):T('削減なし','No reduction','不削减')],
+      [T('最も厳しい時点','Tightest point','最紧张的时点'),c.rate?T(c.year+'年末','End of '+c.year,c.year+'年末'):'—',c.rate?T('必要な削減率を決める年末','The year-end that sets the reduction','决定所需削减率的年末'):T('期間内に不足なし','No shortage in the period','期间内无短缺')]
+    ]).classList.add('an-cuts');
     const step=s.step, count=years.length*12;
     const label=i=>step===12?String(s.year+i/12):Math.floor(s.year+i/12)+(step===3?' Q'+(i%12/3+1):'/'+String(i%12+1).padStart(2,'0'));
     const periods=d3.range(0,count,step);
