@@ -26,7 +26,7 @@ try {
     page.on('console', (m) => { if (m.type() === 'error') errors.push(`${scheme}: ${m.text()}`); });
     await page.goto(`http://localhost:${PORT}/`);
     await page.waitForSelector('#sources h2', { state: 'attached' }); // not shown on the report tab
-    for (const tab of ['report', 'timeline', 'elements', 'map', 'forecast', 'decouple']) {
+    for (const tab of ['report', 'timeline', 'map', 'elements', 'progress', 'forecast', 'decouple', 'inventory', 'routes']) {
       await page.click(`[data-tab-btn="${tab}"]`);
       await page.waitForTimeout(300);
       const empty = await page.$$eval(`section[data-tab="${tab}"] [data-draw]`, (els) => els.filter((e) => !e.closest('[hidden]') && e.classList.contains('dash-skeleton')).map((e) => e.id || e.dataset.draw));
@@ -37,6 +37,32 @@ try {
       await page.click(`[data-fel="${el}"]`);
       await page.waitForTimeout(100);
     }
+    // the two tables on 供給予測 and 脱中国化の達成見込み
+    const row = (id, n) => page.$eval(`[data-draw="${id}"] tbody tr:nth-child(${n})`, (tr) => Array.from(tr.querySelectorAll('td')).map((td) => td.textContent).join(' '));
+    await page.click('[data-tab-btn="forecast"]');
+    await page.waitForTimeout(300);
+    const cover = await row('fc-cover', 3);
+    if (cover !== '11% 23% 48% 74% 99.7% 121% 132%') errors.push(`${scheme} fc-cover Tb: ${cover}`);
+    await page.click('[data-tab-btn="decouple"]');
+    await page.waitForTimeout(300);
+    const firstYears = await row('mx-years', 2);
+    if (firstYears !== '2027 2028 2029') errors.push(`${scheme} mx-years Dy: ${firstYears}`);
+    // fixed cases of the added tabs, with the forecast's settings untouched
+    const figures = (id) => page.$$eval(`#${id} .an-cards strong`, (els) => els.map((e) => e.textContent).join(' / '));
+    const expect = (what, got, want) => { if (got !== want) errors.push(`${scheme} ${what}: ${got} (expected ${want})`); };
+    await page.click('[data-tab-btn="inventory"]');
+    await page.waitForTimeout(300);
+    expect('inventory', await figures('inventory'), '2,299 t / 933 t / 2027/12 / 1,366 t');
+    await page.click('[data-tab-btn="routes"]');
+    await page.waitForTimeout(300);
+    expect('routes', await figures('routes'), '8,588 t / 132% / 0 t / 31 t');
+    for (const r of ['TREI', 'Longonjo']) await page.click(`[data-route="${r}"]`);
+    expect('routes without TREI and Longonjo', await figures('routes'), '6,628 t / 102% / 0 t / 31 t');
+    await page.click('[data-tab-btn="progress"]');
+    await page.waitForTimeout(300);
+    expect('progress: start dates', String(await page.locator('.pr-box .pr-detail').count()), '35');
+    await page.click('#progress-controls [data-value="1"]');
+    expect('progress: capacity', String(await page.locator('.pr-box .pr-detail').count()), '47');
     await page.click('[data-tab-btn="timeline"]');
     for (const r of ['all', '2019', '2025']) await page.click(`[data-range="${r}"]`);
     await page.close();

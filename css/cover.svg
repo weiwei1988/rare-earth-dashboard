@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 240" fill="none">
+<defs>
+ <pattern id="mesh" width="52" height="30" patternUnits="userSpaceOnUse"><path d="M0 0L52 30M0 30L52 0M26 15V30M0 0V15M52 0V15" stroke="#8b9bb0" opacity=".22" stroke-width=".7"/></pattern>
+ <linearGradient id="a" x2=".2" y2="1"><stop stop-color="#e9eef4"/><stop offset=".42" stop-color="#93a5bb"/><stop offset="1" stop-color="#334155"/></linearGradient>
+ <linearGradient id="b" x2=".7" y2="1"><stop stop-color="#d3dce7"/><stop offset=".4" stop-color="#7d91aa"/><stop offset="1" stop-color="#2b3a50"/></linearGradient>
+ <linearGradient id="c" x2=".6" y2="1"><stop stop-color="#8497ae"/><stop offset=".52" stop-color="#44566e"/><stop offset="1" stop-color="#1f2a3a"/></linearGradient>
+ <linearGradient id="fade"><stop stop-color="white" stop-opacity="0"/><stop offset=".38" stop-color="white"/></linearGradient>
+ <mask id="edge"><rect width="620" height="240" fill="url(#fade)"/></mask>
+ <g id="ore" stroke="#f8fafc" stroke-linejoin="round" stroke-width=".65">
+ <path fill="url(#b)" d="M0 0L-39 52V165L0 193L39 165V52Z"/>
+ <path fill="url(#a)" d="M0 0L-16 67L-39 52Z"/>
+ <path fill="#efe6d6" d="M0 0L15 54L-16 67Z"/>
+ <path fill="#8a9db4" d="M0 0L39 52L15 54Z"/>
+ <path fill="url(#c)" d="M15 54L39 52V165L15 181Z"/>
+ <path fill="url(#a)" d="M-39 52L-16 67V181L-39 165Z"/>
+ <path fill="url(#b)" d="M-16 67L15 54V181L0 193L-16 181Z"/>
+ <path d="M-38 53L15 181L-16 67L39 165M0 0V193M-16 181L39 52" opacity=".36"/>
+ <path stroke-width="1.6" d="M-11 68V151M-29 63V125M11 60V106" opacity=".42"/>
+ </g>
+</defs>
+<g mask="url(#edge)">
+<rect width="620" height="240" fill="url(#mesh)"/>
+<g transform="translate(352 187) scale(1 .28)" stroke="#8b9bb0" opacity=".52">
+<circle r="210" stroke-dasharray="5 7"/><circle r="179"/><circle r="146"/><circle r="109" fill="#8ea3bb" fill-opacity=".14"/>
+</g>
+<use href="#ore" transform="translate(231 74) rotate(-32) scale(.84 .76)"/>
+<use href="#ore" transform="translate(463 45) rotate(28) scale(.78 .86)"/>
+<use href="#ore" transform="translate(347 13) rotate(-4) scale(1.24 1.04)"/>
+<use href="#ore" transform="translate(293 99) rotate(-14) scale(.79 .63)"/>
+<use href="#ore" transform="translate(412 99) rotate(16) scale(.83 .67)"/>
+<use href="#ore" transform="translate(477 134) rotate(43) scale(.55 .48)"/>
+<use href="#ore" transform="translate(230 136) rotate(-46) scale(.5 .51)"/>
+<g stroke="#8b9bb0" stroke-width=".9" opacity=".8">
+<path d="M292 129L217 54H152M399 155L479 75H541M332 59L301 28H265"/>
+<g fill="#d97757"><circle cx="292" cy="129" r="3"/><circle cx="399" cy="155" r="3"/><circle cx="332" cy="59" r="3"/></g>
+</g>
+<g font-family="monospace" font-size="15" fill="#8493a8"><text x="128" y="59">Dy</text><text x="550" y="80">Tb</text><text x="248" y="33">Y</text></g>
+</g></svg>

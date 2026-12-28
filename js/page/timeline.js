@@ -162,7 +162,7 @@ dash.draw('tl-chart', {
       tmp.remove();
       labelW = Math.min(Math.max(130, mx + 20), W * 0.45);
     }
-    const laneH = 26, secH = 24, top = 30, bottom = 26, stepY = 18;
+    const laneH = narrow ? 30 : 34, secH = 31, top = 34, bottom = 26, stepY = 18;
     // the x scale as it will be drawn (same zoom), to find production markers that would sit on top of each other
     const xPre = ((m.lastRange !== s.range || m.lastW !== W) ? d3.zoomIdentity : m.t)
       .rescaleX(d3.scaleUtc().domain(yfTLRanges[s.range].map(window.yfParseDate)).range([labelW + 8, W - 12]));
@@ -265,9 +265,19 @@ dash.draw('tl-chart', {
     if (m.lastRange !== s.range || m.lastW !== W) { m.t = d3.zoomIdentity; m.lastRange = s.range; m.lastW = W; }
     const x = m.t.rescaleX(x0);
     svg.append('defs').append('clipPath').attr('id', 'yf-tl-clip').append('rect').attr('x', labelW + 4).attr('y', 0).attr('width', W - labelW - 8).attr('height', H);
+    const guide = svg.append('rect').attr('width',W).attr('fill','var(--color-accent-soft)').attr('pointer-events','none').attr('visibility','hidden');
+    svg.on('pointermove.lane', event => {
+      const py = d3.pointer(event, svg.node())[1];
+      const row = rows.find(r => r.type === 'lane' && py >= r.y && py < r.y + laneH + r.ex + r.exB);
+      guide.attr('visibility',row ? 'visible':'hidden');
+      if (row) guide.attr('y',row.y).attr('height',laneH + row.ex + row.exB);
+    }).on('pointerleave.lane',()=>guide.attr('visibility','hidden'));
     // lane backgrounds and labels
     rows.forEach((r, i) => {
-      if (r.type === 'sec') { svg.append('text').attr('class', 'sec-label').attr('x', 4).attr('y', r.y + 16).text(r.label); svg.append('line').attr('x1', 0).attr('x2', W).attr('y1', r.y + 2).attr('y2', r.y + 2).style('stroke', 'var(--color-border-line)'); }
+      if (r.type === 'sec') {
+        svg.append('rect').attr('x',0).attr('y',r.y+2).attr('width',W).attr('height',secH-3).attr('rx',4).attr('fill','var(--color-accent-soft)');
+        svg.append('rect').attr('x',0).attr('y',r.y+5).attr('width',3).attr('height',secH-9).attr('fill','var(--color-accent)');
+        svg.append('text').attr('class', 'sec-label').attr('x', 9).attr('y', r.y + 21).text(r.label); svg.append('line').attr('x1', 0).attr('x2', W).attr('y1', r.y + 2).attr('y2', r.y + 2).style('stroke', 'var(--color-border-line)'); }
       if (r.type === 'lane') {
         svg.append('rect').attr('x', 0).attr('y', r.y).attr('width', W).attr('height', laneH + r.ex + r.exB).style('fill', i % 2 ? 'transparent' : 'var(--color-panel)').style('opacity', 0.6);
         if (narrow) {
@@ -330,10 +340,14 @@ dash.draw('tl-chart', {
     const grid = svg.append('g').attr('clip-path', 'url(#yf-tl-clip)');
     x.ticks(ticks).forEach((t) => grid.append('line').attr('x1', x(t)).attr('x2', x(t)).attr('y1', top).attr('y2', H - bottom).style('stroke', 'var(--cds-chart-grid)'));
     svg.append('g').attr('transform', `translate(0,${H - bottom + 4})`).call(d3.axisBottom(x).ticks(ticks).tickFormat(fmt).tickSize(0)).call((g) => g.select('.domain').remove());
+    svg.append('line').attr('x1',labelW).attr('x2',labelW).attr('y1',top).attr('y2',H-bottom).attr('stroke','var(--color-border-strong)').attr('pointer-events','none');
     const today = new Date();
+    const future = Math.min(W,Math.max(labelW+4,x(today)));
+    grid.append('rect').attr('x',future).attr('y',top).attr('width',W-future).attr('height',H-bottom-top)
+      .attr('fill','var(--color-accent)').attr('opacity',.047).attr('pointer-events','none');
     if (x(today) > labelW && x(today) < W) {
-      grid.append('line').attr('x1', x(today)).attr('x2', x(today)).attr('y1', top - 2).attr('y2', H - bottom).style('stroke', 'var(--cds-chart-reference)').style('stroke-dasharray', '4 3').style('stroke-width', 1.5);
-      const tt = grid.append('text').attr('x', x(today) + 4).attr('y', top + 10).style('fill', 'var(--cds-text-secondary)').style('font-size', 'var(--cds-font-size-caption)').text(yfT('今日'));
+      grid.append('line').attr('x1', x(today)).attr('x2', x(today)).attr('y1', top - 2).attr('y2', H - bottom).style('stroke', 'var(--color-accent)').style('stroke-dasharray', '5 3').style('stroke-width', 1.5);
+      const tt = grid.append('text').attr('class','yf-today').attr('x', x(today) + 4).attr('y', top + 20).style('fill', 'var(--color-accent)').style('font-size', 'var(--cds-font-size-caption)').text(yfT('今日'));
       // 「今日」 moves to the left of its line when it would sit on a section name (narrow screens put those across the chart)
       const hits = () => { const b = tt.node().getBBox(); return svg.selectAll('.sec-label').nodes().some((n) => { const o = n.getBBox(); return b.x < o.x + o.width && o.x < b.x + b.width && b.y < o.y + o.height && o.y < b.y + b.height; }); };
       if (tt.node().getBBox && hits()) { tt.attr('x', x(today) - 4).attr('text-anchor', 'end'); if (hits()) tt.attr('x', x(today) + 4).attr('text-anchor', 'start').attr('y', top - 16); }

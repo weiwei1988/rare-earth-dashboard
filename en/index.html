@@ -55,10 +55,13 @@
 <nav class="yf-tabs" role="tablist" aria-label="ページの切り替え">
 <button type="button" role="tab" data-tab-btn="report" aria-selected="true">全体報告書</button>
 <button type="button" role="tab" data-tab-btn="timeline" aria-selected="false">タイムライン</button>
-<button type="button" role="tab" data-tab-btn="elements" aria-selected="false">元素ごとの案件</button>
 <button type="button" role="tab" data-tab-btn="map" aria-selected="false">世界地図</button>
+<button type="button" role="tab" data-tab-btn="elements" aria-selected="false">元素ごとの案件</button>
+<button type="button" role="tab" data-tab-btn="progress" aria-selected="false">開発案件の計画と実績</button>
 <button type="button" role="tab" data-tab-btn="forecast" aria-selected="false">供給予測</button>
 <button type="button" role="tab" data-tab-btn="decouple" aria-selected="false">脱中国化の達成見込み</button>
+<button type="button" role="tab" data-tab-btn="inventory" aria-selected="false">必要在庫分析</button>
+<button type="button" role="tab" data-tab-btn="routes" aria-selected="false">供給経路のボトルネック</button>
 </nav>
 </header>
 <!-- report: from report/section.en.html. Text not under the MIT License: see report/LICENSE.md -->
@@ -273,7 +276,7 @@
 </div>
 <p class="yf-muted yf-othnote">その他海外＝日本企業の出資や、日本向けの購入契約が発表されていない海外案件（現在は米国Energy Fuelsの1件）。供給予測と脱中国化の達成見込みでは、日本向けの量を仮定した「見通し未確定の案件」として扱い、積み上げから外すこともできます。</p>
 <div class="yf-panel" style="padding:0;position:relative">
-<div class="yf-keys-in-wrap"><div class="yf-keys in" aria-hidden="true"><span><i class="f" data-draw="mk0"></i>Lynas</span><span><i class="f" data-draw="mk1"></i>JOGMEC・商社（海外）</span><span><i class="f" data-draw="mk2"></i>日本国内</span><span class="yf-key-oth"><i class="f" data-draw="mk3"></i>その他海外</span></div>
+<div class="yf-keys-in-wrap"><div class="yf-keys in" aria-hidden="true"><span><i class="f" data-draw="mk0"></i>Lynas</span><span><i class="f" data-draw="mk1"></i>JOGMEC・商社（海外）</span><span><i class="f" data-draw="mk2"></i>日本国内</span><span class="yf-key-oth"><i class="f" data-draw="mk3"></i>その他海外</span><span><i class="host"></i>表示対象の案件がある国</span></div>
 <div class="yf-keys in" aria-hidden="true"><span><svg class="gl" width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.6" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="8" cy="8" r="3.4" fill="currentColor"/></svg>生産開始（実績）</span><span><svg class="gl" width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.6" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="8" cy="8" r="3.1" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>生産開始の予定・目標</span><span><svg class="gl" width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="2.6 2"/><circle cx="8" cy="8" r="3.1" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="1.8 1.6"/></svg>生産開始見込があるが、契約前・技術的課題・投資の遅れなどで不確実性が高い</span><span><svg class="gl" width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="2.4 1.9"/></svg>探査・計画中など</span><span data-map-full>枠＝案件名・国／段階・生産開始</span><span data-map-short hidden>枠＝国・案件名・生産開始（案件が多いための省略表示。「一部」は元素によって時期が異なる案件。枠や印に乗せると段階・日本側の企業なども表示、拡大すると全項目）</span><span>元素フラグ（色は元素ごと、例）：<span class="yf-flag" data-el="Dy">Dy</span> 生産中・実績あり　<span class="yf-flag sched" data-el="Dy">Dy</span> 生産開始の予定・目標あり　<span class="yf-flag spec" data-el="Dy">Dy</span> 計画段階（契約前・技術的課題あり）</span></div>
 </div>
 <div class="yf-zoom" role="group" aria-label="地図の拡大・縮小"><button type="button" data-zoom="in" aria-label="拡大" title="拡大">＋</button><button type="button" data-zoom="out" aria-label="縮小" title="縮小">－</button><button type="button" data-zoom="reset" aria-label="全体表示" title="全体表示">全体</button></div>
@@ -327,6 +330,15 @@
 <label class="lbl yf-ellbl" data-el="Sm"><i class="yf-eldot"></i>Sm <input type="number" min="0" step="any" data-dem="Sm" class="yf-dem"></label>
 <label class="lbl yf-ellbl" data-el="NdPr"><i class="yf-eldot"></i>NdPr <input type="number" min="0" step="10" data-dem="NdPr" class="yf-dem"></label>
 </div>
+<div class="yf-bar">
+<div><span class="lbl">需要充足率</span><span class="yf-seg" id="fc-cover-sc" role="group" aria-label="需要充足率">
+<button type="button" data-csc="楽観" aria-pressed="false">楽観</button><button type="button" data-csc="基本" aria-pressed="true">基本</button><button type="button" data-csc="悲観" aria-pressed="false">悲観</button>
+</span></div>
+<div class="yf-legend cov-legend"><span><i class="sw cov-below"></i>100%未満</span><span><i class="sw cov-met"></i>100%以上</span><span id="fc-cover-cn" hidden>Yは中国産迂回輸入分を含む</span></div>
+</div>
+<div class="yf-tablewrap cov-wrap">
+<table class="yf-table yf-nowrap cov-grid" id="fc-cover" data-draw="fc-cover"></table>
+</div>
 <div class="yf-panel">
 <div class="yf-chart dash-skeleton" id="fc-share" data-draw="fc-share" style="min-height:420px"></div>
 <p class="yf-muted" style="margin:var(--cds-gap-sm) 0 0">需要の出典（酸化物t）：Y 1,400t・Sm 80tは新金属協会「日本のレアアース需要推移」の2024年値。NdPr（ネオジム・ジジム）6,500tは同協会が発表した2025年の国内需要（2024年は5,500t）。Dy 108.8t・Tb 85.8tは中国税関の酸化ジスプロシウム（28469015）・酸化テルビウム（28469016）の対日輸出（製品重量）の2020〜2024年の最大値（どちらも2023年）で、国内需要の代わりに使っています（「対日禁輸鉱物ファクトチェック」アーティファクトの数値）。Gd（ガドリニウム）は中国税関で他の元素とまとめた番号（28469019：Sm・Gd・Er・Yb・Scなどの酸化物）にしか入っておらず、日本の需要の代わりになる数字がないため、予測から外しました。</p>
@@ -365,10 +377,40 @@
 <button type="button" class="yf-chip" data-finc="spec" aria-pressed="true">見通し未確定の案件（Lofdal・Carina・Energy Fuelsなど8件）</button>
 <button type="button" class="yf-chip" data-finc="cn" aria-pressed="true">中国産迂回輸入分（Y）</button>
 </span></div></div>
+<div id="mx-years-box">
+<h2>国内需要の100%に初めて届く年</h2>
+<div class="yf-tablewrap">
+<table class="yf-table cov-years" data-draw="mx-years"></table>
+</div>
+<p class="yf-muted" id="mx-years-note" hidden></p>
+<h2>供給源別の生産開始と需要充足の時期</h2>
+</div>
 <div class="yf-legend" aria-hidden="true"><span><i class="sw" data-draw="mxsw0"></i>Lynas（日本向け）</span><span><i class="sw" data-draw="mxsw1"></i>MP Materials（日本向け）</span><span><i class="sw" data-draw="mxsw2"></i>Caremag（日本向け）</span><span data-spec-only><i class="sw" data-draw="mxsw3"></i>Lofdal（見通し未確定）</span><span data-spec-only><i class="sw" data-draw="mxsw4"></i>Carina（見通し未確定）</span><span data-spec-only><i class="sw" data-draw="mxsw5"></i>Energy Fuels（見通し未確定）</span><span class="yf-fc6" data-spec-only><i class="sw" data-draw="mxsw6"></i>Rockingham（見通し未確定）</span><span class="yf-fc6" data-spec-only><i class="sw" data-draw="mxsw7"></i>Longonjo（見通し未確定）</span><span class="yf-fc6" data-spec-only><i class="sw" data-draw="mxsw8"></i>North Stanmore（見通し未確定）</span><span class="yf-fc6" data-spec-only><i class="sw" data-draw="mxsw9"></i>Goschen（見通し未確定）</span><span class="yf-fc6" data-spec-only><i class="sw" data-draw="mxsw10"></i>SRC（見通し未確定）</span><span><i class="sw" style="background:var(--color-ok)"></i>需要の100%に届く</span></div>
 <div class="yf-panel">
 <div class="yf-chart dash-skeleton" id="mx-time" data-draw="mx-time" style="min-height:300px"></div>
 </div>
+</section>
+<section id="progress" data-tab="progress" role="tabpanel" class="an" hidden>
+<p class="yf-eyebrow">開発案件の計画と実績</p>
+<h1>開発案件の計画と実績はどれだけ離れているか</h1>
+<p class="yf-meta">公開資料で確認できた当初の計画と、実績または直近の見通しとの比較 ／ 表の見出しの「案件」「元素」などをクリックすると絞り込めます ／ 行をクリックすると根拠と出典を表示 ／ ここの数字は供給予測には反映されません</p>
+<div class="yf-bar" id="progress-controls"></div>
+<div data-draw="progress"></div>
+</section>
+<section id="inventory" data-tab="inventory" role="tabpanel" class="an" hidden>
+<p class="yf-eyebrow">必要在庫分析</p>
+<h1>代替供給が立ち上がるまで、在庫はどれだけ必要か</h1>
+<p class="yf-meta">年間需要と、能力・日本向け比率・稼働率は供給予測の設定と連動 ／ 下の条件はこのタブだけに効きます ／ 初期在庫は実測値ではなく仮定です</p>
+<div class="yf-bar" id="inventory-controls"></div>
+<div class="yf-adj an-sliders" id="inventory-sliders"></div>
+<div data-draw="inventory"></div>
+</section>
+<section id="routes" data-tab="routes" role="tabpanel" class="an" hidden>
+<p class="yf-eyebrow">供給経路のボトルネック</p>
+<h1>日本向け供給は、どの工程に依存するか</h1>
+<p class="yf-meta">年間需要と、能力・日本向け比率・稼働率は供給予測の設定と連動 ／ 下の条件はこのタブだけに効きます ／ 図のチェックを外すと、その経路の供給が止まった場合を試算します</p>
+<div class="yf-bar" id="routes-controls"></div>
+<div data-draw="routes"></div>
 </section>
 </div>
 </div>

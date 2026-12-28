@@ -1,8 +1,11 @@
 [
+ "js/page/names.js",
  "js/page/tabs.js",
  "js/page/timeline.js",
  "js/page/map.js",
  "js/page/forecast.js",
  "js/page/matrix.js",
+ "js/page/progress.js",
+ "js/page/analysis.js",
  "js/page/report.js"
 ]

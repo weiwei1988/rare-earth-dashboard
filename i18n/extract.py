@@ -62,13 +62,15 @@ def ui_strings():
     p = Texts()
     p.feed(s)
     out = list(p.out)
+    # T('日本語', 'English', '中文') carries its translations with it (js/page/names.js, progress.js, analysis.js)
+    own = re.compile(r"""\bT\((?:'(?:[^'\\]|\\.)*'|[^()'`]|\([^()]*\))*\)""")
     lit = re.compile(r"'((?:[^'\\\n]|\\.)*)'|`((?:[^`\\]|\\.)*)`")
     for f in sorted((ROOT / 'js/page').glob('*.js')) + [ROOT / 'js/main.mjs']:
         for line in f.read_text(encoding='utf-8').splitlines():
             code = line.split('//')[0] if not line.strip().startswith('//') else ''
             if line.strip().startswith('//'):
                 continue
-            for m in lit.finditer(line):
+            for m in lit.finditer(own.sub('', line)):
                 v = m.group(1) if m.group(1) is not None else m.group(2)
                 if v and JP.search(v) and '${' not in v:
                     out.append(v)
