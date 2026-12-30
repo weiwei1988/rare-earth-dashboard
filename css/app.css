@@ -30,7 +30,9 @@
 .yf-legend .sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
 .yf-legend .sw.ln { width: 16px; height: 0; border-top: 2px dashed var(--cds-chart-reference); border-radius: 0; vertical-align: 3px; }
 .yf-reset { font: inherit; font-size: var(--cds-font-size-caption); font-weight: 500; margin-top: var(--cds-gap-md); padding: 7px 12px; border-radius: var(--cds-radius); border: 1px solid var(--color-border-line); background: var(--color-bg); color: var(--color-fg); box-shadow: var(--shadow); cursor: pointer; }
-.yf-reset:hover { background: var(--color-panel); }
+.yf-reset:hover:enabled { background: var(--color-panel); }
+.yf-bar .yf-reset { margin-top: 0; }
+.yf-reset:disabled { color: var(--color-fg-muted); box-shadow: none; cursor: default; }
 .yf a { color: var(--color-accent); text-underline-offset: 3px; }
 /* The app bar's layout depends on the screen width only, never on how long the words are, so the buttons stay where they are
    when the language changes. --bar-h is its height, for what has to stop below it.
@@ -466,7 +468,13 @@ html.yf-embed .yf-mx th.yf-mx-eh small, html.yf-embed .yf-mx td.yf-mx-c small { 
 .an-table tbody th { background: none; border-bottom: 1px solid var(--color-border-line); color: var(--color-fg); }
 .an-table tbody tr:last-child th { border-bottom: 0; }
 #inventory .an-table { max-height: 480px; overflow: auto; }
+.an-three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .an-cuts { margin-top: var(--cds-gap-md); }
+/* the start of the period: YYYY and MM */
+.an-start { display: inline-flex; align-items: center; gap: 6px; font-size: var(--cds-font-size-caption); color: var(--color-fg-2); }
+.an-start .yf-dem { width: 6em; min-height: 32px; box-sizing: border-box; font-variant-numeric: tabular-nums; }
+.an-start .yf-dem[data-start="month"] { width: 4.8em; }
+.an-start .yf-dem:focus { outline: 2px solid var(--color-accent); outline-offset: 1px; }
 
 /* a project or a plant: 国旗 / 会社名 / 拠点名・鉱山名 / 元素フラグ */
 .yf-site { display: inline-flex; flex-direction: column; gap: 4px; min-width: 0; vertical-align: middle; text-align: left; font-size: 13px; font-weight: 400; }
@@ -515,7 +523,7 @@ html.yf-embed .yf-mx th.yf-mx-eh small, html.yf-embed .yf-mx td.yf-mx-c small { 
 /* plans against results. A row opens to its basis and sources */
 .pr-row, .pr-cap { display: grid; align-items: center; gap: 14px; font-size: 13px; overflow-wrap: anywhere; }
 .pr-row { grid-template-columns: 22% 1fr 21% 9%; }
-.pr-cap { grid-template-columns: 1.6fr .65fr .9fr 1.05fr .65fr 1.45fr; }
+.pr-cap { grid-template-columns: 1.55fr .65fr .85fr .8fr 1fr .85fr 1.3fr; }
 .pr-head { padding: 9px 8px; margin-top: var(--cds-gap-sm); position: sticky; top: var(--bar, var(--bar-h)); z-index: 2; font-size: var(--cds-font-size-caption); }
 .pr-head b { font-weight: inherit; }
 .pr-axis { display: flex; text-align: center; }
@@ -584,6 +592,7 @@ html.yf-embed .yf-mx th.yf-mx-eh small, html.yf-embed .yf-mx td.yf-mx-c small { 
 
 @media (max-width: 850px) {
   .an-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--cds-gap-sm); }
+  .an-three > :last-child { grid-column: 1 / -1; }
   .an-cards .yf-panel { padding: 10px 12px; }
   .an-cards strong { font-size: 21px; }
   .an .yf-panel:not(.an-cards *) { padding-inline: 12px; }
@@ -603,7 +612,7 @@ html.yf-embed .yf-mx th.yf-mx-eh small, html.yf-embed .yf-mx td.yf-mx-c small { 
   .pr-dates { grid-row: 3; grid-column: 1 / -1; display: flex; gap: 8px; align-items: center; }
   .pr-diff { grid-row: 1; grid-column: 2; }
   .pr-cap { grid-template-columns: 1fr 1fr; gap: 8px; }
-  .pr-cap.pr-head { display: flex; gap: 18px; }
+  .pr-cap.pr-head { display: flex; flex-wrap: wrap; gap: 14px 18px; }
   .pr-cap > div:not(:first-child) small { display: block; font-size: 11px; color: var(--color-fg-muted); }
   .pr-cap:not(.pr-head) > div:is(:first-child, :last-child) { grid-column: 1 / -1; }
 }

@@ -67,11 +67,17 @@ try {
     const expect = (what, got, want) => { if (got !== want) errors.push(`${scheme} ${what}: ${got} (expected ${want})`); };
     await page.click('[data-tab-btn="inventory"]');
     await page.waitForTimeout(300);
-    expect('inventory', await figures('inventory'), '2,299 t / 933 t / 2027/12 / 1,366 t');
+    expect('inventory', await figures('inventory'), '933 t / 2027/12 / 1,366 t');
     const cuts = () => page.$$eval('#inventory .an-cuts strong', (els) => els.map((e) => e.textContent).join(' / '));
-    expect('demand reduction needed for Y', await cuts(), '32% / 1,400 t / 952 t / 2029年末');
+    expect('what is needed for Y', await cuts(), '32% / 2,299 t / 20か月分 / 254% / 719 t/年');
+    // re-routed imports can go above today's level, and at the level the card names there is no shortage
+    const rerouted = page.locator('#inventory-sliders input').nth(2);
+    await rerouted.fill('254');
+    expect('re-routed imports in tonnes', await page.$eval('#inventory-sliders label:nth-child(3) b', (e) => e.textContent), '254%（719 t/年）');
+    expect('inventory with the imports needed', await figures('inventory'), '933 t / 期間内なし / 0 t');
+    await rerouted.fill('100');
     await page.click('#inventory-controls [data-value="Dy"]');
-    expect('demand reduction needed for Dy', await cuts(), '削減不要 / 109 t / 109 t / —');
+    expect('what is needed for Dy', await cuts(), '削減不要 / 8 t / 1か月分 / —');
     await page.click('#inventory-controls [data-value="Y"]');
     await page.click('[data-tab-btn="routes"]');
     await page.waitForTimeout(300);
@@ -82,15 +88,44 @@ try {
     await page.waitForTimeout(300);
     expect('progress: start dates', String(await page.locator('.pr-box .pr-detail').count()), '35');
     await page.click('#progress-controls [data-value="1"]');
-    expect('progress: capacity', String(await page.locator('.pr-box .pr-detail').count()), '47');
+    expect('progress: capacity', String(await page.locator('.pr-box .pr-detail').count()), '53');
+    // the orders and the filter in the last two column titles
+    const column = (n) => page.$$eval('.pr-box .pr-detail > summary', (els, i) => els.slice(0, 3).map((e) => e.children[i].querySelector('b')?.textContent || '—').join(' / '), n);
+    const pick = async (n, value) => { await page.click(`.pr-head > .yf-hf:nth-child(${n}) .yf-hf-btn`); await page.click(`.yf-hf.open input[value="${value}"]`); await page.keyboard.press('Escape'); };
+    await pick(7, 'capacity');
+    expect('progress: by capacity', await column(3), '≈60,000 / 38,000 / 12,000');
+    await pick(7, 'ratio');
+    expect('progress: by ratio', await column(6), '81.7% · 目標比 / ≈69.2% · 参考比 / 68% · 銘板比');
+    expect('progress: steps', await column(2), '採掘・選鉱 / 採掘・選鉱 / 分離・精製');
+    await pick(6, 'has');
+    expect('progress: with output only', String(await page.locator('.pr-box .pr-detail').count()), '12');
+    await page.click('#progress-controls .yf-reset');
+    expect('progress: filters cleared', [await page.locator('.pr-box .pr-detail').count(), await page.locator('.pr-head .yf-hf-btn.on').count(), await page.isDisabled('#progress-controls .yf-reset')].join(' / '), '53 / 0 / true');
+    // 必要在庫分析 from the middle of a year: the first period covers its remaining months only
+    await page.click('[data-tab-btn="inventory"]');
+    await page.fill('[data-start="year"]', '2028');
+    await page.fill('[data-start="month"]', '7');
+    await page.press('[data-start="month"]', 'Tab');
+    expect('inventory from 2028/07', await figures('inventory'), '933 t / 期間内なし / 0 t');
+    expect('start boxes', await page.$$eval('[data-start]', (els) => els.map((e) => e.value).join('/')), '2028/07');
+    expect('first period', await page.$eval('#inventory .an-table tbody tr', (tr) => tr.textContent), '2028/07–12700 t319 t381 t553 t0 t');
+    expect('bars and balance', await page.$$eval('#inventory .flow-in, #inventory .flow-out, #inventory .flow-balance', (els) => String(els.length)), '15');
+    // the charts run evenly by month: the half year is half as wide as the next one, so the line has no false bend
+    const shares = await page.locator('#inventory .an-scroll').first().locator('svg:last-child circle').evaluateAll((els) => els.map((e) => Number(e.getAttribute('cx'))));
+    expect('stock points', String(shares.length), '5');
+    if (!shares.every(Number.isFinite)) errors.push(`${scheme} inventory: stock points without a position`);
+    if (!(Math.abs((shares[0] - 64) * 2 - (shares[1] - shares[0])) <= 0.5)) errors.push(`${scheme} inventory: the first half year is not half as wide as a year`);
+    await page.fill('[data-start="year"]', '2027');
+    await page.fill('[data-start="month"]', '1');
+    await page.press('[data-start="month"]', 'Tab');
     // a demand figure changed for one element reaches the added tabs, and the shortage card shows the reduced demand
-    const card = () => page.$eval('#inventory .an-cards > div:nth-child(3) small', (e) => e.textContent);
+    const card = () => page.$eval('#inventory .an-cards > div:nth-child(2) small', (e) => e.textContent);
     await page.click('[data-tab-btn="forecast"]');
     await page.click('[data-fel="Y"]');
     await page.fill('#fc-demand', '2800');
     await page.click('[data-tab-btn="inventory"]');
     await page.waitForTimeout(300);
-    expect('inventory with a changed demand', await figures('inventory'), '10,030 t / 1,867 t / 2027/10 / 8,163 t');
+    expect('inventory with a changed demand', await figures('inventory'), '1,867 t / 2027/10 / 8,163 t');
     await page.locator('#inventory-sliders input').nth(1).fill('50');
     expect('demand after a 50% reduction', await card(), '削減後の年間需要 1,400 t');
     await page.locator('#inventory-sliders input').nth(1).fill('0');

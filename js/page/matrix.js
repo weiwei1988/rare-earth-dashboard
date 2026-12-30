@@ -67,6 +67,7 @@ const yfMXSteps = {
   // Metal is already produced commercially, while the whole facility is still planned
   src: [{ proc: '分離・精製', cap: ['Dy', 'Tb'] }, { proc: '金属・磁石', tags: ['NdFeB'], cap: ['NdPr'], capLabel: yfT('NdPr金属'), capNote: yfT('増強後の計画'), kind: 'done', ev: [['2024-07', yfT('金属の商業生産')], ['2027-12', yfT('全体稼働')]] }],
 };
+window.yfMXSteps = yfMXSteps; // 開発案件の計画と実績 names the step of each capacity from the same list
 // 「重希土類（全般）」 in an event covers these elements
 const yfMXHeavy = ['Dy', 'Tb', 'Sm', 'Gd', 'Y', 'Lu', 'HRE'];
 const yfMXSmall = (text, cls, title) => { const s = document.createElement('small'); if (cls) s.className = cls; s.textContent = text; if (title) s.title = title; return s; };
