@@ -1,0 +1,44 @@
+{
+ "routes": {
+  "Lynas": {"project": "kuantan", "origin": "mtweld", "separation": "kuantan", "kind": "site"},
+  "MP Materials": {"project": "mountainpass", "origin": "mountainpass", "separation": "mountainpass", "kind": "site"},
+  "Caremag": {"project": "caremag", "origin": "caremag_feed", "separation": "caremag", "kind": "plan"},
+  "TREI": {"project": "trei", "origin": "irel", "separation": "trei", "kind": "site"},
+  "Lofdal": {"project": "lofdal", "origin": "lofdal", "separation": null, "kind": "gap"},
+  "Carina": {"project": "aclara", "origin": "aclara", "separation": "vinton", "kind": "plan"},
+  "North Stanmore": {"project": "northstanmore", "origin": "northstanmore", "separation": null, "kind": "gap"},
+  "Energy Fuels": {"project": "whitemesa", "origin": "whitemesa_feed", "separation": "whitemesa", "kind": "plan"},
+  "Rockingham": {"project": "rockingham", "origin": "rockingham", "separation": "mississippi", "kind": "plan"},
+  "Longonjo": {"project": "longonjo", "origin": "longonjo", "separation": "trei", "kind": "plan"},
+  "Goschen": {"project": "goschen", "origin": "goschen", "separation": "eneabba", "kind": "plan"},
+  "SRC": {"project": "src", "origin": "src", "separation": "src", "kind": "plan"}
+ },
+ "separation": {
+  "aclara": {
+   "text": "自社の分離工場（Project Dynamo）を米ルイジアナ州Vinton港に計画しています。Carinaの混合炭酸塩を分離する前提は、Carinaの事業化調査（2026年4月）と同工場の基本設計（2026年10月）の両方に示されています。年産能力の目安はDy約200 t、Tb約35 t、Y約1,350 t、Gd約180 t、Sm約190 t、NdPr約1,300 tで、チリのPenco分も含みます。敷地造成は2027年1〜3月の開始、建設完了は2028年後半が目標ですが、資金調達は終わっていません。",
+   "refs": [
+    "https://www.prnewswire.com/news-releases/aclara-completes-basic-engineering-for-its-us-heavy-rare-earths-separation-facility-in-louisiana-302906840.html",
+    "https://cdn.prod.website-files.com/67b9c5dc15db73b34fcf2bf3/69dcb58ddcd7ecec5db628e7_Aclara%20Carina%20Module%20FS.pdf#page=7"
+   ]
+  },
+  "lofdal": {
+   "brief": "候補：豊田通商のインド工場（未決定）",
+   "text": "元素ごとに分離する場所は決まっていません。現地で作るのは炭酸塩までで、軽希土類と重希土類に分けた炭酸塩をナミビアで生産する案を事業化調査（DFS）で評価しています。候補として最も具体的なのは、2026年3月に参画した豊田通商がインドに持つ分離・精製工場（Toyotsu Rare Earths India）です。Namibia Critical Metalsは2026年8月の説明資料で、豊田通商が加わる利点に「インドでの分離」を挙げています。ただし、Lofdalの製品を同工場で処理するという決定や契約の発表は確認できません。同工場の現在の製品は軽希土類です。",
+   "refs": [
+    "https://www.namibiacriticalmetals.com/wp-content/uploads/2026/09/Namibia-Critical-Metals-Aug-2026-condensed-OTC-Conference.pdf#page=9",
+    "https://www.namibiacriticalmetals.com/wp-content/uploads/2026/03/260317NMI-Press-Release-Toyota-Tsusho-FINAL-SEDAR.pdf",
+    "https://trei.co.in/"
+   ]
+  },
+  "northstanmore": {
+   "brief": "候補名の公表は見つからず",
+   "text": "分離先の会社名や場所の公表は見つかりませんでした。2026年8月のPFSは、精鉱を中国以外の第三者の精製会社に販売する計画で、拘束力のある引き取り・精製契約はないとしています。2026年11月からはカーティン大学（西オーストラリア州）の試験設備で精鉱を混合炭酸塩にし、海外の精製会社などの評価に使う予定です。これは試験で、元素の分離ではありません。住友商事の意向書（拘束力なし）も混合炭酸塩の引き取りが対象で、分離先は示されていません。",
+   "refs": [
+    "https://minedocs.com/33/North-Stanmore-PFS-08182026.pdf#page=77",
+    "https://minedocs.com/33/North-Stanmore-PFS-08182026.pdf#page=104",
+    "https://investors.victorymetalsaustralia.com/announcements/odLYdV-vtm-secures-access-to-world-class-hre-mrec-production",
+    "https://australianminingreview.com.au/news/victory-and-sumitomo-advance-rare-earth-partnership/"
+   ]
+  }
+ }
+}

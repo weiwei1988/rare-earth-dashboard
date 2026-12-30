@@ -1,0 +1,122 @@
+/* 必要在庫分析 and 供給経路のボトルネック (js/page/inventory.js, routes.js), and the .an parts that 開発案件の計画と実績 shares with them */
+.an { font-variant-numeric: tabular-nums; }
+.an [hidden] { display: none !important; }
+.an input[type="checkbox"], .yf-hf input { width: 15px; height: 15px; flex: none; margin: 0; accent-color: var(--color-accent); cursor: pointer; }
+.an .pr-box { margin-top: var(--cds-gap-md); }
+.an-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--cds-gap-sm) 20px; }
+.an-row > .yf-linkbtn { margin: 0 0 0 auto; }
+.an .yf-linkbtn:disabled { opacity: .45; cursor: default; }
+.an p.yf-muted { margin: var(--cds-gap-sm) 0 0; }
+.an h2 + div > p.yf-muted, .an h2 + p.yf-muted { margin: 0 0 var(--cds-gap-sm); }
+.an .yf-legend .sw.gap { width: 14px; background: color-mix(in srgb, var(--color-bad) 14%, transparent); border: 1px solid color-mix(in srgb, var(--color-bad) 45%, transparent); box-sizing: border-box; }
+/* the assumptions set with a slider */
+.an-sliders { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: var(--cds-gap-md) 32px; }
+.an-sliders label { font-size: var(--cds-font-size-caption); font-weight: var(--cds-font-weight-medium); color: var(--color-fg-2); }
+.an-sliders label > span { display: flex; justify-content: space-between; gap: 8px; }
+.an-sliders b { color: var(--color-fg); white-space: nowrap; }
+.an-sliders input { display: block; width: 100%; margin: 8px 0 2px; accent-color: var(--color-accent); cursor: pointer; }
+/* four key figures */
+.an-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--cds-gap-md); }
+.an-cards .yf-panel { margin: 0; padding: 14px 18px; border-radius: var(--cds-radius-md); font-size: var(--cds-font-size-caption); font-weight: var(--cds-font-weight-medium); color: var(--color-fg-2); }
+.an-cards strong { display: block; font-size: 26px; font-weight: var(--cds-font-weight-medium); line-height: 1.35; color: var(--color-fg); }
+.an-cards .warn strong { color: var(--color-bad); }
+.an-cards small { font-size: var(--cds-font-size-caption); font-weight: 400; color: var(--color-fg-muted); }
+/* stock charts: the axis stays in place while a long period scrolls sideways */
+.an-scroll { display: flex; overflow-x: auto; scrollbar-width: thin; }
+.an-scroll svg { flex: none; display: block; }
+.an-scroll .stock-axis { position: sticky; left: 0; z-index: 1; margin-right: -63px; background: var(--color-bg); }
+.an-scroll .tick line { stroke: var(--cds-chart-grid); }
+.an-scroll .tick text { font: 11px var(--font-anthropic-sans); fill: var(--cds-text-secondary); }
+.stock-value { font: 600 11px var(--font-anthropic-sans); paint-order: stroke; stroke: var(--color-bg); stroke-width: 3px; stroke-linejoin: round; }
+.stock-value.empty { fill: var(--color-bad); font-size: 13px; font-weight: 700; }
+.an-table .yf-table :is(td, th) { text-align: right; white-space: nowrap; }
+.an-table .yf-table th:first-child { text-align: left; }
+.an-table tbody th { background: none; border-bottom: 1px solid var(--color-border-line); color: var(--color-fg); }
+.an-table tbody tr:last-child th { border-bottom: 0; }
+#inventory .an-table { max-height: 480px; overflow: auto; }
+.an-three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.an-cuts { margin-top: var(--cds-gap-md); }
+/* the start of the period: YYYY and MM */
+.an-start { display: inline-flex; align-items: center; gap: 6px; font-size: var(--cds-font-size-caption); color: var(--color-fg-2); }
+.an-start .yf-dem { width: 6em; min-height: 32px; box-sizing: border-box; font-variant-numeric: tabular-nums; }
+.an-start .yf-dem[data-start="month"] { width: 4.8em; }
+.an-start .yf-dem:focus { outline: 2px solid var(--color-accent); outline-offset: 1px; }
+
+/* a project or a plant: 国旗 / 会社名 / 拠点名・鉱山名 / 元素フラグ */
+.yf-site { display: inline-flex; flex-direction: column; gap: 4px; min-width: 0; vertical-align: middle; text-align: left; font-size: 13px; font-weight: 400; }
+.yf-site .hd { line-height: 1.5; }
+.yf-site .co { font-weight: 700; color: color-mix(in srgb, var(--grp) 68%, var(--color-fg)); }
+.yf-site .st { font-weight: var(--cds-font-weight-medium); color: var(--color-fg); word-break: keep-all; }
+.an .yf-flags { margin: 0; gap: 3px; }
+.an .yf-flag { font-size: 11px; padding: 0 6px 0 5px; }
+.yf-elname { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.an-elhead { display: flex; align-items: center; gap: 8px; }
+.an .an-elhead .yf-flag { font-family: var(--font-anthropic-sans); font-size: 13px; padding: 1px 10px 1px 8px; }
+
+/* supply routes. The kind of the separation step: known plant / plan / not confirmed / import totals */
+.route-site { --route: var(--color-ok); } .route-plan { --route: var(--color-accent); } .route-gap { --route: var(--color-warn); } .route-imports { --route: var(--cds-chart-reference); }
+.route-flow { position: relative; isolation: isolate; }
+.route-flow svg { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+.route-row { display: grid; grid-template-columns: 26% 24% 16%; justify-content: space-between; align-items: center; min-height: 80px; padding-right: 11%; overflow-wrap: anywhere; font-size: 13px; }
+.route-row > * { min-width: 0; }
+.route-row:not(.route-head) { padding-block: 5px; }
+.route-row label, .route-row .stage, .route-row .dest { padding: 8px 10px; background: var(--color-bg); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); }
+.route-row label { display: flex; align-items: center; gap: 8px; border-left: 4px solid var(--route); cursor: pointer; }
+.route-row label:hover { background: var(--color-panel); }
+.route-row .stage, .route-row .dest { text-align: center; }
+.route-row .stage { border-color: var(--route); background: color-mix(in srgb, var(--route) 8%, var(--color-bg)); }
+.route-gap .stage { border-style: dashed; }
+.route-row label b { margin-right: 6px; }
+.route-row small { display: block; font-size: 11px; color: var(--color-fg-muted); }
+.route-row .stage .yf-site { align-items: center; text-align: center; }
+.route-row .stage .yf-flags { justify-content: center; }
+.route-row.off :is(.stage, label div, .dest) { opacity: .5; }
+.route-impact { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 22px; margin-top: var(--cds-gap-md); padding: 10px 14px; border-radius: var(--cds-radius); background: var(--color-accent-soft); font-size: 13px; }
+/* the header rows look like the ones of .yf-table */
+.route-head, .pr-head, .perf-head { font-size: var(--cds-font-size-caption); font-weight: var(--cds-font-weight-medium); color: var(--color-fg-2); background: var(--color-panel); border-bottom: 1px solid var(--color-border-strong); border-radius: var(--cds-radius) var(--cds-radius) 0 0; }
+.route-head { min-height: 34px; margin-top: var(--cds-gap-md); }
+.route-head span { text-align: center; }
+.an details { border-bottom: 1px solid var(--color-border-line); }
+.an details:last-child { border-bottom: 0; }
+.an summary { cursor: pointer; }
+.an-basis { padding-block: 4px; }
+.an-basis details { padding: 10px 0; font-size: 13px; }
+.an-basis .route-sum { margin-left: 14px; font-weight: var(--cds-font-weight-medium); white-space: nowrap; }
+.route-sep { margin: 10px 0 6px; padding: 10px 14px; border-left: 3px solid var(--color-accent); background: var(--color-panel); border-radius: 0 6px 6px 0; }
+.route-sep b { display: block; margin-bottom: 3px; }
+.route-refs { font-size: var(--cds-font-size-caption); }
+
+.hub-track { height: 7px; display: flex; margin: 4px 0; border-radius: 4px; overflow: hidden; background: var(--color-border-line); }
+.hub-track i { background: var(--route); }
+.perf-appendix { margin: var(--cds-gap-xl) 0; }
+.perf-appendix > summary { font-family: var(--font-anthropic-serif); font-size: 17px; }
+.perf-appendix .yf-bar { margin-top: var(--cds-gap-md); }
+.perf-appendix h2 { font-size: 17px; margin-top: var(--cds-gap-lg); }
+.perf-grid { display: grid; grid-template-columns: 1.25fr 1fr 1fr .8fr; gap: 10px; align-items: center; font-size: 13px; }
+.perf-head { padding: 9px 8px; }
+.perf-item { padding: 12px 8px; overflow-wrap: anywhere; font-size: 13px; }
+.perf-item + .perf-item { border-top: 1px solid var(--color-border-line); }
+.perf-item small { display: block; font-size: 11px; color: var(--color-fg-muted); }
+.perf-item .perf-grid > div:not(:first-child) small { display: none; }
+.perf-item b { font-weight: var(--cds-font-weight-medium); }
+.perf-item summary { margin-top: 6px; font-size: var(--cds-font-size-caption); color: var(--color-accent); }
+
+@media (max-width: 850px) {
+  .an-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--cds-gap-sm); }
+  .an-three > :last-child { grid-column: 1 / -1; }
+  .an-cards .yf-panel { padding: 10px 12px; }
+  .an-cards strong { font-size: 21px; }
+  .an .yf-panel:not(.an-cards *) { padding-inline: 12px; }
+  .route-row { grid-template-columns: 34% 30% 23%; padding-right: 6%; min-height: 84px; font-size: 12px; }
+  .route-head { font-size: 11px; }
+  .route-row label, .route-row .stage, .route-row .dest { padding: 6px 4px; }
+  .route-row label { flex-direction: column; align-items: flex-start; gap: 4px; border-left-width: 2px; }
+  .route-row .yf-site { font-size: 11.5px; }
+  .route-row .yf-site .st { display: block; }
+}
+@media (max-width: 700px) {
+  .perf-head { display: none; }
+  .perf-grid { grid-template-columns: 1fr 1fr; }
+  .perf-item .perf-grid > div:not(:first-child) small { display: block; }
+  .perf-item { padding-inline: 0; }
+}

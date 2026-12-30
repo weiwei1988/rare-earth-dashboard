@@ -1,0 +1,68 @@
+/* 元素ごとの案件: the table of projects and elements (js/page/matrix.js), with its wider wrapping in English and in the report's figure window */
+/* 案件×元素 */
+.yf-mx { font-size: var(--cds-font-size-caption); }
+.yf-mx th.yf-mx-eh { text-align: center; white-space: nowrap; }
+.yf-mx th.yf-mx-eh .yf-eldot { margin-right: 4px; }
+.yf-mx th.yf-mx-eh small { display: block; font-weight: 400; color: var(--color-fg-muted); font-size: 10.5px; }
+.yf-mx td.yf-mx-c { text-align: center; vertical-align: top; padding: 8px 4px 6px; } /* the flags of a row stand in one line, however much is written below them */
+.yf-mx td.yf-mx-c:not(:last-child), .yf-mx th.yf-mx-eh:not(:last-child) { border-right: 1px solid var(--color-border-line); }
+/* under each element: how its projects split into 実績・予定・計画 */
+.yf-mx-dist { display: flex; height: 4px; margin: 6px 4px 0; border-radius: 2px; overflow: hidden; }
+.yf-mx-dist i { flex: 0 0 0; background: var(--el); }
+.yf-mx-dist .sched { opacity: .45; }
+.yf-mx-dist .spec { background: repeating-linear-gradient(120deg, transparent 0 2px, var(--el) 2px 4px); opacity: .65; }
+.yf-mx :is(th, td).yf-mx-col { background-color: var(--color-accent-soft); } /* the element column under the pointer */
+.yf-mx td.yf-mx-c .nw { font-weight: var(--cds-font-weight-medium); color: var(--color-fg); white-space: nowrap; } /* a figure or a range stays on one line */
+.yf-mx td.yf-mx-c .jp .nw { color: var(--color-accent); }
+.yf-table tbody tr:not(.yf-mx-g):hover > td:not(.yf-mx-col, .mid, .on) { background-color: color-mix(in srgb, var(--color-panel) 55%, var(--color-bg)); }
+.yf-mx td.yf-mx-c.empty { color: var(--color-border-strong); }
+.yf-mx td.yf-mx-c.on.done { background: color-mix(in srgb, var(--el) 9%, transparent); }
+.yf-mx-legend .k { gap: 6px; }
+.yf-mx td.yf-mx-c small { display: block; margin-top: 2px; color: var(--color-fg-muted); font-size: 10.5px; font-variant-numeric: tabular-nums; }
+.yf-mx td.yf-mx-name { min-width: 15em; white-space: normal; }
+@media (min-width: 1600px) { :root:not(:lang(en)) .yf-tablewrap .yf-mx td.yf-mx-name { white-space: normal; width: 350px; } } /* long notes wrap, so the whole table fits a 1920px screen without scrolling */
+.yf-mx td.yf-mx-name small { display: block; color: var(--color-fg-muted); font-size: 10.5px; line-height: 1.5; }
+.yf-mx-link { font: inherit; font-weight: var(--cds-font-weight-medium); color: var(--color-fg); background: none; border: 0; padding: 0; cursor: pointer; text-align: left; }
+.yf-mx-link:hover { color: var(--color-accent); text-decoration: underline; text-underline-offset: 3px; }
+.yf-mx tr.yf-mx-g td { background: var(--color-accent-soft); font-weight: var(--cds-font-weight-medium); color: var(--color-accent); padding-top: 6px; padding-bottom: 6px; }
+/* projects left out of the supply forecast: one bracket along the left edge of their rows */
+.yf-mx tr.yf-mx-nofc td.yf-mx-name { position: relative; padding-left: 20px; }
+.yf-mx tr.yf-mx-nofc td.yf-mx-name::before { content: ""; position: absolute; left: 6px; top: 0; bottom: -1px; width: 7px; border-left: 1.6px solid var(--color-fg-2); }
+.yf-mx tr.yf-mx-g + tr.yf-mx-nofc td.yf-mx-name::before { top: 4px; border-top: 1.6px solid var(--color-fg-2); }
+.yf-mx tr.yf-mx-nofc.last td.yf-mx-name::before { bottom: 4px; border-bottom: 1.6px solid var(--color-fg-2); }
+.yf-mx-gdot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; vertical-align: 0; }
+
+/* 案件×元素: the table legend, with real flags as examples */
+.yf-mx-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; font-size: var(--cds-font-size-caption); color: var(--color-fg-2); margin: 0 0 var(--cds-gap-sm); padding: 10px 14px; border-radius: var(--cds-radius-md); background: var(--color-panel); }
+.yf-mx-legend > span { display: inline-flex; align-items: center; gap: 5px; }
+.yf-mx-legend > span[hidden] { display: none; }
+/* 工程別: each project in a cell is a small box, drawn like the element flags (filled / solid outline / dashed outline) */
+.yf-mx.byproc td { vertical-align: top; }
+.yf .yf-tablewrap .yf-mx.byproc td.yf-mx-name.yf-mx-proc { width: auto; min-width: 150px; max-width: 210px; white-space: normal; padding-top: 10px; }
+.yf-mx.byproc td.yf-mx-c { padding: 6px 3px; min-width: 104px; }
+.yf-mx-proc > b { font-size: 13px; }
+.yf-mx-it { border: 1px solid var(--el, var(--color-border-strong)); border-radius: var(--cds-radius); padding: 4px 4px 5px; text-align: center; line-height: 1.35; }
+.yf-mx-it + .yf-mx-it { margin-top: 4px; }
+.yf-mx-it.done { background: color-mix(in srgb, var(--el) 12%, transparent); }
+.yf-mx-it.spec { border-style: dashed; }
+.yf-mx-it .yf-mx-link { text-align: center; }
+.yf-mx.byproc td small.start { white-space: normal; word-break: keep-all; overflow-wrap: anywhere; }
+.yf-mx-proc .yf-mx-it { margin-top: 6px; text-align: left; }
+.yf-mx-proc .yf-mx-it .yf-mx-link { text-align: left; }
+.yf-mx-legend .hd { font-weight: var(--cds-font-weight-medium); color: var(--color-fg); }
+.yf-mx-legend .num { font-weight: 400; font-size: 10.5px; color: var(--color-fg-muted); font-variant-numeric: tabular-nums; border: 1px solid var(--color-border-line); border-radius: 4px; padding: 0 5px; }
+.yf-mx-legend .dot { color: var(--color-border-strong); font-weight: 700; padding: 0 4px; }
+.yf-mx td.yf-mx-name small.cap { color: var(--color-fg-2); font-variant-numeric: tabular-nums; }
+.yf-mx td.yf-mx-c small.jp, .yf-mx-legend .num.jp { color: var(--color-accent); }
+
+/* 元素ごとの案件: each element's production start (Lynas Malaysia only) */
+.yf-mx td small.start { font-weight: var(--cds-font-weight-medium); white-space: nowrap; }
+/* English runs longer than Japanese and Chinese: let the project column and the cells of 元素ごとの案件 wrap so the
+   whole table fits a 1920px screen without scrolling sideways */
+:root:lang(en) .yf-tablewrap .yf-mx td.yf-mx-name { white-space: normal; min-width: 280px; width: 340px; }
+:root:lang(en) .yf-mx th.yf-mx-eh small { white-space: normal; text-wrap: balance; }
+:root:lang(en) .yf-mx td.yf-mx-c small { white-space: normal; }
+:root:lang(en) .yf-mx th.yf-mx-eh { vertical-align: top; }
+/* figure 5 in the report: the same wrapping in every language, so the whole table fits the 1120px window */
+html.yf-embed .yf-tablewrap .yf-mx td.yf-mx-name { white-space: normal; min-width: 250px; width: 270px; }
+html.yf-embed .yf-mx th.yf-mx-eh small, html.yf-embed .yf-mx td.yf-mx-c small { white-space: normal; word-break: keep-all; }

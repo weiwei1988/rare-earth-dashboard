@@ -54,7 +54,8 @@ function renderSources(manifest, failed) {
   const h = document.createElement('h2');
   h.textContent = window.t('データの出典');
   const ul = document.createElement('ul');
-  Object.entries(manifest).forEach(([id, m]) => {
+  // internal: figures and notes kept by this project, whose sources are linked where they are shown
+  Object.entries(manifest).filter(([, m]) => !m.internal).forEach(([id, m]) => {
     const li = document.createElement('li');
     li.append(`${m.title || id}`);
     if (m.description) li.append(` ― ${m.description}`);

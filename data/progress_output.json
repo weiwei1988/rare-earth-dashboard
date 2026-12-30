@@ -1,0 +1,43 @@
+{
+  "asOf": "2026-12-28",
+  "quarters": ["2025 Q3","2025 Q4","2026 Q1","2026 Q2","2026 Q3"],
+  "rows": [
+    {"project":"kuantan","element":"NdPr","capacityOf":["kuantan|NdPr"],"byQuarter":[2003,1404,1996,1857,2082],"ratio":"銘板比","info":["月900 tの銘板目標。販売可能な製品の生産量。"],"refs":["report"]},
+    {"project":"kuantan","element":"Dy+Tb","capacityOf":["kuantan|Dy","kuantan|Tb"],"byQuarter":[9,26,8,19,23],"ratio":"拡張後比","reference":true,"info":["拡張後の設計値。既存設備の稼働率は算出できません。","DyとTbの内訳は、2025年4〜6月期以降の四半期報告、2026年6月期の年次報告、直近2回の四半期の電話会議で確認できず。"],"refs":["planSm","report"]},
+    {"project":"kuantan","element":"Dy","capacityOf":["kuantan|Dy"],"period":"合計のみ","info":["拡張後の設計値。既存設備の稼働率は算出できません。"],"refs":["planSm","planGd","report"]},
+    {"project":"kuantan","element":"Tb","capacityOf":["kuantan|Tb"],"period":"合計のみ","info":["拡張後の設計値。既存設備の稼働率は算出できません。"],"refs":["planSm","planGd","report"]},
+    {"project":"kuantan","element":"Sm","capacity":400,"expandedTo":"kuantan|Sm","oneQuarter":{"quarter":"2026 Q3","output":10},"ratio":"現有能力比","approx":["capacity","output","ratio"],"info":["年間の実績は公表を確認できず、2026年7〜9月期の約10 tが1年続くと仮定した換算値。同期が初生産後の立ち上げ期で、実際の年間生産量とは異なる可能性がある。四半期の値は2026年10月の電話会議で暫定CEOが述べた概数（「10 tくらいだったと思う」という趣旨）で、四半期報告に数量の記載はなし。磁石メーカーの認証が進むまで生産を抑えていると説明。能力は現在の設備の年約400 t（2026年3月期の四半期報告）で、拡張後の設計値は年1,100 t。"],"refs":["smCall","smCap","planSm"]},
+    {"project":"kuantan","element":"Y","capacityOf":["kuantan|Y"],"info":["拡張後の設計値。既存設備の稼働率は算出できません。"],"refs":["planSm","planGd","report"]},
+    {"project":"kuantan","element":"Gd","capacityOf":["kuantan|Gd"],"info":["拡張後の設計値。既存設備の稼働率は算出できません。"],"refs":["planSm","planGd","report"]},
+    {"project":"kuantan","element":"Lu","capacityOf":["kuantan|Lu"],"info":["拡張後の設計値。既存設備の稼働率は算出できません。"],"refs":["planSm","planGd","report"]},
+    {"project":"mountainpass","element":"NdPr","capacity":6000,"byQuarter":[721,718,917,840,1018],"ratio":"目標比","approx":["capacity"],"info":["年約6,000 tの目標比。暦年2025年の実績は2,599 t。"],"refs":["mpPlan","mpQ4","mpQ1","mpQ2","mpActual"]},
+    {"project":"mountainpass","element":"Dy+Tb","capacityOf":["mountainpass|Dy+Tb"],"period":"未確認","approx":["capacity"],"info":["2026年Q4初生産目標。DyとTbの個別能力は確認できず。"],"refs":["mpHeavy"]},
+    {"project":"mountainpass","element":"Sm","step":"分離・精製","info":["元素単独の能力を確認できず。"],"refs":["mpHeavy"]},
+    {"project":"mountainpass","element":"Gd","step":"分離・精製","info":["元素単独の能力を確認できず。"],"refs":["mpHeavy"]},
+    {"project":"mountainpass","element":"RE","step":"採掘・選鉱","capacity":60000,"sub":"目標","byQuarter":[13254,12080,12983,11072,12887],"how":"4四半期の合計・精鉱中の酸化物","ratio":"目標比","approx":["capacity"],"info":["精鉱に含まれる希土類酸化物（REO）の量。暦年では2024年45,455 t、2025年50,692 t。能力欄は「Upstream 60K」の目標（年約6万t）で、銘板能力ではない。NdPrの割合は平均15.7%（技術報告書）で、これを掛けると直近4四半期は約7,700 t（計算値）。自社で分離する原料を含むため、分離・精製の行とは足し合わせない。"],"refs":["mpQ4er","mpQ1er","mpQ2er","mpQ3","mpTrs"]},
+    {"project":"mountainpass","element":"RE","step":"分解・浸出","output":13700,"period":"2024年","how":"焙焼して分離工程へ送った量","info":["精鉱を焙焼して分離工程へ送った量（酸化物換算）。浸出後の量は公表されていない。2025年は1〜9月で18,158 t、10月以降は未公表。能力の公表値は確認できず。"],"refs":["mpTrs"]},
+    {"project":"whitemesa","element":"NdPr","capacityOf":["whitemesa|NdPr"],"output":38,"period":"2024年","how":"暦年の実績","ratio":"参考比","reference":true,"approx":["output"],"info":["2024年の年間実績で、試運転を含む約38 t。生産は4〜9月。2025年以降の生産量は公表を確認できず。ウランとの交互処理で、直近の連続稼働率とは異なります。"],"refs":["white","whiteAct","whiteFY"]},
+    {"project":"whitemesa","element":"Dy","capacity":122,"pilot":{"month":"2025-12","kg":29,"approx":true,"note":"累計"},"info":["試験生産の量は対象期間が分からないため、年換算していない。","2026年10月の概数を採用。既存予測の丸め値は変更していません。"],"refs":["whiteH","pilot",{"event":"whitemesa","date":"2025-12-19"}]},
+    {"project":"whitemesa","element":"Tb","capacity":21,"pilot":{"month":"2026-03","kg":1,"note":"初回"},"info":["試験生産の量は対象期間が分からないため、年換算していない。","2026年10月の概数を採用。既存予測の丸め値は変更していません。"],"refs":["whiteH","pilot",{"event":"whitemesa","date":"2026-03-25"}]},
+    {"project":"whitemesa","element":"Sm","capacityOf":["whitemesa|Sm"],"basis":true,"refs":[{"capacity":"whitemesa|Sm"},"pilot"]},
+    {"project":"whitemesa","element":"Gd","capacityOf":["whitemesa|Gd"],"pilot":{"month":"2026-12","kg":25},"info":["試験生産の量は対象期間が分からないため、年換算していない。"],"basis":true,"refs":[{"capacity":"whitemesa|Gd"},"pilot"]},
+    {"project":"whitemesa","element":"Eu","capacityOf":["whitemesa|Eu"],"basis":true,"refs":[{"capacity":"whitemesa|Eu"},"pilot"]},
+    {"project":"mtweld","element":"NdPr","capacityOf":["mtweld|NdPr"],"output":8300,"period":"2025年7月〜2026年6月","how":"計算値：販売量 × NdPrの割合","ratio":"参考比","reference":true,"approx":["output","ratio"],"info":["会社はNdPrの生産量を公表していないため、計算値を実績とみなしている。計算は、下の行の販売量35,319 t（希土類酸化物、州政府の統計）× 鉱石中のNdPrの割合 約23.4%（2024年6月の埋蔵量）≒ 8,300 t。精鉱のNdPrの割合が鉱石と同じで、販売量が生産量に近いという仮定を置き、後の工程で失われる分は引いていない。能力は拡張後の目標で、最終製品のNdPrに換算した値のため、比率は参考。Lynasは2026年7〜9月期に「精鉱中のNdPrが過去最高」と説明したが、量は示していない。"],"refs":["waText","waData","mwOre","mwPlan","report"]},
+    {"project":"mtweld","element":"RE","step":"採掘・選鉱","output":35319,"period":"2025年7月〜2026年6月","how":"販売量（生産量ではない）","info":["西オーストラリア州政府の統計による、Lynasの州内拠点の販売量。精鉱と、Kalgoorlieで作った炭酸塩に含まれる酸化物の合計。前年度は33,850 t。会社はMt Weldの精鉱の生産量を公表していない。"],"refs":["waText","waData"]},
+    {"project":"kalgoorlie","element":"NdPr","capacityOf":["kalgoorlie|NdPr"],"period":"生産中・数量は非公表","info":["能力は、最終製品のNdPrで年約9,000 tをまかなえる原料の量。炭酸塩に含まれるNdPrの量は公表されていない。"],"refs":["kalAr"]},
+    {"project":"kalgoorlie","element":"RE","step":"分解・浸出","capacity":38000,"output":9502.8,"period":"2025年","how":"混合炭酸塩の乾燥重量","ratio":"能力比","info":["州の環境規制に基づく報告書の実績。酸化物の量ではなく炭酸塩の重さなので、ほかの行とは直接比べられない。2024年は4,953.6 t（6月期に初生産）。2025年11月に停電で減産。能力は州政府の資料の「年最大38,000 t」で、乾燥重量かどうかは書かれていない。原料はMt Weldの精鉱なので、Mt Weldの行とは足し合わせない。"],"refs":["kal25","kal24","waCap"]},
+    {"otherProjects":true},
+    {"project":"trei","element":"RE","step":"分離・精製","capacity":4000,"sub":"2015年の計画","output":1000,"moreThan":true,"period":"2024年","how":"対日出荷量（生産量は非公表）","info":["通関データに基づくReutersの報道で、日本向けに1,000 t超を出荷。酸化物換算かどうかは書かれていない。TREI全体の生産量は公表されていない。能力欄は2015年の計画（年最大4,000 tの酸化物）。工程は分離・精製で、採掘と分解はインド国営のIRELが担い、TREIはIRELの混合塩化希土を買う。IRELの混合塩化希土の生産は2021年度に5,578 t。2025年6月にインド政府がIRELに対日供給の停止を求めたと報じられたが、実際に止まったかは確認できない。"],"refs":["treiPlan","treiShip","irel"]},
+    {"project":"sareco","element":"RE","step":"分解・浸出","capacityOf":["sareco|混合炭酸希土"],"sub":"当初目標","output":68.4,"period":"2015年（以後は未確認）","how":"精鉱中の酸化物","ratio":"参考比","reference":true,"info":["ウラン鉱の残渣から混合希土を作る工場の、確認できた最後の年間実績。2014年は約240 t。能力欄は2012年の開所時の目標で、2014年に年700 tへ引き下げられた。2026年に工場を取得したLindianの下での初生産の発表は確認できない。"],"refs":["srcoPlan","srcoUsgs"]}
+  ],
+  "otherProjects": {
+    "src": {"period":"未確認"},
+    "caldeira": {"period":"計画値・生産前","info":["商業生産はまだない。","試験プラントで2026年1〜5月に混合炭酸塩213.8 kgを生産。"],"refs":["calPilot"]},
+    "aclara": {"period":"計画値・生産前","info":["商業生産はまだない。","2025年の試験プラントで、粘土約200 tから重希土類の炭酸塩約150 kgを生産。"],"refs":["carPilot"]},
+    "lofdal": {"period":"計画値・生産前","info":["商業生産はまだない。","試験で炭酸塩約0.5 kgを生産（2025年1月公表）。"],"refs":["lofPilot"]},
+    "longonjo": {"period":"計画値・生産前","info":["商業生産はまだない。","会社は生産開始前の段階と説明。"],"refs":["lonPre"]},
+    "northstanmore": {"period":"計画値・生産前","info":["商業生産はまだない。","試験プラントで精鉱を作っているが、乾燥重量は公表されていない。"],"refs":["nsPilot"]},
+    "goschen": {"period":"計画値・生産前","info":["商業生産はまだない。","最終投資判断の前。"],"refs":["gosAr"]},
+    "rockingham": {"period":"計画値・生産前","info":["商業生産はまだない。","調査の段階で、建設前。"],"refs":["rockJx"]}
+  }
+}

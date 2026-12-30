@@ -1,0 +1,66 @@
+/* 全体報告書: the cover, the text, and its figure windows onto the other tabs (js/page/report.js) */
+/* the report's cover: its label and title on a panel, with the crystals of css/cover.svg */
+#report { position: relative; margin-top: 24px; scroll-margin-top: 200px; }
+#report > .yf-eyebrow { position: absolute; z-index: 1; left: clamp(18px, 3vw, 44px); top: clamp(20px, 2.4vw, 36px); margin: 0; }
+#report > h1 { box-sizing: border-box; display: flex; align-items: center; min-height: clamp(180px, 15vw, 230px); margin: 0; padding: 62px 42% 28px clamp(18px, 3vw, 44px); font-size: clamp(24px, 2.3vw, 36px); line-height: 1.5; text-wrap: balance; border: 1px solid var(--color-border-line); border-radius: var(--cds-radius-lg); box-shadow: var(--shadow); background: url(cover.svg) right center / min(44%, 600px) auto no-repeat, linear-gradient(105deg, var(--color-bg) 35%, var(--color-accent-soft)); }
+:root:lang(ja) #report > h1 { word-break: auto-phrase; }
+@media (max-width: 1000px) { #report > h1 { padding-right: 46%; background-size: 50% auto, cover; } }
+@media (max-width: 640px) { #report { margin-top: 14px; } #report > h1 { min-height: 0; padding: 50px 18px 128px; font-size: 21px; background-size: 310px auto, cover; background-position: right -20px bottom -4px, center; } }
+/* ---- 全体報告書 (report tab): the report text, with figures 2-9 as live windows onto the other tabs (js/page/report.js) ---- */
+.yf-report { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 0 36px; align-items: start; margin-top: var(--cds-gap-lg); }
+@media (max-width: 1000px) { .yf-report { grid-template-columns: minmax(0, 1fr); } .yf-rtoc { display: none; } }
+.yf-rtoc { position: sticky; top: calc(var(--bar-h) + 3px); max-height: calc(100vh - var(--bar-h) - 21px); overflow-y: auto; padding: var(--cds-pad-md) 0; font-size: var(--cds-font-size-caption); }
+.yf-rtoc .hd { margin: 0 0 var(--cds-gap-sm); font-weight: 700; letter-spacing: 0.04em; color: var(--color-fg); }
+.yf-rtoc ol { list-style: none; margin: 0; padding: 0; border-left: 2px solid var(--color-border-line); }
+.yf-rtoc a { display: block; padding: 7px 10px 7px 13px; margin-left: -2px; border-left: 2px solid transparent; color: var(--color-fg-2); text-decoration: none; line-height: 1.5; }
+.yf-rtoc a:hover { color: var(--color-fg); background: var(--color-panel); border-radius: 0 6px 6px 0; }
+/* a wide screen gets a larger table of contents */
+@media (min-width: 1500px) { .yf-report { grid-template-columns: 250px minmax(0, 1fr); } .yf-rtoc { font-size: 14.5px; } .yf-rtoc a { padding: 9px 12px 9px 14px; } }
+.yf-rtoc a[aria-current="true"] { border-left-color: var(--color-accent); color: var(--color-accent); background: var(--color-accent-soft); border-radius: 0 6px 6px 0; font-weight: var(--cds-font-weight-medium); }
+/* text and figures share one column width, so a wide screen gets longer lines and figure windows no wider than the text */
+.yf-rbody { min-width: 0; max-width: 1120px; font-size: 15px; }
+@media (min-width: 1500px) { .yf-rbody { font-size: 16px; } }
+.yf-rbody p, .yf-rbody li { line-height: 1.95; }
+.yf-rbody p { margin: 0 0 1em; }
+.yf-rbody ul, .yf-rbody ol { margin: 0 0 1.1em; padding-left: 1.4em; }
+.yf-rbody li + li { margin-top: 0.35em; }
+.yf-rbody :is(h2, h3) { font-weight: 700; }
+.yf-rbody h2 { scroll-margin-top: calc(var(--bar-h) + 8px); margin: 52px 0 var(--cds-gap-lg); padding-top: var(--cds-gap-lg); border-top: 1px solid var(--color-border-line); font-size: 22px; }
+.yf-rbody h2:first-child { margin-top: 8px; padding-top: 0; border-top: 0; }
+.yf-rbody h3 { font-family: var(--font-anthropic-serif); font-size: 17px; line-height: 1.5; margin: 34px 0 var(--cds-gap-md); }
+.yf-rbody strong { font-weight: var(--cds-font-weight-medium); }
+.yf-rbody .yf-rtake { counter-reset: take; list-style: none; padding: 4px clamp(16px, 2.2vw, 30px); background: var(--color-bg); border: 1px solid var(--color-border-line); border-left: 4px solid var(--color-accent); border-radius: var(--cds-radius-lg); box-shadow: var(--shadow); }
+.yf-rbody .yf-rtake li { counter-increment: take; position: relative; margin: 0; padding: 15px 0 15px 46px; }
+.yf-rbody .yf-rtake li + li { border-top: 1px solid var(--color-border-line); }
+.yf-rbody .yf-rtake li::before { content: counter(take, decimal-leading-zero); position: absolute; left: 0; top: 17px; width: 30px; border-radius: 6px; background: var(--color-accent-soft); color: var(--color-accent); font-size: 13px; font-weight: 600; line-height: 26px; text-align: center; font-variant-numeric: tabular-nums; }
+.yf-rbody .yf-cite { font-size: 0.78em; vertical-align: 0.35em; line-height: 0; text-decoration: none; font-variant-numeric: tabular-nums; }
+.yf-rbody .yf-cite:hover { text-decoration: underline; }
+.yf-formula { margin: 0 0 1.1em; padding: var(--cds-pad-md) var(--cds-pad-lg); background: var(--color-panel); border-radius: var(--cds-radius); font-weight: var(--cds-font-weight-medium); line-height: 1.8; }
+.yf-rfig { margin: 28px 0 36px; scroll-margin-top: calc(var(--bar-h) + 8px); }
+.yf-rfig figcaption { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 6px 16px; margin-top: var(--cds-gap-md); font-weight: var(--cds-font-weight-medium); font-size: 15px; line-height: 1.6; text-align: center; }
+.yf-rimg { max-width: 780px; margin: 0 auto; background: var(--color-bg); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius-lg); box-shadow: var(--shadow); padding: var(--cds-pad-md); }
+.yf-rimg img { display: block; width: 100%; height: auto; border-radius: var(--cds-radius); }
+/* figure 1 has one image per theme; show the one matching the light/dark theme (same rule as css/tokens.css) */
+.yf-rimg img.yf-th-dark { display: none; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .yf-rimg img.yf-th-light { display: none; }
+  :root:not([data-theme="light"]) .yf-rimg img.yf-th-dark { display: block; }
+}
+:root[data-theme="dark"] .yf-rimg img.yf-th-light { display: none; }
+:root[data-theme="dark"] .yf-rimg img.yf-th-dark { display: block; }
+.yf-rframe { max-width: 840px; margin: 0 auto; overflow: hidden; border-radius: var(--cds-radius-lg); } /* a little wider than figure 1 (780px); js/page/report.js scales the window to it */
+.yf-rframe.dash-skeleton { min-height: 360px; }
+.yf-rframe iframe { display: block; width: 100%; height: 360px; border: 0; background: transparent; transform-origin: 0 0; }
+.yf-ropen { font: inherit; font-size: var(--cds-font-size-caption); font-weight: 500; padding: 5px 11px; border-radius: 999px; border: 1px solid var(--color-border-strong); background: var(--color-bg); color: var(--color-fg-2); cursor: pointer; }
+.yf-ropen:hover { color: var(--color-fg); background: var(--color-panel); }
+.yf-rrefs { list-style: none; padding: 0 !important; font-size: var(--cds-font-size-caption); max-width: none !important; }
+.yf-rbody .yf-rrefs li { line-height: 1.7; padding: 4px 0 4px 3em; text-indent: -3em; scroll-margin-top: calc(var(--bar-h) + 8px); overflow-wrap: anywhere; border-radius: 6px; }
+.yf-rrefs li:target { background: var(--color-accent-soft); }
+.yf-rrefs .n { display: inline-block; width: 3em; text-indent: 0; color: var(--color-fg-muted); font-variant-numeric: tabular-nums; }
+/* a figure window: only the figure's part of one tab */
+html.yf-embed .yf-appbar, html.yf-embed #report, html.yf-embed #sources, html.yf-embed .dash-errors[hidden] { display: none; }
+html.yf-embed #dash-root { padding: 0 0 6px; }
+html.yf-embed .yf-key-oth, html.yf-embed .yf-othnote { display: none; } /* the report's timeline, map and table figures leave その他海外 out */
+html.yf-embed .yf section[data-tab] > :first-child:not(.yf-embed-off) { margin-top: 0; }
+html.yf-embed:not(.yf-embed-ready) .yf { visibility: hidden; }
+.yf-embed-off { display: none !important; }
