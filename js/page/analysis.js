@@ -6,7 +6,7 @@
   const T = (ja,en,zh) => ({ja,en,zh})[window.yfLang] || ja;
   const num1 = v => v > 0 && v < .05 ? '<0.05' : v.toLocaleString('en-US',{maximumFractionDigits:1});
   // Stock and routes show whole numbers. A small amount reads '<1' so that it is not taken for zero.
-  const num = v => v > 1e-6 && v < .5 ? '<1' : Math.round(v).toLocaleString('en-US');
+  const num = v => v > 1e-6 && v < .5 ? '<1' : Math.round(v+1e-7).toLocaleString('en-US');
   const tons = v => num(v)+' t';
   const yfElFlags = e => window.yfElFlag(e,e,'');
   // Demand that is not met never reads 100%.
@@ -35,15 +35,34 @@
     }
     return seg;
   }
+  // The start of the period as two number boxes, YYYY and MM. A complete figure in range takes effect as it is typed;
+  // on leaving the box, one out of range goes to the nearest end and an empty one returns to the figure in use.
+  function startFields(bar,state,refresh){
+    const box=add(bar,'div');add(box,'span','lbl',T('起点（月初）','Start (beginning of month)','起点（月初）'));
+    const seg=add(box,'span','an-start');seg.setAttribute('role','group');seg.setAttribute('aria-label',T('起点（月初）','Start (beginning of month)','起点（月初）'));
+    const field=(key,min,max,hint,name,unit)=>{
+      const input=add(seg,'input','yf-dem'),show=()=>{input.value=String(state[key]).padStart(hint.length,'0')};
+      Object.assign(input,{type:'number',min,max,step:1,placeholder:hint,inputMode:'numeric',title:min+' – '+max});
+      input.dataset.start=key;input.setAttribute('aria-label',name+' ('+hint+')');
+      const use=v=>{if(v!==state[key]){state[key]=v;refresh()}};
+      input.oninput=()=>{const v=Number(input.value);if(input.value!==''&&Number.isInteger(v)&&v>=min&&v<=max)use(v)};
+      input.onchange=()=>{if(input.value!=='')use(Math.max(min,Math.min(max,Math.round(Number(input.value)))));show()};
+      show();
+      add(seg,'span','',unit);
+    };
+    field('year',yfFCYears[0],yfFCYears.at(-1),'YYYY',T('年','Year','年'),T('年','/','年'));
+    field('month',1,12,'MM',T('月','Month','月'),T('月',' ','月'));
+  }
   for(const id of ['inventory','routes']){
     const inv=id==='inventory',controls=document.getElementById(id+'-controls');
     dash.draw(id,{mount(){
-      const state={e:inv?'Y':'NdPr',scenario:'基本',year:inv?2027:2032,spec:true,cn:inv,step:12,months:8,cut:0,rate:100,omit:new Set()};
+      const state={e:inv?'Y':'NdPr',scenario:'基本',year:inv?2027:2032,month:1,spec:true,cn:inv,step:12,months:8,cut:0,rate:100,omit:new Set()};
       const refresh=()=>dash.draw(id);
       const set=key=>v=>{state[key]=v;refresh()};
       choose(controls,T('元素','Element','元素'),yfShEls.map(([e])=>[e,e,e]),state.e,v=>{state.omit.clear();set('e')(v)});
       choose(controls,yfT('シナリオ'),['楽観','基本','悲観'].map(v=>[v,yfT(v)]),state.scenario,set('scenario'));
-      choose(controls,inv?T('起点（年初）','Start (beginning of year)','起点（年初）'):T('対象年','Year','年份'),yfFCYears.map(y=>[y,String(y)]),state.year,set('year'));
+      if(inv)startFields(controls,state,refresh);
+      else choose(controls,T('対象年','Year','年份'),yfFCYears.map(y=>[y,String(y)]),state.year,set('year'));
       const include=group(controls,T('計算に含める','Include','计入'));
       const toggle=(key,text)=>{
         const b=button(include,'yf-chip',text);b.setAttribute('aria-pressed',String(state[key]));
@@ -59,22 +78,28 @@
         const slider=(key,title,max,unit)=>{
           const label=add(more,'label'),cap=add(label,'span','',title),out=add(cap,'b','',state[key]+unit),input=add(label,'input');
           input.type='range';input.min=0;input.max=max;input.step=1;input.value=state[key];
-          input.oninput=()=>{state[key]=+input.value;out.textContent=input.value+unit;refresh()};
-          return label;
+          const show=(note='')=>{out.textContent=state[key]+unit+note};
+          input.oninput=()=>{state[key]=+input.value;show();refresh()};
+          return {label,show};
         };
         slider('months',T('仮の初期在庫','Assumed starting stock','假设的期初库存'),84,T('か月',' months','个月'));
         slider('cut',T('需要削減率','Demand reduction','需求削减率'),80,'%');
-        rate=slider('rate',T('中国産迂回輸入の維持率','Re-routed imports of Chinese origin retained','中国产迂回进口保留率'),100,'%');
+        // 100% is today's level. Five times it is about the whole demand for Y, so the rate needed is within reach in most cases.
+        rate=slider('rate',T('中国産迂回輸入の維持率','Re-routed imports of Chinese origin, vs today','中国产迂回进口保留率'),500,'%');
       }
       return {state,refresh,cn,rate};
     },update(el,{state:s,refresh,cn,rate}){
       cn.hidden=s.e!=='Y';
-      if(rate)rate.hidden=cn.hidden||!s.cn;
+      if(rate)rate.label.hidden=cn.hidden||!s.cn;
       el.replaceChildren();
       const raw=dash.data('forecast_assumptions'),d=yfShDemand(s.e);
       if(raw.status!=='ok'||!d){add(el,'p','yf-muted',T('予測データと年間需要を確認してください。','Check forecast data and annual demand.','请检查预测数据和年度需求。'));return}
       const rows=yfFCAssump(raw.data).filter(a=>a.element===s.e&&a.scenario===s.scenario);
-      if(inv)inventory(el,s,d,rows);
+      if(inv){
+        const level=d3.max(yfFCYears,y=>cnVolume(rows,y))||0;
+        rate.show(level?T('（',' (','（')+perYear(level*s.rate/100)+T('）',')','）'):'');
+        inventory(el,s,d,rows,level);
+      }
       else routes(el,s,d,rows,refresh);
     }});
   }
@@ -97,145 +122,162 @@
       values.forEach((v,i)=>add(tr,i?'td':'th','',v));
     }
   }
-  // The smallest cut in demand that keeps stock from running out from s.year to the last year, for one element under the
-  // chosen conditions. Supply is even within a year, so stock is tightest at a year-end: demand may not exceed
-  // (starting stock + supply so far) / years elapsed at any of them. The rate is rounded up to a whole % so that it is enough.
-  function cutNeeded(e,s){
-    const d=yfShDemand(e);
-    if(!d)return null;
-    const rows=yfFCAssump(dash.data('forecast_assumptions').data).filter(a=>a.element===e&&a.scenario===s.scenario&&(s.spec||!a.spec));
-    let have=d*s.months/12,most=Infinity,year=null;
-    yfFCYears.filter(y=>y>=s.year).forEach((y,i)=>{
-      have+=rows.reduce((v,a)=>v+yfFCVolume(a,y)*(yfFCIsCN(a.source)?(s.cn?s.rate/100:0):1),0);
-      if(have/(i+1)<most-1e-9){most=have/(i+1);year=y}
-    });
-    const rate=Math.min(100,Math.max(0,Math.ceil((1-most/d)*100-1e-9)));
-    return {d,rate,left:d*(1-rate/100),year};
-  }
-  function inventory(el,s,d,rows){
-    const years=yfFCYears.filter(y=>y>=s.year), demand=d*(1-s.cut/100), initial=d*s.months/12;
-    const months=v=>num(v/d*12)+T('か月分',' months','个月');
-    // Carry surplus forward. Unmet demand is recorded once and is not back-ordered.
-    function run(spec,cn){
-      let net=0,required=0,stock=initial,totalLoss=0,first=null,peak=null;
-      const monthly=[];
-      const annual=years.map(year=>{
-        const supply=rows.reduce((v,a)=>v+(!spec&&a.spec?0:yfFCVolume(a,year)*(yfFCIsCN(a.source)?cn:1)),0);
-        const before=required,opening=net;
-        net+=demand-supply;
-        if(net>required+1e-8){required=net;peak=year}
-        let loss=0;
-        for(let m=1;m<=12;m++){
-          stock+=(supply-demand)/12;
-          if(stock< -1e-8){loss-=stock;if(!first)first=year+'/'+String(m).padStart(2,'0')}
-          monthly.push({year,m,required:Math.max(before,opening+(demand-supply)*m/12),stock:Math.max(0,stock),loss:stock< -1e-8?-stock:0});
-          stock=Math.max(0,stock);
-        }
-        totalLoss+=loss;
-        return {year,supply,stock,loss,required};
-      });
-      return {monthly,annual,required,first,peak,totalLoss};
+  const cnVolume=(rows,y)=>d3.sum(rows.filter(a=>yfFCIsCN(a.source)),a=>yfFCVolume(a,y)); // re-routed imports of Chinese origin at 100%
+  const perYear=v=>num(v)+T(' t/年',' t/yr',' t/年');
+  // What keeps stock from running out from the start month to the end of the last year, changing one setting and leaving the others:
+  // cut, the smallest cut in demand, and rate, the smallest level of re-routed imports (null when the element has none or they are left out).
+  // Supply is even within a year, so stock is tightest at a year-end and only those are checked. Both are rounded up to a whole %
+  // so that they are enough. The third, the starting stock, is worked out month by month in inventory().
+  function needed(s,d,rows){
+    let time=0,other=d*s.months/12,cn=0,cut=0,rate=0;
+    for(const y of yfFCYears.filter(y=>y>=s.year)){
+      const part=y===s.year?(13-s.month)/12:1; // the first year counts from the start month
+      time+=part;
+      if(s.cn)cn+=part*cnVolume(rows,y);
+      other+=part*d3.sum(rows.filter(a=>!yfFCIsCN(a.source)&&(s.spec||!a.spec)),a=>yfFCVolume(a,y));
+      cut=Math.max(cut,1-(other+cn*s.rate/100)/(d*time));
+      const short=d*(1-s.cut/100)*time-other;
+      if(short>1e-8)rate=Math.max(rate,cn?short/cn:Infinity);
     }
-    const current=run(s.spec,s.cn?s.rate/100:0);
-    const {annual,required,first,totalLoss,peak}=current;
+    const up=v=>Math.ceil(v*100-1e-9);
+    return {cut:Math.min(100,up(cut)),rate:cn?up(rate):null};
+  }
+  function inventory(el,s,d,rows,level){
+    const last=yfFCYears.at(-1), offset=s.month-1, count=(last-s.year+1)*12-offset; // months from the start to the end of the last year
+    const demand=d*(1-s.cut/100), initial=d*s.months/12;
+    const months=v=>num(v/d*12)+T('か月分',' months','个月');
+    const enough=v=>months(Math.ceil(v/d*12-1e-9)*d/12); // whole months rounded up, as the slider takes them, so that they are enough
+    const at=i=>({year:s.year+Math.floor((offset+i)/12),m:(offset+i)%12+1}); // calendar month of the i-th month
+    const mm=m=>String(m).padStart(2,'0'), date=i=>at(i).year+'/'+mm(at(i).m);
+    // Supply and demand are even within a year. Surplus is carried forward; unmet demand is recorded once and is not back-ordered.
+    const supplyOf=new Map(yfFCYears.map(y=>[y,rows.reduce((v,a)=>v+(!s.spec&&a.spec?0:yfFCVolume(a,y)*(yfFCIsCN(a.source)?(s.cn?s.rate/100:0):1)),0)]));
+    const use=demand/12;
+    let net=0,required=0,stock=initial,totalLoss=0,first=null,peak=null;
+    const monthly=d3.range(count).map(i=>{
+      const {year}=at(i),supply=supplyOf.get(year)/12;
+      net+=use-supply;
+      if(net>required+1e-8){required=net;peak=year}
+      stock+=supply-use;
+      const loss=stock< -1e-8?-stock:0;
+      if(loss&&!first)first=date(i);
+      totalLoss+=loss;stock=Math.max(0,stock);
+      return {supply,required,stock,loss};
+    });
     metrics(el,[
-      [T('最低必要在庫','Minimum stock required','最低必要库存'),tons(required),months(required)+(peak?' · '+peak+T('年末に最大',' (peak at year-end)','年末达到峰值'):''),'key'],
       [T('仮の初期在庫','Assumed starting stock','假设的期初库存'),tons(initial),months(initial)],
       [T('最初の供給不足','First shortfall','首次短缺'),first||T('期間内なし','None','期间内无'),(s.cut?T('削減後の年間需要','Annual demand after the reduction','削减后的年需求'):T('年間需要','Annual demand','年需求'))+' '+tons(demand),first?'warn':''],
-      [T('累積未充足量','Cumulative unmet demand','累计未满足需求'),tons(totalLoss),s.year+' – '+years.at(-1),totalLoss?'warn':'']
-    ]);
-    const c=cutNeeded(s.e,s);
+      [T('累積未充足量','Cumulative unmet demand','累计未满足需求'),tons(totalLoss),(offset?date(0):s.year)+' – '+last,totalLoss?'warn':'']
+    ]).classList.add('an-three');
+    const c=needed(s,d,rows);
     metrics(el,[
-      [T('必要な削減率','Reduction needed','所需削减率'),c.rate?c.rate+'%':T('削減不要','None needed','无需削减'),T('期間内に供給不足を出さない最小の率','Smallest cut that avoids a shortage in the period','期间内不出现供应短缺的最小削减率'),c.rate?'warn':''],
-      [T('年間実需','Actual annual demand','年实际需求'),tons(c.d),T('削減前','Before the reduction','削减前')],
-      [T('削減後の年間需要','Annual demand after the reduction','削减后的年需求'),tons(c.left),c.rate?T('必要な削減率を当てはめた場合','With the reduction needed applied','按所需削减率计算'):T('削減なし','No reduction','不削减')],
-      [T('最も厳しい時点','Tightest point','最紧张的时点'),c.rate?T(c.year+'年末','End of '+c.year,c.year+'年末'):'—',c.rate?T('必要な削減率を決める年末','The year-end that sets the reduction','决定所需削减率的年末'):T('期間内に不足なし','No shortage in the period','期间内无短缺')]
-    ]).classList.add('an-cuts');
-    const step=s.step, count=years.length*12;
-    const label=i=>step===12?String(s.year+i/12):Math.floor(s.year+i/12)+(step===3?' Q'+(i%12/3+1):'/'+String(i%12+1).padStart(2,'0'));
-    const periods=d3.range(0,count,step);
-    // The lines take the colour of the chosen element: the selected conditions in the colour itself, the two
-    // comparisons in a darker and a greyer shade of it, each with its own dash. Figures use a shade dark enough to read.
-    const el0=yfElColor(s.e), shade=(p,c)=>`color-mix(in srgb, ${el0} ${p}%, var(${c}))`;
-    const series=[
-      [T('選択条件','Selected conditions','所选条件'),current,el0,''],
-      [T('未確定案件・中国産なし','No uncertain projects or Chinese-origin supply','不含前景未定项目及中国产'),run(false,0),shade(45,'--color-fg'),'6 4'],
-      [T('未確定案件あり・中国産なし','With uncertain projects, no Chinese-origin supply','含前景未定项目、不含中国产'),run(true,0),shade(50,'--color-fg-muted'),'2 4']
-    ].filter(([,a],i,all)=>!all.slice(0,i).some(([,b])=>b.monthly.every((v,j)=>Math.abs(v.required-a.monthly[j].required)<1e-7)));
+      [T('必要な削減率','Reduction needed','所需削减率'),c.cut?c.cut+'%':T('削減不要','None needed','无需削减'),T('期間内に供給不足を出さない最小の率','Smallest cut that avoids a shortage in the period','期间内不出现供应短缺的最小削减率'),c.cut?'warn':''],
+      [T('必要な初期在庫','Starting stock needed','所需期初库存'),required?tons(required)+' / '+enough(required):T('在庫不要','None needed','无需库存'),T('期間内に供給不足を出さない最小の在庫','Smallest stock that avoids a shortage in the period','期间内不出现供应短缺的最小库存')+(peak?T('（'+peak+'年末に最大）',' (peak at the end of '+peak+')','（'+peak+'年末达到峰值）'):''),required>initial+1e-6?'warn':''],
+      [T('迂回輸入維持率','Re-routed imports needed','迂回进口保留率'),
+        c.rate===null?'—':c.rate?c.rate+'% / '+perYear(level*c.rate/100):T('維持不要','None needed','无需保留'),
+        s.e!=='Y'?T('中国産迂回輸入を見込むのはYだけ','Only Y counts re-routed imports of Chinese origin','仅Y计入中国产迂回进口')
+          :c.rate===null?T('中国産迂回輸入分を計算に含めていません','Re-routed imports are left out of the calculation','未计入中国产迂回进口')
+          :T('期間内に供給不足を出さない最低の率（100%＝現状の'+perYear(level)+'）','Lowest level that avoids a shortage in the period (100% = '+perYear(level)+' today)','期间内不出现供应短缺的最低比率（100%＝现状'+perYear(level)+'）'),
+        c.rate>s.rate?'warn':'']
+    ]).classList.add('an-three','an-cuts');
+    // Periods follow the calendar, so the first one is shorter when the start is not the beginning of a year or quarter;
+    // it is then named by its months (2027/07–12). The charts run evenly by month, so that period is narrower too:
+    // at the same width as the others, the stock line would bend where nothing changes.
+    const step=s.step, periods=[];
+    for(let i=0;i<count;){
+      const end=Math.min(count,(Math.floor((offset+i)/step)+1)*step-offset),{year,m}=at(i),m2=at(end-1).m;
+      const span=mm(m)+(m2>m?'–'+mm(m2):''),whole=end-i===step;
+      const part=step===1||!whole?span:step===3?'Q'+(m2/3):'';
+      periods.push({i,end,year,m,part,name:year+(part?(part[0]==='Q'?' ':'/')+part:''),
+        supply:d3.sum(monthly.slice(i,end),v=>v.supply),use:use*(end-i),loss:d3.sum(monthly.slice(i,end),v=>v.loss)});
+      i=end;
+    }
     const gaps=[];
-    current.monthly.forEach((v,i)=>{
+    monthly.forEach((v,i)=>{
       if(!v.loss)return;
       if(gaps.at(-1)?.end===i)gaps.at(-1).end++;
       else gaps.push({start:i,end:i+1});
     });
-    const date=i=>Math.floor(s.year+i/12)+'/'+String(i%12+1).padStart(2,'0');
     const ranges=gaps.map(({start,end})=>date(start)+(end>start+1?' – '+date(end-1):'')).join(' / ');
+    // the colour of the chosen element, and a shade of it dark enough to read as a figure
+    const el0=yfElColor(s.e), ink=`color-mix(in srgb, ${el0} 60%, var(--color-fg))`;
+    const sign=v=>v>0?'+':'−', signed=v=>Math.abs(v)<1e-6?'0 t':Math.abs(v)<.5?'±0 t':sign(v)+tons(Math.abs(v));
     const panes=[];
-    for(const balance of [true,false]){ // the stock forecast first, then the stock needed
-      add(el,'h2','',balance?T('在庫推移予測','Stock forecast','库存走势预测'):T('必要在庫逆算（不足を起こさないための最低在庫値）','Required stock, worked backward (minimum stock needed to avoid a shortage)','必要库存倒推（避免短缺所需的最低库存）'));
-      const chart=add(el,'div','yf-panel');
-      const legend=add(chart,'div','yf-legend');
-      if(!balance)for(const [name,,color,dash] of [...series,[T('仮の初期在庫','Assumed starting stock','假设的期初库存')+' '+tons(initial),null,'var(--color-fg-muted)','4 4']]){
-        const entry=add(legend,'span');add(entry,'i','sw ln').style.borderTop='2px '+(dash?'dashed':'solid')+' '+color;entry.append(name);
-      }
-      const gap=add(legend,'span');add(gap,'i','sw gap');gap.append(T('選択条件の不足期間','Shortage period under the selected conditions','所选条件下的短缺期')+'  '+(ranges||T('なし','None','无')));
-      const plot=add(chart,'div','an-scroll');
+    // One chart: its panel, the axis that stays in place, and the plot that scrolls together with the other chart's
+    function frame(title,domain,h){
+      add(el,'h2','',title);
+      const chart=add(el,'div','yf-panel'),legend=add(chart,'div','yf-legend'),plot=add(chart,'div','an-scroll');
       panes.push(plot);
       plot.onscroll=()=>{for(const other of panes)if(other.scrollLeft!==plot.scrollLeft)other.scrollLeft=plot.scrollLeft};
-      const w=Math.max(plot.clientWidth,85+periods.length*(step===12?64:step===3?64:48)),h=236;
+      // room for the figures: a little more per period when a short first one stands beside the next
+      const short=periods.length>1&&periods[0].end<step,least=step===1?48:!short?64:step===3?80:104;
+      const w=Math.max(plot.clientWidth,Math.ceil(94+count*least/step));
       const axis=d3.select(plot).append('svg').attr('class','stock-axis').attr('width',63).attr('height',h+40);
       const svg=d3.select(plot).append('svg').attr('width',w).attr('height',h+40);
       const x=d3.scaleLinear().domain([0,count]).range([64,w-30]);
-      const max=balance?d3.max(current.monthly,v=>v.stock):d3.max(series,v=>v[1].required);
-      const y=d3.scaleLinear().domain([0,Math.max(1,initial,max)*1.05]).nice(4).range([h,36]);
-      for(const {start,end} of gaps)svg.append('rect').attr('class','stock-gap').attr('x',x(start)).attr('width',x(end)-x(start)).attr('y',12).attr('height',h-12).attr('fill','var(--color-bad)').attr('opacity',.14);
-      axis.append('g').attr('transform','translate(61,0)').call(d3.axisLeft(y).ticks(4).tickFormat(t=>num1(t)+' t').tickSize(0)).call(g=>g.select('.domain').remove());
-      svg.append('g').attr('transform','translate(64,0)').call(d3.axisLeft(y).ticks(4).tickFormat(()=>'').tickSize(94-w)).call(g=>g.select('.domain').remove());
-      for(const i of periods){
-        const g=svg.append('g').attr('class','tick');
-        g.append('line').attr('x1',x(i)).attr('x2',x(i)).attr('y1',12).attr('y2',h).attr('opacity',i%12?.35:1);
-        const cx=x(i+step/2);
-        g.append('text').attr('x',cx).attr('y',h+16).attr('text-anchor','middle').text(step===12?label(i):label(i).slice(5));
-        if(step!==12&&i%(step===1?3:6)===0)g.append('text').attr('x',cx).attr('y',h+32).attr('text-anchor','middle').attr('font-weight',700).text(label(i).slice(0,4));
+      const y=d3.scaleLinear().domain(domain).nice(4).range([h,36]);
+      const back=svg.append('g');
+      // a centred text of a narrow first period moves right, clear of the axis
+      const inside=t=>t.attr('x',Math.max(+t.attr('x'),66+t.node().getComputedTextLength()/2));
+      axis.append('g').attr('transform','translate(61,0)').call(d3.axisLeft(y).ticks(5).tickFormat(t=>(t<0?'−':'')+num1(Math.abs(t))+' t').tickSize(0)).call(g=>g.select('.domain').remove());
+      svg.append('g').attr('transform','translate(64,0)').call(d3.axisLeft(y).ticks(5).tickFormat(()=>'').tickSize(94-w)).call(g=>g.select('.domain').remove());
+      periods.forEach((p,k)=>{
+        const g=svg.append('g').attr('class','tick'),cx=(x(p.i)+x(p.end))/2,yearly=step===12&&!p.part;
+        g.append('line').attr('x1',x(p.i)).attr('x2',x(p.i)).attr('y1',12).attr('y2',h).attr('opacity',p.m===1?1:.35);
+        inside(g.append('text').attr('x',cx).attr('y',h+16).attr('text-anchor','middle').text(yearly?p.year:p.part));
+        if(!yearly&&(!k||p.m%(step===1?3:6)===1))inside(g.append('text').attr('x',cx).attr('y',h+32).attr('text-anchor','middle').attr('font-weight',700).text(p.year));
+      });
+      const figure=(px,py,text,fill,anchor='middle',cls='')=>svg.append('text').attr('class','stock-value'+cls).attr('x',px).attr('y',py).attr('text-anchor',anchor).attr('fill',fill).text(text);
+      const pan=w>plot.clientWidth?T(' 横スクロールで両図が連動します。',' Scroll horizontally to pan both charts.',' 横向滚动可同步查看两图。'):'';
+      return {chart,legend,svg,back,x,y,h,w,inside,figure,pan};
+    }
+    {
+      const {chart,legend,svg,back,x,y,h,figure,pan}=frame(T('在庫推移予測','Stock forecast','库存走势预测'),[0,Math.max(1,initial,d3.max(monthly,v=>v.stock))*1.05],236);
+      const gap=add(legend,'span');add(gap,'i','sw gap');gap.append(T('選択条件の不足期間','Shortage period under the selected conditions','所选条件下的短缺期')+'  '+(ranges||T('なし','None','无')));
+      for(const {start,end} of gaps)back.append('rect').attr('class','stock-gap').attr('x',x(start)).attr('width',x(end)-x(start)).attr('y',12).attr('height',h-12).attr('fill','var(--color-bad)').attr('opacity',.14);
+      const values=[initial,...monthly.map(v=>v.stock)],trace=d3.area().x(v=>x(v[0])).y0(y(0)).y1(v=>y(v[1]));
+      // stock that runs out within a month reaches zero there, not at the month's end: the line keeps its slope down to zero
+      const points=values.flatMap((v,i)=>i&&monthly[i-1].loss&&values[i-1]>1e-8?[[i-1+values[i-1]/(values[i-1]+monthly[i-1].loss),0],[i,v]]:[[i,v]]);
+      svg.append('path').attr('d',trace(points)).attr('fill',el0).attr('opacity',.18);
+      svg.append('path').attr('d',trace.lineY1()(points)).attr('stroke',el0).attr('fill','none').attr('stroke-width',2.7);
+      for(const p of periods)svg.append('circle').attr('cx',x(p.end)).attr('cy',y(values[p.end])).attr('r',4).attr('fill',el0).append('title').text(p.name+' · '+tons(values[p.end]));
+      // the figure of the starting stock moves above the first period's when the two are at about the same height
+      const y0=y(initial),y1=y(values[periods[0].end]);
+      const zero=v=>v<1e-8,write=(i,py,anchor)=>figure(x(i)+(i?0:3),py,tons(values[i]),zero(values[i])?null:ink,anchor,zero(values[i])?' empty':'');
+      write(0,Math.min(h-5,y0-8,Math.abs(y1-8-y0)<16||Math.abs(y1-y0)<14?y1-21:h),'start');
+      for(const p of periods)write(p.end,Math.min(h-5,y(values[p.end])-8));
+      add(chart,'p','yf-muted',T('赤い帯は在庫を使い切り、需要を満たせない月です。','Red bands mark months when stock has run out and demand is not met.','红色区域表示库存已耗尽、需求无法满足的月份。')+pan);
+    }
+    {
+      // supply up, consumption down, and the balance of the two as a line
+      const {chart,legend,svg,x,y,h,w,inside,figure,pan}=frame(T('消費量と供給量の推移（収支）','Consumption, supply and balance','消费量与供应量走势（收支）'),[-d3.max(periods,p=>p.use)*1.12,Math.max(d3.max(periods,p=>p.supply),d3.max(periods,p=>p.use)*.1)*1.12],300);
+      const key=(text,cls,style)=>{const e=add(legend,'span');Object.assign(add(e,'i','sw'+cls).style,style);e.append(text)};
+      const down='color-mix(in srgb, var(--color-fg-muted) 55%, var(--color-bg))',line='var(--color-fg)';
+      const names=[T('供給量','Supply','供应量'),T('消費量','Consumption','消费量'),T('収支（供給量−消費量）','Balance (supply minus consumption)','收支（供应量−消费量）')];
+      key(names[0],'',{background:el0});key(names[1],'',{background:down});key(names[2],' ln',{borderTop:'2px solid '+line});
+      const width=p=>Math.min(56,(x(p.end)-x(p.i))*.62),mid=p=>(x(p.i)+x(p.end))/2;
+      for(const p of periods)for(const [v,fill,cls,name] of [[p.supply,el0,'flow-in',names[0]],[-p.use,down,'flow-out',names[1]]]){
+        svg.append('rect').attr('class',cls).attr('x',mid(p)-width(p)/2).attr('width',width(p)).attr('y',Math.min(y(0),y(v))).attr('height',Math.abs(y(v)-y(0))).attr('fill',fill).attr('opacity',.8).append('title').text(name+' '+p.name+' · '+tons(Math.abs(v)));
       }
-      if(!balance)svg.append('line').attr('x1',64).attr('x2',w-30).attr('y1',y(initial)).attr('y2',y(initial)).attr('stroke','var(--color-fg-muted)').attr('stroke-dasharray','4 4');
-      const labels=[];
-      for(const [name,data,color,dash] of (balance?series.slice(0,1):series.slice().reverse())){
-        const values=[balance?initial:0,...data.monthly.map(v=>balance?v.stock:v.required)];
-        const trace=d3.area().x((v,i)=>x(i)).y0(y(0)).y1(v=>y(v));
-        if(balance)svg.append('path').attr('d',trace(values)).attr('fill',color).attr('opacity',.18);
-        svg.append('path').attr('d',trace.lineY1()(values)).attr('stroke',color).attr('fill','none').attr('stroke-width',dash?2:2.7).attr('stroke-dasharray',dash);
-        for(const i of periods)svg.append('circle').attr('cx',x(i+step)).attr('cy',y(values[i+step])).attr('r',dash?3:4).attr('fill',color).append('title').text(name+' '+label(i)+' · '+tons(values[i+step]));
-        if(balance)labels.push({at:0,value:initial,color:shade(60,'--color-fg'),top:y(values[step])-21});
-        for(const i of periods)labels.push({at:i+step,value:values[i+step],color:dash?color:shade(60,'--color-fg'),main:!dash});
+      svg.append('line').attr('x1',64).attr('x2',w-30).attr('y1',y(0)).attr('y2',y(0)).attr('stroke','var(--color-fg-muted)');
+      const bal=p=>p.supply-p.use;
+      svg.append('path').attr('class','flow-net').attr('d',d3.line().x(mid).y(p=>y(bal(p)))(periods)).attr('stroke',line).attr('fill','none').attr('stroke-width',2.2);
+      for(const p of periods){
+        const b=bal(p),cy=y(b),top=y(p.supply)-6,low=y(-p.use)+14;
+        svg.append('circle').attr('cx',mid(p)).attr('cy',cy).attr('r',4).attr('fill',line).attr('stroke','var(--color-bg)').attr('stroke-width',1.5).append('title').text(names[2]+' '+p.name+' · '+(Math.abs(b)<1e-6?'0':sign(b)+num1(Math.abs(b)))+' t');
+        inside(figure(mid(p),top,tons(p.supply),ink));
+        inside(figure(mid(p),low,tons(p.use),'var(--color-fg-2)'));
+        // the balance: on the far side of zero from the point, else on the near side; where the bars are too short for either,
+        // outside the bar's own figure
+        const free=v=>Math.abs(v-low)>=15&&Math.abs(v-top)>=15;
+        const by=[b<0?cy+17:cy-9,b<0?cy-9:cy+17].find(free)??(b<0?low+14:top-14);
+        inside(figure(mid(p),by,signed(b),b<= -.5?'var(--color-bad)':line)).classed('flow-balance',true);
       }
-      // Figures at each period end. Equal figures share one label; the rest are kept 13px apart.
-      for(const group of d3.group(labels,v=>v.at).values()){
-        const shown=[];
-        for(const v of group.reverse().sort((a,b)=>!!b.main-!!a.main)){
-          v.text=tons(v.value);
-          if(!shown.some(o=>o.text===v.text))shown.push(v);
-        }
-        shown.sort((a,b)=>a.value-b.value);
-        let limit=h-5;
-        shown.forEach((v,i)=>{
-          // With several lines, a figure goes under its point when it is the lowest or the line above is too close.
-          const at=y(v.value),above=shown[i+1],below=shown[i-1];
-          const under=shown.length>1&&at+17<h&&(!below||(above&&at-y(above.value)<26&&y(below.value)-at>34));
-          v.y=under?at+16:Math.min(limit,at-8,Math.abs((v.top??-99)+13-at)<16?v.top:h);
-          limit=v.y-13;
-        });
-        for(const v of shown){
-          const empty=balance&&v.value<1e-8;
-          svg.append('text').attr('class','stock-value'+(empty?' empty':'')).attr('x',x(v.at)+(v.at?0:3)).attr('y',v.y).attr('text-anchor',v.at?'middle':'start').attr('fill',empty?null:v.color).text(empty?'0 t':v.text);
-        }
-      }
-      add(chart,'p','yf-muted',(balance?T('赤い帯は在庫を使い切り、需要を満たせない月です。','Red bands mark months when stock has run out and demand is not met.','红色区域表示库存已耗尽、需求无法满足的月份。'):T('必要在庫は起点から各月末までの累積不足の最大値。同じ推移の線はまとめています。','Required stock is the largest cumulative shortfall from the start to the end of each month. Lines that follow the same path are merged.','必要库存为从起点至各月末累计缺口的最大值。走势相同的曲线已合并。'))+(w>plot.clientWidth?T(' 横スクロールで両図が連動します。',' Scroll horizontally to pan both charts.',' 横向滚动可同步查看两图。'):''));
+      add(chart,'p','yf-muted',T('棒は各期間の合計で、供給量を上、消費量を下に示します。収支がマイナスの期間は、その分だけ在庫を取り崩します。','Bars are totals for each period: supply upward, consumption downward. Where the balance is negative, that amount is drawn from stock.','柱形为各期间合计，供应量向上、消费量向下。收支为负的期间，相应数量需动用库存。')+pan);
     }
     add(el,'h2','',T('期間別の内訳','Breakdown by period','各期间明细'));
-    table(el,[T('期間','Period','期间'),T('需要','Demand','需求'),T('供給','Supply','供应'),T('必要初期在庫','Starting stock required','必要期初库存'),T('期末在庫','Closing stock','期末库存'),T('未充足','Unmet demand','未满足')],periods.map(i=>{
-      const end=current.monthly[i+step-1];
-      return [label(i),...[demand*step/12,annual[Math.floor(i/12)].supply*step/12,end.required,end.stock,d3.sum(current.monthly.slice(i,i+step),v=>v.loss)].map(tons)];
+    table(el,[T('期間','Period','期间'),T('需要','Demand','需求'),T('供給','Supply','供应'),T('必要初期在庫','Starting stock required','必要期初库存'),T('期末在庫','Closing stock','期末库存'),T('未充足','Unmet demand','未满足')],periods.map(p=>{
+      const end=monthly[p.end-1];
+      return [p.name,...[p.use,p.supply,end.required,end.stock,p.loss].map(tons)];
     }));
     add(el,'p','yf-muted',T('数値は四捨五入した整数のため、合計が合わないことがあります。在庫月数の基準は削減前の需要。毎月の供給・消費は年計の1/12とし、余剰を繰り越します。初期在庫は実測値ではなく仮定です。','Figures are rounded to whole numbers, so totals may not add up. Months of stock are based on demand before the reduction. Supply and consumption in each month are 1/12 of the annual figure, and any surplus is carried forward. The starting stock is an assumption, not a measured value.','数值四舍五入取整，合计可能略有出入。库存月数以削减前的需求为基准。每月供应与消费按全年的1/12计算，盈余结转至下月。期初库存为假设值，并非实测值。'));
   }

@@ -43,7 +43,7 @@
     mississippi: ['米国', 'Tronox', T('ミシシッピ州の精製工場', 'Mississippi refinery', '密西西比州精炼厂'), 'rockingham'],
     eneabba: ['オーストラリア', 'Iluka', T('Eneabba 精製所', 'Eneabba refinery', 'Eneabba 精炼厂'), 'goschen'],
   };
-  const elName = { LaCe: 'La・Ce', NdFeB: T('NdFeB磁石', 'NdFeB magnets', 'NdFeB磁体') };
+  const elName = { RE: T('希土類合計', 'All REEs', '稀土合计'), LaCe: 'La・Ce', NdFeB: T('NdFeB磁石', 'NdFeB magnets', 'NdFeB磁体') };
   const project = (id) => (dash.data('jp_projects').data || []).find((p) => p.id === id);
   const tags = (p) => String((p && p.el_tags) || '').split('|').filter(Boolean);
   window.yfSiteInfo = (id) => {
@@ -78,7 +78,7 @@
     if (els !== null) box.append(window.yfSiteFlags(id, els, done));
     return box;
   };
-  const elLong = { Y: T('イットリウム', 'Yttrium', '钇'), Dy: T('ジスプロシウム', 'Dysprosium', '镝'), Tb: T('テルビウム', 'Terbium', '铽'), Sm: T('サマリウム', 'Samarium', '钐'), NdPr: T('ネオジム・プラセオジム', 'Neodymium–praseodymium', '钕镨'), Gd: T('ガドリニウム', 'Gadolinium', '钆'), Lu: T('ルテチウム', 'Lutetium', '镥'), Eu: T('ユウロピウム', 'Europium', '铕'), 'Dy+Tb': T('合計値', 'Combined', '合计') };
+  const elLong = { RE: T('希土類の合計', 'Rare earths combined', '稀土合计'), Y: T('イットリウム', 'Yttrium', '钇'), Dy: T('ジスプロシウム', 'Dysprosium', '镝'), Tb: T('テルビウム', 'Terbium', '铽'), Sm: T('サマリウム', 'Samarium', '钐'), NdPr: T('ネオジム・プラセオジム', 'Neodymium–praseodymium', '钕镨'), Gd: T('ガドリニウム', 'Gadolinium', '钆'), Lu: T('ルテチウム', 'Lutetium', '镥'), Eu: T('ユウロピウム', 'Europium', '铕'), 'Dy+Tb': T('合計値', 'Combined', '合计') };
   // an element as its flag and full name; 「Dy+Tb」 becomes two flags
   window.yfElNode = (e) => {
     const box = document.createElement('span');
@@ -89,27 +89,32 @@
   };
   // ---- a filter in a table's header: the column title opens a list of check boxes ----
   // items: [value, () => node, text, class]; chosen: a Set the caller keeps (empty = everything is shown).
-  window.yfHeadFilter = (parent, title, items, chosen, onchange) => {
+  // sort: the list holds orders for the rows instead, one at a time (empty = the table's own order).
+  window.yfHeadFilter = (parent, title, items, chosen, onchange, sort = false) => {
     const make = (tag, cls, to, text) => { const n = document.createElement(tag); n.className = cls; if (text) n.textContent = text; to.append(n); return n; };
     const box = make('div', 'yf-hf', parent), btn = make('button', 'yf-hf-btn', box);
     make('span', '', btn, title);
-    btn.insertAdjacentHTML('beforeend', '<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 1.5h10L7.2 6.2v4.3L4.8 9.2v-3z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>');
+    btn.insertAdjacentHTML('beforeend', '<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="' + (sort ? 'M3 1v9.5M.8 8.2 3 10.5l2.2-2.3M7 2h4.5M7 5.5h3M7 9h1.5' : 'M1 1.5h10L7.2 6.2v4.3L4.8 9.2v-3z') + '" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>');
     const badge = make('span', 'n', btn), list = make('div', 'yf-hf-list', box);
     btn.type = 'button'; btn.setAttribute('aria-haspopup', 'dialog'); btn.setAttribute('aria-expanded', 'false');
-    list.setAttribute('role', 'dialog'); list.setAttribute('aria-label', title + T('の絞り込み', ' filter', '筛选'));
-    const clear = make('button', 'yf-hf-clear', list, T('すべて表示', 'Show all', '全部显示'));
+    list.setAttribute('role', 'dialog'); list.setAttribute('aria-label', title + (sort ? T('の並べ替え', ' order', '排序') : T('の絞り込み', ' filter', '筛选')));
+    const clear = make('button', 'yf-hf-clear', list, sort ? T('元の並び順', 'Default order', '默认顺序') : T('すべて表示', 'Show all', '全部显示'));
     clear.type = 'button';
     const checks = items.map(([value, node, , cls]) => {
       const row = make('label', 'yf-hf-opt ' + (cls || ''), list), input = make('input', '', row);
-      input.type = 'checkbox'; input.value = value; row.append(node());
-      input.onchange = () => { chosen[input.checked ? 'add' : 'delete'](value); show(); onchange(); };
+      input.type = sort ? 'radio' : 'checkbox'; input.value = value; row.append(node());
+      input.onchange = () => {
+        if (sort) chosen.clear();
+        chosen[input.checked ? 'add' : 'delete'](value); show(); onchange();
+      };
       return input;
     });
     const show = () => {
       const n = items.filter(([v]) => chosen.has(v)).length;
       checks.forEach((c) => { c.checked = chosen.has(c.value); });
-      badge.textContent = n || ''; btn.classList.toggle('on', n > 0); clear.disabled = !n;
-      btn.setAttribute('aria-label', title + T('：絞り込み', ': filter', '：筛选') + (n ? T('（' + n + '件選択中）', ' (' + n + ' selected)', '（已选' + n + '项）') : ''));
+      badge.textContent = sort ? '' : n || ''; btn.classList.toggle('on', n > 0); clear.disabled = !n;
+      if (sort) btn.setAttribute('aria-label', title + T('：並べ替え', ': order', '：排序') + (n ? T('（', ' (', '（') + items.find(([v]) => chosen.has(v))[2] + T('）', ')', '）') : ''));
+      else btn.setAttribute('aria-label', title + T('：絞り込み', ': filter', '：筛选') + (n ? T('（' + n + '件選択中）', ' (' + n + ' selected)', '（已选' + n + '项）') : ''));
     };
     const outside = (ev) => { if (!box.contains(ev.target)) open(false); };
     const open = (on) => {
