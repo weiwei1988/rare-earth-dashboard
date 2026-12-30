@@ -121,10 +121,13 @@ export function createDash({ datasets, failed = [], root, onError }) {
     started = true;
     renderAll();
 
-    // a part that was hidden (a tab) is drawn when it is shown, at its real width
+    // a part that was hidden (a tab) is drawn when it is shown, at its real width. Only a part that was hidden before and is
+    // shown now counts: a drawing that hides a part and shows it again must not start another redraw, or the page never rests
     new MutationObserver((records) => {
-      if (records.some((r) => r.attributeName === 'hidden' && !r.target.hidden)) scheduleAll();
-    }).observe(root, { subtree: true, attributes: true, attributeFilter: ['hidden'] });
+      const before = new Map(); // element -> was it hidden before these changes (its first record)
+      records.forEach((r) => { if (!before.has(r.target)) before.set(r.target, r.oldValue !== null); });
+      if ([...before].some(([el, was]) => was && !el.hidden)) scheduleAll();
+    }).observe(root, { subtree: true, attributes: true, attributeFilter: ['hidden'], attributeOldValue: true });
 
     // redraw when the width changes
     let lastW = root.clientWidth;

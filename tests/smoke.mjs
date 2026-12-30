@@ -47,6 +47,21 @@ try {
     await page.waitForTimeout(300);
     const firstYears = await row('mx-years', 2);
     if (firstYears !== '2027 2028 2029') errors.push(`${scheme} mx-years Dy: ${firstYears}`);
+    // a tab at rest must not redraw itself: a chart replaced under a finger loses the tap (＋ and − on this tab)
+    for (const tab of ['report', 'timeline', 'map', 'elements', 'progress', 'forecast', 'inventory', 'routes', 'decouple']) {
+      await page.click(`[data-tab-btn="${tab}"]`);
+      await page.waitForTimeout(500);
+      const redraws = await page.evaluate(() => new Promise((done) => {
+        let n = 0;
+        const seen = new MutationObserver(() => { n++; });
+        seen.observe(document.querySelector('.yf'), { subtree: true, childList: true });
+        setTimeout(() => { seen.disconnect(); done(n); }, 500);
+      }));
+      if (redraws) errors.push(`${scheme} ${tab}: redrew itself ${redraws} times at rest`);
+    }
+    await page.click('#mx-time .yf-mx-fold[data-e="Dy"]', { delay: 120 }); // held as long as a finger's tap
+    if (await page.getAttribute('#mx-time .yf-mx-fold[data-e="Dy"]', 'aria-expanded') !== 'true') errors.push(`${scheme} decouple: ＋ did not open Dy`);
+    await page.click('#mx-time .yf-mx-fold[data-e="Dy"]', { delay: 120 });
     // fixed cases of the added tabs, with the forecast's settings untouched
     const figures = (id) => page.$$eval(`#${id} .an-cards:not(.an-cuts) strong`, (els) => els.map((e) => e.textContent).join(' / '));
     const expect = (what, got, want) => { if (got !== want) errors.push(`${scheme} ${what}: ${got} (expected ${want})`); };

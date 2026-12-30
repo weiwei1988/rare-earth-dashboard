@@ -317,8 +317,7 @@ const yfMXTimeRows = () => {
 dash.draw('mx-years', (el) => {
   const data = yfMXTimeRows(), note = document.getElementById('mx-years-note');
   const t = d3.select(el).html('');
-  note.hidden = true;
-  if (!data) { t.append('tbody').append('tr').append('td').text(yfT('前提データを読み込めませんでした。')); return; }
+  if (!data) { note.hidden = true; t.append('tbody').append('tr').append('td').text(yfT('前提データを読み込めませんでした。')); return; }
   const scs = [['opt', '楽観'], ['mid', '基本'], ['pes', '悲観']];
   const hr = t.append('thead').append('tr');
   hr.append('th').attr('scope', 'col').text(yfT('元素'));
@@ -342,7 +341,7 @@ dash.draw('mx-years', (el) => {
     });
   });
   note.textContent = [...notes].join(' ／ ');
-  note.hidden = !notes.size;
+  note.hidden = !notes.size; // set once, at the end: hiding and showing it again would ask for another redraw (js/dash-runtime.mjs)
 });
 // elements whose project rows are hidden (the −／＋ button at each element's name): all of them at first; the 需要の100% row always stays
 window.yfMXFold = new Set(yfMXTimeEls);
