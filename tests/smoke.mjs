@@ -111,8 +111,10 @@ try {
     expect('first period', await page.$eval('#inventory .an-table tbody tr', (tr) => tr.textContent), '2028/07–12700 t319 t381 t553 t0 t');
     expect('bars and balance', await page.$$eval('#inventory .flow-in, #inventory .flow-out, #inventory .flow-balance', (els) => String(els.length)), '15');
     // the charts run evenly by month: the half year is half as wide as the next one, so the line has no false bend
-    const shares = await page.$$eval('#inventory .an-scroll:first-of-type svg:last-child circle', (els) => els.slice(0, 3).map((e) => Number(e.getAttribute('cx'))));
-    if (Math.abs((shares[0] - 64) * 2 - (shares[1] - shares[0])) > 0.5) errors.push(`${scheme} inventory: the first half year is not half as wide as a year`);
+    const shares = await page.locator('#inventory .an-scroll').first().locator('svg:last-child circle').evaluateAll((els) => els.map((e) => Number(e.getAttribute('cx'))));
+    expect('stock points', String(shares.length), '5');
+    if (!shares.every(Number.isFinite)) errors.push(`${scheme} inventory: stock points without a position`);
+    if (!(Math.abs((shares[0] - 64) * 2 - (shares[1] - shares[0])) <= 0.5)) errors.push(`${scheme} inventory: the first half year is not half as wide as a year`);
     await page.fill('[data-start="year"]', '2027');
     await page.fill('[data-start="month"]', '1');
     await page.press('[data-start="month"]', 'Tab');

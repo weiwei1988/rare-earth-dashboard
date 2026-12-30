@@ -248,15 +248,16 @@
       add(chart,'p','yf-muted',T('赤い帯は在庫を使い切り、需要を満たせない月です。','Red bands mark months when stock has run out and demand is not met.','红色区域表示库存已耗尽、需求无法满足的月份。')+pan);
     }
     {
-      // supply up, consumption down, and the balance of the two as a line
-      const {chart,legend,svg,x,y,h,w,inside,figure,pan}=frame(T('消費量と供給量の推移（収支）','Consumption, supply and balance','消费量与供应量走势（收支）'),[-d3.max(periods,p=>p.use)*1.12,Math.max(d3.max(periods,p=>p.supply),d3.max(periods,p=>p.use)*.1)*1.12],300);
+      // supply up, demand down, and the balance of the two as a line. Demand is what is wanted, not what is used up:
+      // a shortfall comes out of stock first, and what stock cannot cover is unmet
+      const {chart,legend,svg,x,y,h,w,inside,figure,pan}=frame(T('需要と供給量の推移（収支）','Demand, supply and balance','需求与供应量走势（收支）'),[-d3.max(periods,p=>p.use)*1.12,Math.max(d3.max(periods,p=>p.supply),d3.max(periods,p=>p.use)*.1)*1.12],300);
       const key=(text,cls,style)=>{const e=add(legend,'span');Object.assign(add(e,'i','sw'+cls).style,style);e.append(text)};
       const down='color-mix(in srgb, var(--color-fg-muted) 55%, var(--color-bg))',line='var(--color-fg)';
-      const names=[T('供給量','Supply','供应量'),T('消費量','Consumption','消费量'),T('収支（供給量−消費量）','Balance (supply minus consumption)','收支（供应量−消费量）')];
+      const names=[T('供給量','Supply','供应量'),T('需要','Demand','需求'),T('収支（供給量−需要）','Balance (supply minus demand)','收支（供应量−需求）')];
       key(names[0],'',{background:el0});key(names[1],'',{background:down});key(names[2],' ln',{borderTop:'2px solid '+line});
       const width=p=>Math.min(56,(x(p.end)-x(p.i))*.62),mid=p=>(x(p.i)+x(p.end))/2;
       for(const p of periods)for(const [v,fill,cls,name] of [[p.supply,el0,'flow-in',names[0]],[-p.use,down,'flow-out',names[1]]]){
-        svg.append('rect').attr('class',cls).attr('x',mid(p)-width(p)/2).attr('width',width(p)).attr('y',Math.min(y(0),y(v))).attr('height',Math.abs(y(v)-y(0))).attr('fill',fill).attr('opacity',.8).append('title').text(name+' '+p.name+' · '+tons(Math.abs(v)));
+        svg.append('rect').attr('class',cls).attr('x',mid(p)-width(p)/2).attr('width',width(p)).attr('y',Math.min(y(0),y(v))).attr('height',Math.abs(y(v)-y(0))).attr('fill',fill).attr('opacity',.8).append('title').text(name+' '+p.name+' · '+tons(Math.abs(v))+(v<0&&p.loss?T('（うち未充足 ',' (unmet: ','（其中未满足 ')+tons(p.loss)+T('）',')','）'):''));
       }
       svg.append('line').attr('x1',64).attr('x2',w-30).attr('y1',y(0)).attr('y2',y(0)).attr('stroke','var(--color-fg-muted)');
       const bal=p=>p.supply-p.use;
@@ -272,14 +273,16 @@
         const by=[b<0?cy+17:cy-9,b<0?cy-9:cy+17].find(free)??(b<0?low+14:top-14);
         inside(figure(mid(p),by,signed(b),b<= -.5?'var(--color-bad)':line)).classed('flow-balance',true);
       }
-      add(chart,'p','yf-muted',T('棒は各期間の合計で、供給量を上、消費量を下に示します。収支がマイナスの期間は、その分だけ在庫を取り崩します。','Bars are totals for each period: supply upward, consumption downward. Where the balance is negative, that amount is drawn from stock.','柱形为各期间合计，供应量向上、消费量向下。收支为负的期间，相应数量需动用库存。')+pan);
+      const short=d3.sum(monthly,v=>Math.max(0,use-v.supply)),drawn=Math.max(0,short-totalLoss);
+      add(chart,'p','yf-muted',T('棒は各期間の合計で、供給量を上、需要を下に示します。収支のマイナス分は在庫を取り崩して補い、在庫が尽きた後の分は未充足（供給できない量）になります。','Bars are totals for each period: supply upward, demand downward. A negative balance is covered from stock; once stock has run out, the rest is unmet demand that cannot be supplied.','柱形为各期间合计，供应量向上、需求向下。收支为负的部分先动用库存弥补，库存耗尽后的部分即为未满足需求（无法供应的量）。')+pan);
+      if(short>1e-6)add(chart,'p','yf-muted flow-split',T(`この条件の不足 ${tons(short)} の内訳：在庫の取り崩し ${tons(drawn)}、未充足 ${tons(totalLoss)}。`,`Shortfall under these conditions: ${tons(short)}, of which ${tons(drawn)} is drawn from stock and ${tons(totalLoss)} is unmet.`,`当前条件下的缺口为${tons(short)}，其中动用库存${tons(drawn)}，未满足${tons(totalLoss)}。`));
     }
     add(el,'h2','',T('期間別の内訳','Breakdown by period','各期间明细'));
     table(el,[T('期間','Period','期间'),T('需要','Demand','需求'),T('供給','Supply','供应'),T('必要初期在庫','Starting stock required','必要期初库存'),T('期末在庫','Closing stock','期末库存'),T('未充足','Unmet demand','未满足')],periods.map(p=>{
       const end=monthly[p.end-1];
       return [p.name,...[p.use,p.supply,end.required,end.stock,p.loss].map(tons)];
     }));
-    add(el,'p','yf-muted',T('数値は四捨五入した整数のため、合計が合わないことがあります。在庫月数の基準は削減前の需要。毎月の供給・消費は年計の1/12とし、余剰を繰り越します。初期在庫は実測値ではなく仮定です。','Figures are rounded to whole numbers, so totals may not add up. Months of stock are based on demand before the reduction. Supply and consumption in each month are 1/12 of the annual figure, and any surplus is carried forward. The starting stock is an assumption, not a measured value.','数值四舍五入取整，合计可能略有出入。库存月数以削减前的需求为基准。每月供应与消费按全年的1/12计算，盈余结转至下月。期初库存为假设值，并非实测值。'));
+    add(el,'p','yf-muted',T('数値は四捨五入した整数のため、合計が合わないことがあります。在庫月数の基準は削減前の需要。毎月の供給・需要は年計の1/12とし、余剰を繰り越します。初期在庫は実測値ではなく仮定です。','Figures are rounded to whole numbers, so totals may not add up. Months of stock are based on demand before the reduction. Supply and demand in each month are 1/12 of the annual figure, and any surplus is carried forward. The starting stock is an assumption, not a measured value.','数值四舍五入取整，合计可能略有出入。库存月数以削减前的需求为基准。每月供应与需求按全年的1/12计算，盈余结转至下月。期初库存为假设值，并非实测值。'));
   }
   // Separation-stage annotations only. These are not judgements on contractual certainty.
   const unknown=T('分離先未確認','Separation site unconfirmed','分离地点待确认');
