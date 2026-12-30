@@ -1,0 +1,98 @@
+/* 供給予測 and 脱中国化の達成見込み (js/page/forecast.js, matrix.js) */
+/* the row or bar under the pointer (forecast charts) */
+.yf-hoverrow .yf-guide { fill: var(--color-accent); opacity: 0; }
+.yf-hoverrow:hover .yf-guide { opacity: .08; }
+#fc-share svg :is(line, text) { pointer-events: none; }
+.fc-target { paint-order: stroke; stroke: var(--color-bg); stroke-width: 4px; stroke-linejoin: round; font-weight: var(--cds-font-weight-medium); }
+/* focus ring for the decouple chart's rows on phones (they open the scenario times from the keyboard) */
+.yf-mx-fold { cursor: pointer; outline: none; }
+.yf-mx-fold .hit { fill: transparent; }
+.yf-mx-fold .box { fill: var(--color-bg); stroke: var(--color-fg-muted); }
+.yf-mx-fold .sign { fill: none; stroke: var(--color-fg); stroke-width: 1.6; }
+.yf-mx-fold:hover .box { stroke: var(--color-accent); }
+.yf-mx-fold:hover .sign { stroke: var(--color-accent); }
+.yf-mx-fold:focus-visible .hit { stroke: var(--color-accent); stroke-width: 2; }
+.yf-mx-row:focus-visible { outline: 2px solid var(--color-accent); outline-offset: -2px; }
+
+/* 時系列感度分析: one block per element */
+.yf-tn-block + .yf-tn-block { margin-top: var(--cds-gap-lg); padding-top: var(--cds-gap-md); border-top: 1px solid var(--color-border-line); }
+.yf-tn-h { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 6px; margin: 0 0 4px; font-family: var(--font-anthropic-serif); font-size: 16px; font-weight: var(--cds-font-weight-heading); }
+.yf-tn-h .yf-muted { font-family: var(--font-anthropic-sans); }
+.yf-tn svg { display: block; width: 100%; }
+.yf-tn text { font-family: var(--font-anthropic-sans); }
+
+/* 前提の調整（供給予測）: ± steppers per element × source */
+.yf-adj { background: var(--color-bg); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius-lg); box-shadow: var(--shadow); padding: 12px var(--cds-pad-lg); margin: 0 0 var(--cds-gap-lg); }
+.yf .yf-adj { margin-top: 0; }
+.yf .yf-adj-title { display: flex; align-items: center; gap: 10px; margin: 0; font-family: var(--font-anthropic-serif); font-size: 17px; font-weight: var(--cds-font-weight-heading); color: var(--color-fg); }
+.yf-adj-badge { font-family: var(--font-anthropic-sans); font-size: var(--cds-font-size-caption); font-weight: var(--cds-font-weight-medium); color: var(--color-accent); background: var(--color-accent-soft); border-radius: 999px; padding: 2px 10px; }
+.yf-adj-el + .yf-adj-el { margin-top: var(--cds-gap-lg); }
+.yf-adj-h { display: flex; align-items: center; gap: 8px; margin: var(--cds-gap-md) 0 6px; font-weight: var(--cds-font-weight-medium); }
+.yf-adj-h .yf-linkbtn { margin: 0 0 0 auto; }
+.yf-adj-h .yf-linkbtn:disabled { opacity: .45; cursor: default; }
+.yf-adj-t th, .yf-adj-t td { text-align: center; padding: 6px 4px; }
+.yf-adj-t th:first-child, .yf-adj-t td.src { text-align: left; white-space: nowrap; padding-right: 10px; }
+.yf-adj-t tr.sub th { background: none; border-bottom: 0; padding-top: 0; font-weight: 400; color: var(--color-fg-muted); font-size: 10.5px; text-align: left; }
+.yf-step { display: inline-flex; align-items: stretch; border: 1px solid var(--color-border-strong); border-radius: var(--cds-radius); overflow: hidden; background: var(--color-bg); }
+.yf-step button { font: inherit; font-size: 13px; line-height: 1; width: 20px; border: 0; background: var(--color-panel); color: var(--color-fg); cursor: pointer; }
+.yf-step button:hover { background: var(--color-accent-soft); }
+.yf-step input { width: 3.6em; border: 0; border-left: 1px solid var(--color-border-line); border-right: 1px solid var(--color-border-line); background: transparent; color: var(--color-fg); font: inherit; font-size: var(--cds-font-size-caption); text-align: center; font-variant-numeric: tabular-nums; padding: 4px 2px; -moz-appearance: textfield; }
+.yf-step input::-webkit-outer-spin-button, .yf-step input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.yf-step.chg { border-color: var(--color-accent); box-shadow: 0 0 0 1px var(--color-accent); }
+.yf-step.chg input { background: var(--color-accent-soft); font-weight: var(--cds-font-weight-medium); }
+.yf-adj-t td.src { font-weight: var(--cds-font-weight-medium); }
+.yf-adj-list { margin: 6px 0 0; font-size: var(--cds-font-size-caption); color: var(--color-accent); font-weight: var(--cds-font-weight-medium); }
+.yf-slip-note { margin: 0 0 var(--cds-gap-xs); font-size: var(--cds-font-size-caption); color: var(--color-warn); font-weight: var(--cds-font-weight-medium); }
+.yf-tn-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: var(--cds-gap-sm); }
+.yf-tn-card { border: 1px solid var(--color-border-line); border-radius: var(--cds-radius-md); padding: 8px 10px 4px; min-width: 0; }
+.yf-tn-card.ref { background: var(--color-panel); }
+.yf-tn-t { margin: 0; font-size: var(--cds-font-size-caption); font-weight: var(--cds-font-weight-medium); line-height: 1.5; }
+.yf-tn-v { margin: 0 0 2px; font-size: 11px; color: var(--color-fg-muted); font-variant-numeric: tabular-nums; line-height: 1.5; }
+.yf-adj-t tbody.yf-adj-src td { vertical-align: middle; padding-top: 3px; padding-bottom: 3px; }
+.yf-adj-t td.sc { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); white-space: nowrap; }
+.yf-adj-t tbody.yf-adj-src tr:first-child td { border-top: 1px solid var(--color-border-strong); }
+.yf-adj-t tbody.yf-adj-src tr:not(:last-child) td { border-bottom: 0; }
+.yf-adj-toggle { margin-left: auto; font: inherit; font-family: var(--font-anthropic-sans); font-size: var(--cds-font-size-caption); font-weight: var(--cds-font-weight-medium); color: var(--color-fg); background: var(--color-panel); border: 1px solid var(--color-border-strong); border-radius: 999px; padding: 3px 12px 3px 10px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+.yf-adj-toggle::before { content: ""; width: 6px; height: 6px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(45deg) translate(-1px, -1px); }
+.yf-adj-toggle[aria-expanded="true"]::before { transform: rotate(-135deg) translate(-1px, -1px); }
+.yf-adj-toggle:hover { background: var(--color-accent-soft); }
+#fc-adj-panel { margin-top: 6px; }
+
+/* 需要充足率 (供給予測) and 国内需要の100%に初めて届く年 (脱中国化の達成見込み) */
+.cov-met { background: color-mix(in srgb, var(--color-ok) 16%, var(--color-bg)); color: color-mix(in srgb, var(--color-ok) 72%, var(--color-fg)); }
+.cov-below { background: color-mix(in srgb, var(--color-warn) 14%, var(--color-bg)); color: color-mix(in srgb, var(--color-warn) 72%, var(--color-fg)); }
+.yf-legend.cov-legend { margin: 0; }
+.cov-legend .sw { box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 45%, transparent); }
+.cov-wrap { margin-bottom: var(--cds-gap-md); }
+.cov-grid, .cov-years { table-layout: fixed; font-variant-numeric: tabular-nums; }
+.yf-table:is(.cov-grid, .cov-years) :is(th, td) { text-align: center; vertical-align: middle; }
+.yf-table:is(.cov-grid, .cov-years) th:first-child { text-align: left; }
+.yf-table:is(.cov-grid, .cov-years) tbody th { background: none; border-radius: 0; border-bottom: 1px solid var(--color-border-line); color: var(--color-fg); font-size: var(--cds-font-size-body); }
+.yf-table:is(.cov-grid, .cov-years) tbody tr:last-child th { border-bottom: 0; }
+:is(.cov-grid, .cov-years) .yf-eldot { margin-right: 7px; }
+.yf-table.cov-grid tbody :is(th, td) { padding: 5px 4px; }
+.yf-table.cov-grid th:first-child { padding-left: 10px; }
+.cov-grid td span { display: block; padding: 4px 0; border-radius: 6px; font-weight: var(--cds-font-weight-medium); }
+.cov-years th:first-child { width: 31%; }
+.cov-years small { margin-left: 8px; font-size: var(--cds-font-size-caption); font-weight: 400; color: var(--color-fg-muted); }
+.cov-years td strong { display: block; font-size: 18px; font-weight: var(--cds-font-weight-medium); line-height: 1.4; }
+.yf-table.cov-years .mid { background: var(--color-accent-soft); }
+.yf-table.cov-years th.mid { color: var(--color-fg); }
+.cov-years td .cov-below { display: inline-block; padding: 3px 12px; border-radius: 6px; font-weight: var(--cds-font-weight-medium); }
+.cov-scale { display: flex; justify-content: center; gap: 3px; margin-top: 3px; }
+.cov-scale i { width: 11px; height: 3px; border-radius: 2px; background: var(--color-border-strong); }
+.cov-scale i.hit { background: var(--color-accent); }
+#mx-years-note { margin: var(--cds-gap-sm) 0 0; }
+@media (max-width: 700px) {
+  .cov-wrap { padding: 4px; }
+  .yf-table.cov-grid { font-size: 11px; }
+  .yf-table.cov-grid :is(thead, tbody) :is(th, td) { padding: 4px 1px; font-size: 11px; }
+  .yf-table.cov-grid :is(thead, tbody) th:first-child { padding-left: 4px; }
+  .cov-grid .yf-eldot { display: none; }
+  .cov-years th:first-child { width: 28%; }
+  .cov-years small { display: block; margin-left: 0; font-size: 11px; line-height: 1.4; white-space: normal; overflow-wrap: anywhere; }
+  .cov-years td .cov-below { padding: 3px 6px; font-size: 12px; white-space: nowrap; }
+  .yf-table.cov-years :is(th, td):not(:first-child) { padding-inline: 2px; }
+  .yf-table.cov-grid th:first-child { width: 14%; }
+  .cov-scale { gap: 2px; } .cov-scale i { width: 7px; }
+}

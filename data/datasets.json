@@ -71,5 +71,79 @@
       "by": "Claude"
     },
     "file": "data/policy_events.json"
+  },
+  "progress_sources": {
+    "title": "開発案件の計画と実績：出典",
+    "description": "progress_starts・progress_output から参照する出典のURL。",
+    "internal": true,
+    "updated": {
+      "at": "2026-12-28T12:00:00Z",
+      "by": "Claude"
+    },
+    "file": "data/progress_sources.json"
+  },
+  "progress_starts": {
+    "title": "開発案件の計画と実績：生産開始時期",
+    "description": "案件・工程ごとの当初予定と、実績または最新予定。",
+    "internal": true,
+    "texts": [
+      "stage",
+      "label",
+      "info"
+    ],
+    "updated": {
+      "at": "2026-12-28T12:00:00Z",
+      "by": "Claude"
+    },
+    "file": "data/progress_starts.json"
+  },
+  "progress_output": {
+    "title": "開発案件の計画と実績：能力と生産実績",
+    "description": "元素・工程別の年間生産実績と能力。capacity.json にある能力は、そのキーで参照。",
+    "internal": true,
+    "texts": [
+      "period",
+      "how",
+      "ratio",
+      "sub",
+      "note",
+      "info"
+    ],
+    "updated": {
+      "at": "2026-12-28T12:00:00Z",
+      "by": "Claude"
+    },
+    "file": "data/progress_output.json"
+  },
+  "routes": {
+    "title": "供給経路：案件ごとの原料と分離先",
+    "description": "供給予測の供給源ごとの原料の産地・分離先・確からしさの区分と、分離先の調査結果（2026年12月29日時点）。出典は各案件の欄に表示。",
+    "updated": {
+      "at": "2026-12-29T12:00:00Z",
+      "by": "Claude"
+    },
+    "file": "data/routes.json",
+    "internal": true,
+    "texts": [
+      "brief",
+      "text"
+    ]
+  },
+  "cases": {
+    "title": "計画変更・比較事例",
+    "description": "開発案件の能力と実績、計画変更、実績の確認待ちの事例。根拠は出来事・能力のデータの該当行を参照。",
+    "updated": {
+      "at": "2026-12-29T12:00:00Z",
+      "by": "Claude"
+    },
+    "file": "data/cases.json",
+    "internal": true,
+    "texts": [
+      "topic",
+      "baseline",
+      "outcome",
+      "delta",
+      "notes"
+    ]
   }
 }

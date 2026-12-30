@@ -1,0 +1,108 @@
+[
+ {
+  "kind": 1,
+  "site": "kuantan",
+  "els": ["NdPr"],
+  "topic": "2026 Q3",
+  "quarterOutput": 2082,
+  "notes": "年10,800 tの銘板目標を四半期換算。7〜9月の生産は換算値を{gap}下回りました。",
+  "refs": [{"dataset": "capacity", "key": "kuantan|NdPr"}, {"dataset": "lynas_events", "id": "L29"}]
+ },
+ {
+  "kind": 1,
+  "site": "mtweld",
+  "topic": "浮選回路 · 2025年12月期",
+  "baseline": "銘板 100%",
+  "outcome": "70%",
+  "delta": "70%",
+  "notes": "試運転完了時の到達水準。銘板まで残り30ポイント。四半期平均の稼働率は不明です。",
+  "refs": [{"dataset": "lynas_events", "id": "L20"}],
+  "ratio": 0.7
+ },
+ {
+  "kind": 2,
+  "site": "whitemesa",
+  "els": ["Dy", "Tb"],
+  "topic": "設備完成",
+  "baseline": "2027年末",
+  "outcome": "2028年初め",
+  "delta": "翌年へ延期",
+  "notes": "2026年7月の着工時の目標を同年11月に改定。完成月は未公表です。",
+  "refs": [
+   {"dataset": "jp_events", "project": "whitemesa", "date": "2026-07-29"},
+   {"dataset": "jp_events", "project": "whitemesa", "date": "2026-11-04"}
+  ]
+ },
+ {
+  "kind": 2,
+  "site": "caremag",
+  "topic": "生産開始",
+  "baseline": "2026年末",
+  "outcome": "2027年初め",
+  "delta": "翌年の見込み",
+  "notes": "2026年11月時点の見通し。対日出荷日は未確認です。",
+  "refs": [{"dataset": "jp_events", "project": "caremag", "date": "2027-01"}]
+ },
+ {
+  "kind": 2,
+  "site": "src",
+  "topic": "施設の全面稼働",
+  "baseline": "2027年初め",
+  "outcome": "2027年内",
+  "delta": "時期に幅",
+  "notes": "分離設備の増強資金を翌年に先送り。年内の具体的な稼働月は未確認です。",
+  "refs": [
+   {"dataset": "jp_events", "project": "src", "date": "2025-12-08"},
+   {"dataset": "jp_events", "project": "src", "date": "2026-11-13"},
+   {"dataset": "jp_events", "project": "src", "date": "2027-12"}
+  ]
+ },
+ {
+  "kind": 2,
+  "site": "kuantan",
+  "els": ["HRE"],
+  "topic": "重希土類設備の投資見積もり",
+  "baseline": "A$180M",
+  "outcome": "A$294M",
+  "delta": "+63.3%",
+  "notes": "2025年10月から2026年7月までに見積額が1.14億豪ドル増加。最終支出は未確定です。",
+  "refs": [{"dataset": "lynas_events", "id": "L18"}, {"dataset": "lynas_events", "id": "L27"}]
+ },
+ {
+  "kind": 3,
+  "site": "sareco",
+  "topic": "対日輸出開始",
+  "baseline": "2013/01",
+  "outcome": "2014/06 試験生産",
+  "delta": "比較保留",
+  "notes": "確認できるのは少量の試験生産まで。初出荷までの遅延月数は算出できません。",
+  "refs": [
+   {"dataset": "jp_events", "project": "sareco", "date": "2012-11"},
+   {"dataset": "jp_events", "project": "sareco", "date": "2014-06"}
+  ]
+ },
+ {
+  "kind": 3,
+  "site": "trei",
+  "topic": "年産と対日出荷",
+  "baseline": "年産3,000〜4,000 t",
+  "outcome": "対日1,000 t超",
+  "delta": "比較保留",
+  "notes": "2010年の全体計画と2024年の対日出荷は対象範囲が異なるため、達成率は算出できません。",
+  "refs": [
+   {"dataset": "jp_events", "project": "trei", "date": "2010-12"},
+   {"dataset": "jp_events", "project": "trei", "date": "2024-06"}
+  ]
+ },
+ {
+  "kind": 3,
+  "site": "mountainpass",
+  "els": ["Dy", "Tb"],
+  "topic": "分離生産",
+  "baseline": "2026年後半",
+  "outcome": "試運転",
+  "delta": "比較保留",
+  "notes": "2026年12月時点の収録資料では、生産開始の確認に至っていません。",
+  "refs": [{"dataset": "jp_events", "project": "mountainpass", "date": "2026-10"}]
+ }
+]

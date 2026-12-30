@@ -25,7 +25,7 @@ const yfPrepProj = () => {
   window.yfMX.group = 'site';
   window.yfTLSync();
 };
-const yfPrepMap = () => { yfPrepProj(); if (window.yfMapReset) window.yfMapReset(); };
+const yfPrepMap = () => { yfPrepProj(); window.yfMapReset(); };
 // the figures show no filter buttons (期間・並べ方・区分・元素など): the report shows each figure in the one state it describes
 const yfFCKeep = ['#fc-share'];
 const yfDCHide = ['#decouple > .yf-eyebrow', '#decouple > h1', '#decouple > .yf-bar', '#mx-years-box'];
@@ -98,7 +98,7 @@ if (yfEmbedId && window.yfEmbeds[yfEmbedId]) {
   const barH = () => document.querySelector('.yf-appbar').offsetHeight; // the sticky app bar covers this much at the top
   const frames = Array.from(document.querySelectorAll('#report .yf-rembed iframe'));
   // Each window is laid out wide (up to 1120px, as on its own tab) and shown reduced to the width of its frame
-  // (.yf-rframe in css/app.css), never below 70%; on a phone it is shown at full size.
+  // (.yf-rframe in css/report.css), never below 70%; on a phone it is shown at full size.
   const fit = (f) => {
     const w = f.parentElement.clientWidth;
     if (!w) return; // the report tab is hidden

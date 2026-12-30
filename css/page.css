@@ -1,0 +1,115 @@
+/* page frame and the parts that several tabs share: headings, app bar, panels, tables, buttons, chart keys, element flags, language switch, print */
+.yf { font-family: var(--font-anthropic-sans); color: var(--color-fg); max-width: var(--page-max); margin: 0 auto; }
+.yf h1 { font-family: var(--font-anthropic-serif); font-weight: var(--cds-font-weight-heading); font-size: var(--cds-font-size-title); line-height: 1.35; letter-spacing: -0.01em; margin: 8px 0 var(--cds-gap-sm); }
+@media (max-width: 560px) { .yf h1 { font-size: 24px; } }
+.yf-eyebrow { display: inline-flex; align-items: center; gap: 8px; margin: 26px 0 0; font-size: var(--cds-font-size-caption); font-weight: var(--cds-font-weight-medium); letter-spacing: 0.04em; color: var(--color-accent); }
+.yf-eyebrow::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--color-accent); flex: none; }
+.yf h2 { font-family: var(--font-anthropic-serif); font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-heading); line-height: 1.4; margin: 36px 0 var(--cds-gap-md); }
+.yf p, .yf li { line-height: 1.75; }
+.yf-lede { font-size: var(--cds-font-size-lede); line-height: 1.85; color: var(--color-fg-2); max-width: var(--text-max); margin: 12px 0 var(--cds-gap-md); }
+.yf-meta { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); line-height: 1.75; max-width: var(--text-max); margin: 0 0 22px; }
+.yf-muted { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+.yf-panel { background: var(--color-bg); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius-lg); box-shadow: var(--shadow); padding: var(--cds-pad-lg); }
+.yf-panel + .yf-panel { margin-top: var(--cds-gap-md); }
+.yf-panel[style*="padding:0"] { overflow: hidden; }
+.yf-tablewrap { overflow-x: auto; background: var(--color-bg); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius-lg); box-shadow: var(--shadow); padding: 6px 10px; }
+.yf-tablewrap .yf-table tr:last-child td { border-bottom: 0; }
+.yf-tablewrap .yf-table td:first-child { white-space: nowrap; }
+.yf-table.yf-nowrap td { white-space: nowrap; }
+.yf-table { width: 100%; border-collapse: collapse; font-size: var(--cds-font-size-body); }
+.yf-table th { text-align: left; font-weight: var(--cds-font-weight-medium); color: var(--color-fg-2); font-size: var(--cds-font-size-caption); padding: var(--cds-pad-sm); background: var(--color-panel); border-bottom: 1px solid var(--color-border-strong); white-space: nowrap; }
+.yf-table th:first-child { border-top-left-radius: var(--cds-radius); } .yf-table th:last-child { border-top-right-radius: var(--cds-radius); }
+.yf-table td { vertical-align: top; padding: var(--cds-pad-sm); border-bottom: 1px solid var(--color-border-line); line-height: 1.6; }
+.yf-chart { position: relative; min-height: 260px; }
+.yf-chart svg { display: block; width: 100%; }
+.yf-chart text { font-family: var(--font-anthropic-sans); }
+.yf-chart .tick text { fill: var(--cds-text-secondary); font-size: var(--cds-font-size-caption); }
+.yf-chart .tick line, .yf-chart .domain { stroke: var(--cds-chart-axis); }
+.yf-tip { position: absolute; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); border-radius: 10px; padding: var(--cds-pad-sm) var(--cds-pad-md); font-size: var(--cds-font-size-caption); line-height: 1.6; box-sizing: border-box; width: max-content; max-width: min(410px, 94%); overflow-wrap: anywhere; z-index: 2; }
+.yf-legend { display: flex; flex-wrap: wrap; gap: var(--cds-gap-md); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: var(--cds-gap-sm) 0; }
+.yf-legend .sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+.yf-legend .sw.ln { width: 16px; height: 0; border-top: 2px dashed var(--cds-chart-reference); border-radius: 0; vertical-align: 3px; }
+.yf-reset { font: inherit; font-size: var(--cds-font-size-caption); font-weight: 500; margin-top: var(--cds-gap-md); padding: 7px 12px; border-radius: var(--cds-radius); border: 1px solid var(--color-border-line); background: var(--color-bg); color: var(--color-fg); box-shadow: var(--shadow); cursor: pointer; }
+.yf-reset:hover:enabled { background: var(--color-panel); }
+.yf-bar .yf-reset { margin-top: 0; }
+.yf-reset:disabled { color: var(--color-fg-muted); box-shadow: none; cursor: default; }
+.yf a { color: var(--color-accent); text-underline-offset: 3px; }
+/* The app bar's layout depends on the screen width only, never on how long the words are, so the buttons stay where they are
+   when the language changes. --bar-h is its height, for what has to stop below it.
+   name and language, then the nine tabs in a row of their own (they scroll sideways when they do not fit);  phone: the name gets a row of its own */
+:root { --bar-h: 105px; }
+.yf-appbar { position: sticky; top: 0; z-index: 5; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "brand lang" "tabs tabs"; align-items: center; gap: 8px 24px; min-height: 62px; padding: 8px 28px; margin: 0 -28px; background: color-mix(in srgb, var(--page-bg) 90%, transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border-bottom: 1px solid var(--color-border-line); }
+@media (max-width: 600px) {
+  :root { --bar-h: 125px; }
+  .yf-appbar { grid-template-areas: "eyebrow lang" "name name" "tabs tabs"; gap: 6px 8px; }
+  .yf-appbar .yf-brand { display: contents; } .yf-brand-eyebrow { grid-area: eyebrow; white-space: nowrap; } .yf-brand-name { grid-area: name; }
+}
+@media (max-width: 560px) { .yf-appbar { padding: 8px 14px; margin: 0 -14px; } }
+.yf-brand { grid-area: brand; display: flex; flex-direction: column; min-width: 0; }
+.yf-brand-eyebrow { font-size: 11px; font-weight: var(--cds-font-weight-medium); letter-spacing: 0.04em; color: var(--color-fg-muted); line-height: 1.5; }
+.yf-brand-name { font-family: var(--font-anthropic-serif); font-size: 17px; font-weight: var(--cds-font-weight-heading); line-height: 1.35; }
+.yf-tabs { grid-area: tabs; justify-self: start; display: flex; gap: 2px; padding: 4px; border-radius: var(--cds-radius-md); background: var(--color-panel); max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+.yf-tabs button { flex: none; font: 600 13px/1 var(--font-anthropic-sans); padding: 10px 15px; border: 0; border-radius: 9px; background: transparent; color: var(--color-fg-2); cursor: pointer; white-space: nowrap; transition: background-color .15s, color .15s; }
+.yf-tabs button:hover { color: var(--color-fg); }
+.yf-tabs button[aria-selected="true"] { background: var(--color-bg); color: var(--color-fg); box-shadow: var(--shadow); }
+.yf-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--cds-gap-sm) 20px; margin: 0 0 var(--cds-gap-md); }
+.yf-bar .lbl { font-size: var(--cds-font-size-caption); font-weight: var(--cds-font-weight-medium); color: var(--color-fg-2); margin-right: var(--cds-gap-sm); }
+/* Buttons that filter or switch the view come in two kinds, and each shows its state without relying on a subtle shade.
+   1) one-of-several (期間・並べ方・元素・シミュレーターの年): the chosen one is filled solid with the accent, white text.
+   2) on/off toggles (タイムラインの「表示」, 地図の区分・状態): a checkbox in front of the label; on = ticked box, tinted chip, accent border;
+      off = empty box, dashed border, muted text. */
+.yf-seg { display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 3px; border-radius: 10px; background: var(--color-panel); vertical-align: middle; }
+.yf-seg button { display: inline-flex; align-items: center; gap: 6px; font: inherit; font-size: 12.5px; font-weight: 500; line-height: 1; padding: 8px 12px; border-radius: var(--cds-radius); border: 0; background: transparent; color: var(--color-fg-2); cursor: pointer; transition: background-color .12s, color .12s; }
+.yf-seg button:hover { color: var(--color-fg); background: color-mix(in srgb, var(--color-bg) 70%, transparent); }
+.yf-seg button[aria-pressed="true"] { background: var(--color-accent); color: var(--color-on-accent); font-weight: var(--cds-font-weight-medium); box-shadow: var(--shadow); }
+/* on/off toggles */
+.yf-seg:has(> [data-show]), .yf-seg:has(> .yf-chip) { background: none; padding: 0; gap: 6px; }
+.yf-seg > [data-show], .yf-seg > .yf-chip { gap: 7px; padding: 6px 11px 6px 8px; border: 1px solid var(--color-border-strong); border-radius: 999px; background: var(--color-bg); color: var(--color-fg); }
+.yf-seg > [data-show]::before, .yf-seg > .yf-chip::before { content: ""; flex: none; width: 14px; height: 14px; box-sizing: border-box; border-radius: 4px; border: 1.5px solid var(--color-fg-muted); background: var(--color-bg) no-repeat center / 10px 10px; }
+.yf-seg > [data-show][aria-pressed="true"], .yf-seg > .yf-chip[aria-pressed="true"] { background: var(--color-accent-soft); border-color: var(--color-accent); color: var(--color-fg); font-weight: var(--cds-font-weight-medium); box-shadow: none; }
+.yf-seg > [data-show][aria-pressed="true"]::before, .yf-seg > .yf-chip[aria-pressed="true"]::before { border-color: var(--color-accent); background-color: var(--color-accent); background-image: var(--check-mark); }
+/* element buttons「● Dy」: the chosen element is tinted and framed in its own colour (not the slate fill) */
+.yf-seg button[data-el][aria-pressed="true"] { background: color-mix(in srgb, var(--el) 16%, var(--color-bg)); color: var(--color-fg); box-shadow: inset 0 0 0 1.5px var(--el), var(--shadow); }
+.yf-seg button[data-el]:not([aria-pressed="true"]):hover { background: color-mix(in srgb, var(--el) 8%, var(--color-bg)); }
+.yf-seg > [data-show][aria-pressed="false"], .yf-seg > .yf-chip[aria-pressed="false"] { border-style: dashed; color: var(--color-fg-muted); background: transparent; }
+.yf-seg > [data-show]:hover, .yf-seg > .yf-chip:hover { border-color: var(--color-accent); color: var(--color-fg); }
+/* the keys of a chart */
+.yf-keys { display: flex; flex-wrap: wrap; gap: var(--cds-gap-md); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: var(--cds-gap-xs) 0 var(--cds-gap-sm); }
+.yf-keys i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; vertical-align: -1px; border: 2px solid var(--color-fg-muted); }
+.yf-keys i.f { background: var(--color-fg-muted); }
+.yf-keys i.t { width: 18px; height: 8px; border-radius: 3px; background: var(--color-fg-muted); opacity: .5; border: 0; }
+.yf-keys .gl { display: inline-block; margin-right: 4px; vertical-align: -3px; color: var(--color-fg-muted); }
+.yf-keys.in { justify-content: flex-end; text-align: right; padding-right: 52px; margin: 0 0 var(--cds-gap-xs); }
+.yf-keys-in-wrap { padding: 8px 0 0 8px; }
+/* phone: the keys inside a chart start at the left, smaller and closer together, so they do not stand in a tall narrow column */
+@media (max-width: 600px) { .yf-keys.in { justify-content: flex-start; text-align: left; gap: 2px 10px; font-size: 11px; } }
+.yf-keys-in-wrap .yf-keys.in { margin-bottom: 2px; }
+/* links that look like buttons, number inputs */
+.yf-linkbtn { font: inherit; font-size: var(--cds-font-size-caption); font-weight: 500; line-height: 1.2; padding: 8px 12px; border-radius: var(--cds-radius); border: 1px solid var(--color-border-strong); background: var(--color-bg); color: var(--color-fg); box-shadow: var(--shadow); cursor: pointer; margin-top: var(--cds-gap-sm); }
+.yf-linkbtn:hover { background: var(--color-panel); }
+.yf-dem { width: 6.5em; font: inherit; font-size: var(--cds-font-size-caption); padding: 4px 8px; border: 1px solid var(--color-border-strong); border-radius: var(--cds-radius); background: var(--color-bg); color: var(--color-fg); }
+/* element inputs: label「● Y」and the input framed in the element colour */
+.yf-ellbl { display: inline-flex; align-items: center; gap: 6px; }
+[data-el] .yf-dem { border-color: color-mix(in srgb, var(--el) 60%, var(--color-border-strong)); }
+[data-el] .yf-dem:focus { outline: none; border-color: var(--el); box-shadow: 0 0 0 3px color-mix(in srgb, var(--el) 25%, transparent); }
+.yf-flags { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: 0 0 var(--cds-gap-xs); }
+/* element theme colour: any element with data-el="Y" etc. gets --el (css/tokens.css --el-*); used by flags, buttons and inputs */
+[data-el="Y"] { --el: var(--el-Y); } [data-el="Dy"] { --el: var(--el-Dy); } [data-el="Tb"] { --el: var(--el-Tb); } [data-el="Sm"] { --el: var(--el-Sm); } [data-el="Sc"] { --el: var(--el-Sc); } [data-el="NdPr"] { --el: var(--el-NdPr); } [data-el="LaCe"] { --el: var(--el-LaCe); } [data-el="Gd"] { --el: var(--el-Gd); } [data-el="Lu"] { --el: var(--el-Lu); } [data-el="HRE"] { --el: var(--el-HRE); } [data-el="NdFeB"] { --el: var(--el-NdFeB); } [data-el="other"] { --el: var(--el-other); }
+.yf-eldot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--el, var(--color-fg-muted)); flex: none; }
+/* element flag「● Dy」: filled = 生産中・実績あり, solid outline (sched) = 予定・目標あり, dashed outline (spec) = 計画段階 */
+.yf-flag { display: inline-flex; align-items: center; gap: 4px; font-size: var(--cds-font-size-caption); font-weight: var(--cds-font-weight-medium); line-height: 1.6; padding: 0 7px 0 6px; border-radius: 999px; border: 1px solid var(--el); background: color-mix(in srgb, var(--el) 16%, var(--color-bg)); color: var(--color-fg); white-space: nowrap; }
+.yf-flag::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--el); flex: none; }
+/* three kinds, as on the timeline: filled (done), solid outline (scheduled production start), dashed outline (planning stage) */
+.yf-flag.sched { background: var(--color-bg); }
+.yf-flag.sched::before { background: transparent; box-shadow: inset 0 0 0 1.5px var(--el); }
+.yf-flag.spec { background: var(--color-bg); border-style: dashed; }
+.yf-flag.spec::before { background: transparent; box-shadow: inset 0 0 0 1.5px var(--el); opacity: .7; }
+.yf-chip .gl { flex: none; vertical-align: middle; }
+/* ---- language switch (js/i18n.mjs) ---- */
+.yf-lang { grid-area: lang; justify-self: end; display: inline-flex; gap: 2px; padding: 3px; border-radius: 10px; background: var(--color-panel); }
+.yf-lang button { font: 500 12px/12px var(--font-anthropic-sans); height: 26px; padding: 0 10px; border: 0; border-radius: 8px; background: transparent; color: var(--color-fg-2); cursor: pointer; }
+.yf-lang button:hover { color: var(--color-fg); }
+.yf-lang button[aria-pressed="true"] { background: var(--color-bg); color: var(--color-fg); box-shadow: var(--shadow); }
+/* Chinese text in Chinese fonts */
+:root:lang(zh-Hans) { --font-anthropic-sans: ui-sans-serif, -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif; --font-anthropic-serif: "Songti SC", "Noto Serif SC", "STSong", "SimSun", Georgia, serif; }
+@media print { .yf-appbar, .yf-bar, .yf-reset, .yf-linkbtn { display: none; } .yf section[data-tab] + section[data-tab] { break-before: page; } }

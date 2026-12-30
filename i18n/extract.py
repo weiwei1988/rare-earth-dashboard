@@ -62,15 +62,13 @@ def ui_strings():
     p = Texts()
     p.feed(s)
     out = list(p.out)
-    # T('日本語', 'English', '中文') carries its translations with it (js/page/names.js, progress.js, analysis.js)
-    own = re.compile(r"""\bT\((?:'(?:[^'\\]|\\.)*'|[^()'`]|\([^()]*\))*\)""")
     lit = re.compile(r"'((?:[^'\\\n]|\\.)*)'|`((?:[^`\\]|\\.)*)`")
     for f in sorted((ROOT / 'js/page').glob('*.js')) + [ROOT / 'js/main.mjs']:
         for line in f.read_text(encoding='utf-8').splitlines():
             code = line.split('//')[0] if not line.strip().startswith('//') else ''
             if line.strip().startswith('//'):
                 continue
-            for m in lit.finditer(own.sub('', line)):
+            for m in lit.finditer(line):
                 v = m.group(1) if m.group(1) is not None else m.group(2)
                 if v and JP.search(v) and '${' not in v:
                     out.append(v)
@@ -93,11 +91,25 @@ def ui_strings():
     return res
 
 
+def nested(v, fields, on=False):
+    # the free text of a dataset that names its fields in datasets.json ("texts"), at any depth
+    if isinstance(v, str):
+        return [v] if on and JP.search(v) else []
+    if isinstance(v, list):
+        return [s for x in v for s in nested(x, fields, on)]
+    if isinstance(v, dict):
+        return [s for k, x in v.items() for s in nested(x, fields, k in fields)]
+    return []
+
+
 def data_strings():
     out = []
     man = json.loads((ROOT / 'data/datasets.json').read_text(encoding='utf-8'))
     for m in man.values():
-        out += [m.get('title', ''), m.get('description', '')]
+        if not m.get('internal'):
+            out += [m.get('title', ''), m.get('description', '')]
+        if m.get('texts'):
+            out += nested(json.loads((ROOT / m['file']).read_text(encoding='utf-8')), m['texts'])
     for ds, fields in DATA_FIELDS.items():
         rows = json.loads((ROOT / 'data' / f'{ds}.json').read_text(encoding='utf-8'))
         for r in rows:
@@ -122,7 +134,8 @@ def main():
         for part, src in (('ui', ui), ('data', data)):
             f = ROOT / 'i18n' / lang / f'{part}.json'
             have = json.loads(f.read_text(encoding='utf-8')) if f.exists() else {}
-            miss = [v for v in src if v not in have and v.strip() not in have]
+            placed = {k.split('::', 1)[1] for k in have if '::' in k}  # 「where::日本語」: another translation in one place
+            miss = [v for v in src if v not in have and v.strip() not in have and v not in placed]
             print(f'{lang}/{part}: {len(miss)} missing')
 
 

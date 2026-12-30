@@ -46,9 +46,11 @@ export async function initI18n(sharedDict) {
   const lang = pickLang();
   const dict = sharedDict || {};
   if (lang !== 'ja' && !sharedDict) Object.assign(dict, ...await Promise.all(['ui', 'data'].map((part) => getPart(`i18n/${lang}/${part}.json`, 'json'))));
-  const t = (s) => {
+  // where: the same Japanese words can need another translation in one place; its dictionary key is 「where::日本語」
+  const t = (s, where) => {
     if (lang === 'ja' || s == null) return s;
     const k = String(s);
+    if (where && Object.prototype.hasOwnProperty.call(dict, `${where}::${k}`)) return dict[`${where}::${k}`];
     if (Object.prototype.hasOwnProperty.call(dict, k)) return dict[k];
     const tr = k.trim();
     if (tr !== k && Object.prototype.hasOwnProperty.call(dict, tr)) return k.replace(tr, dict[tr]);
@@ -56,7 +58,7 @@ export async function initI18n(sharedDict) {
     return k;
   };
   // a sentence with values in it: tf('{y}年', { y: 2026 }); the translation may move the {…} around
-  const tf = (tpl, vars = {}) => String(t(tpl)).replace(/\{(\w+)\}/g, (_, n) => (vars[n] == null ? '' : vars[n]));
+  const tf = (tpl, vars = {}, where) => String(t(tpl, where)).replace(/\{(\w+)\}/g, (_, n) => (vars[n] == null ? '' : vars[n]));
   window.yfLang = lang;
   // page scripts use yfT / yfTf (some have a local `t`)
   window.t = window.yfT = t;
@@ -121,5 +123,17 @@ export function translateData(datasets, manifest) {
     if (!Array.isArray(rows)) return;
     rows.forEach((r) => fields.forEach((f) => { if (typeof r[f] === 'string') r[f] = t(r[f]); }));
   });
+  // a dataset with nested records names its free-text fields in datasets.json ("texts"); they are translated at any depth
+  const deep = (v, fields, where) => {
+    if (Array.isArray(v)) v.forEach((x) => deep(x, fields, where));
+    else if (v && typeof v === 'object') {
+      for (const [k, x] of Object.entries(v)) {
+        if (typeof x === 'string') { if (fields.includes(k)) v[k] = t(x, where); }
+        else if (Array.isArray(x) && fields.includes(k)) v[k] = x.map((y) => (typeof y === 'string' ? t(y, where) : (deep(y, fields, where), y)));
+        else deep(x, fields, where);
+      }
+    }
+  };
+  Object.entries(manifest).forEach(([id, m]) => { if (m.texts && datasets[id]) deep(datasets[id], m.texts, id); });
   Object.values(manifest).forEach((m) => { if (m.title) m.title = t(m.title); if (m.description) m.description = t(m.description); });
 }

@@ -57,17 +57,28 @@ server.mjs               依存なしのローカル用サーバー
 css/
   tokens.css             色・フォント・余白（ライト／ダーク）
   runtime.css            ページの地の色、読み込み中の表示、出典欄、エラー表示
-  app.css                各タブのスタイル
+  page.css               ページの枠と共通の部品（見出し、タブ、ボタン、表など）
+  timeline-map, elements, forecast, analysis, progress, report（.css）   各タブのスタイル。
+                         読み込み順（index.html）で上書きの関係が決まるので、順番は変えない
 js/
   main.mjs               起動処理（データを読み、各タブのスクリプトを順に読み込む）
   dash-runtime.mjs       データの受け渡しと描画・再描画の共通処理
   i18n.mjs               言語の切り替え
-  page/                  各タブの描画（matrix.js＝元素ごとの案件と脱中国化の達成見込み、
-                         progress.js＝開発案件の計画と実績、analysis.js＝必要在庫分析と供給経路のボトルネック、
-                         names.js＝案件・拠点名の共通表示。この3つの訳はコード内の T(日本語, 英語, 中国語) に書く）
+  page/                  画面のスクリプト。order.json の順に読み込む
+    ui, elements, projects, names, head-filter, forecast-model, filters, tabs
+                         共通の部品（表示の部品、元素、案件、名称、絞り込み、予測の計算、共通の設定、タブ間の連携）
+    timeline-layout, timeline                 タイムライン
+    map                                       世界地図
+    matrix ／ decouple                        元素ごとの案件 ／ 脱中国化の達成見込み
+    forecast, forecast-share, forecast-adjust 供給予測
+    progress, cases                           開発案件の計画と実績
+    stock-model, inventory                    必要在庫分析（計算と描画）
+    routes                                    供給経路のボトルネック
+    report                                    全体報告書
 data/
   datasets.json          データの一覧（題名・説明・更新日）
   *.json                 案件、出来事、能力、需要、予測の前提、地図の国境
+  progress_*.json, routes.json, cases.json   計画と実績・供給経路の調査結果
 i18n/
   work/                  訳の編集用ファイル（日本語 → [英語, 中国語]）
   en/, zh/               生成された辞書（直接編集しない）
@@ -81,7 +92,7 @@ report/
   img/                   図1の画像（言語・テーマ別）
   LICENSE.md             報告書の文章と図1の画像の著作権（MITの対象外）
 social/                  SNSに貼ったときのサムネイル（card-ja.png・card-en.png・card-zh.png と、その元の card.html）
-tests/smoke.mjs          全タブを開いてエラーの有無を調べるテスト
+tests/                   テスト（下の「テスト」を参照）
 LICENSE                  MITライセンス（報告書の文章と図1の画像を除く）
 vendor/                  d3 v7.9.2（オフラインでも動くよう同梱）
 ```
@@ -94,6 +105,7 @@ vendor/                  d3 v7.9.2（オフラインでも動くよう同梱）
 | 画面の文言・データの訳 | `i18n/work/*.json` | `python3 i18n/build.py` |
 | ページの骨組み | `index.html` | `python3 i18n/pages.py`（英語版・中国語版に反映） |
 | データ | `data/*.json` | なし（訳が必要なら `python3 i18n/extract.py` で未訳を確認） |
+| 四半期ごとの生産実績 | `data/progress_output.json`（出典のURLは `progress_sources.json`） | なし（説明文を変えたら `i18n/work/data_progress.json` に訳を書き `python3 i18n/build.py`） |
 | 色・フォント | `css/tokens.css` | なし |
 | 全体報告書の表紙の絵 | `css/cover.svg` | なし |
 | ブラウザのタブに出るアイコン | `favicon.svg` | なし |
@@ -114,6 +126,15 @@ npm i -D playwright
 npx playwright install chromium
 npm test
 ```
+
+| ファイル | 内容 | 単独での実行 |
+|---|---|---|
+| `tests/smoke.mjs` | 全タブを開き、エラーの有無と主な数字を確認（Playwrightが必要） | `node tests/smoke.mjs` |
+| `tests/stock-model.test.mjs` | 必要在庫の計算 | `npm run test:unit`（追加のインストールは不要） |
+| `tests/deps.test.mjs` | タブどうしの依存や循環参照がないこと | 同上 |
+| `tests/css.test.mjs` | CSSの読み込み順と変数の定義 | 同上 |
+
+タブで共通に使うものは共通の部品のファイルに置き、別のタブのファイルから直接は参照しないでください（`deps.test.mjs` が検出します）。
 
 ## 試算の考え方と注意
 

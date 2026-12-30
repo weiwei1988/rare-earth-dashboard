@@ -1,0 +1,86 @@
+/* タイムライン and 世界地図 */
+.yf-tlwrap { position: relative; overflow: hidden; }
+.yf-tlwrap svg { display: block; width: 100%; cursor: grab; }
+.yf-tlwrap text { font-family: var(--font-anthropic-sans); }
+.yf-tlwrap .tick text { fill: var(--cds-text-secondary); font-size: var(--cds-font-size-caption); }
+.yf-tlwrap .lane-label { fill: var(--color-fg); font-size: var(--cds-font-size-caption); }
+.yf-tlwrap .sec-label { fill: var(--color-accent); font-size: var(--cds-font-size-caption); font-weight: var(--cds-font-weight-medium); }
+.yf-tlwrap .ev { cursor: pointer; }
+.yf-tlwrap .yf-today { paint-order: stroke; stroke: var(--color-bg); stroke-width: 4px; font-weight: var(--cds-font-weight-medium); }
+.yf-detail { margin-top: var(--cds-gap-md); min-height: 4em; }
+.yf-detail h3, .yf-pdetail h3 { margin: 0 0 var(--cds-gap-xs); font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); }
+.yf-detail .meta { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: 0 0 var(--cds-gap-xs); }
+.yf-detail p { margin: 0 0 var(--cds-gap-xs); }
+.yf-st { display: inline-block; font-size: var(--cds-font-size-caption); font-weight: 400; border-radius: 999px; padding: 0 8px; border: 1px solid currentColor; margin-left: var(--cds-gap-xs); }
+.yf-st.done { color: var(--color-ok); } .yf-st.planned { color: var(--color-warn); } .yf-st.uncertain { color: var(--color-fg-muted); border-style: dashed; }
+/* the state of a production start, with the mark of the 状態 filter */
+.yf-st.kind { border-radius: 10px; line-height: 1.6; }
+.yf-pdetail > .yf-flags { margin-top: 7px; }
+.yf-st.risk { color: var(--color-warn); background: color-mix(in srgb, var(--color-warn) 14%, transparent); font-weight: var(--cds-font-weight-medium); }
+.yf-st.kind .gl { margin-right: 5px; vertical-align: -2.5px; }
+.yf-st.prod { color: var(--color-ok); } .yf-st.prodplan, .yf-st.prodspec { color: var(--color-warn); } .yf-st.other { color: var(--color-fg-muted); } .yf-st.prodspec, .yf-st.other { border-style: dashed; }
+.yf-evlist { --hl-prod: color-mix(in srgb, var(--color-ok) 14%, transparent); --hl-cn: color-mix(in srgb, var(--color-bad) 12%, transparent); list-style: none; margin: 0; padding: 4px 14px; background: var(--color-bg); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius-lg); box-shadow: var(--shadow); }
+.yf-evlist li:last-child { border-bottom: 0; }
+.yf-evlist li { display: grid; grid-template-columns: 9.5em 1fr; gap: var(--cds-gap-sm); margin: 0 -14px; padding: var(--cds-pad-xs) 14px; border-bottom: 1px solid var(--color-border-line); font-size: var(--cds-font-size-caption); cursor: pointer; }
+.yf-evlist li .t { color: var(--color-fg); }
+.yf-evlist li .m { color: var(--color-fg-muted); }
+.yf-evlist li:hover { background: color-mix(in srgb, var(--color-panel) 55%, transparent); }
+/* production-start events (◉ / ◎) and China's export controls stand out by a translucent band over the whole row,
+   on top of the bold / red text; the selected row keeps its own tint and gets a ring so it still shows on a band */
+.yf-evlist li.prod { background: var(--hl-prod); border-left: 4px solid var(--color-ok); padding-left: 10px; }
+.yf-evlist li.prod .t { font-weight: 700; }
+.yf-evlist li.cn { background: var(--hl-cn); border-left: 4px solid var(--color-bad); padding-left: 10px; }
+.yf-evlist li.cn .t, .yf-evlist li.cn .m { color: var(--color-bad); }
+.yf-evlist li.prod:hover { background: color-mix(in srgb, var(--color-ok) 22%, transparent); }
+.yf-evlist li.cn:hover { background: color-mix(in srgb, var(--color-bad) 19%, transparent); }
+.yf-evlist li[aria-current="true"] { background: var(--color-accent-soft); box-shadow: inset 0 0 0 2px var(--color-accent); }
+.yf-evlist-keys .hl-key.prod { background: color-mix(in srgb, var(--color-ok) 14%, transparent); border-left: 3px solid var(--color-ok); }
+.yf-evlist-keys .hl-key.cn { background: color-mix(in srgb, var(--color-bad) 12%, transparent); border-left: 3px solid var(--color-bad); }
+.yf-evlist-keys .hl-key { display: inline-block; width: 22px; height: 10px; border-radius: 2px; vertical-align: -1px; margin: 0 4px 0 2px; }
+.yf-map { position: relative; min-height: 300px; overflow: hidden; border-radius: 0 0 var(--cds-radius-lg) var(--cds-radius-lg); }
+.yf-map svg { display: block; width: 100%; cursor: grab; }
+.yf-map text { font-family: var(--font-anthropic-sans); }
+/* pointing at a project's dot or label lights up the dot, the line and the label together */
+.yf-maplabel.yf-linked > rect:first-child { stroke-width: 2.2px !important; fill: var(--color-accent-soft) !important; }
+.yf-linked .yf-halo { opacity: .42; }
+.yf-leader { stroke-width: 2.4px !important; opacity: 1 !important; }
+.yf-keys i.host { width: 14px; border-radius: 2px; border: 1px solid var(--map-coast); background: var(--map-host); }
+.yf-pcards { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: var(--cds-gap-md); margin-top: var(--cds-gap-md); }
+.yf-pcard { text-align: left; font: inherit; color: inherit; background: var(--color-bg); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius-md); box-shadow: var(--shadow); padding: 14px; cursor: pointer; display: flex; flex-direction: column; gap: 4px; transition: box-shadow .15s, border-color .15s; }
+.yf-pcard:hover { box-shadow: var(--shadow-2); }
+.yf-pcard[aria-pressed="true"] { border-color: var(--color-accent); box-shadow: 0 0 0 1px var(--color-accent), var(--shadow-2); }
+.yf-pcard .nm { font-weight: var(--cds-font-weight-medium); }
+.yf-pcard .ct { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.yf-pcard .sm { font-size: var(--cds-font-size-caption); line-height: 1.6; }
+.yf-pcard .gp { font-size: var(--cds-font-size-caption); display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: 4px; }
+.yf-pcard .gp .grp { display: flex; align-items: baseline; gap: 5px; min-width: 0; line-height: 1.5; color: var(--color-fg-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.yf-pcard .gp .who { font-weight: var(--cds-font-weight-medium); line-height: 1.5; }
+.yf-pcard .gp i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; flex: none; transform: translateY(1px); }
+.yf-pcard .gp .yf-st { justify-self: start; margin-left: 0; }
+.yf-pdetail { margin-top: var(--cds-gap-md); }
+.yf-pdetail dl { display: grid; grid-template-columns: 7.5em 1fr; gap: 4px var(--cds-gap-md); margin: var(--cds-gap-sm) 0; font-size: var(--cds-font-size-caption); }
+.yf-pdetail dt { color: var(--color-fg-muted); }
+.yf-pdetail dd { margin: 0; line-height: 1.6; }
+.yf-pdetail ol { margin: var(--cds-gap-xs) 0 0; padding-left: 1.2em; font-size: var(--cds-font-size-caption); line-height: 1.8; }
+.yf-pcard .yf-flags { margin: 2px 0; }
+.yf-cap { margin: var(--cds-gap-sm) 0; }
+.yf-zoom { position: absolute; top: 8px; right: 8px; z-index: 3; display: flex; flex-direction: column; gap: 4px; }
+.yf-zoom button { min-width: 32px; height: 32px; padding: 0 6px; font: inherit; font-size: 16px; line-height: 1; border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); background: var(--color-bg); color: var(--color-fg); cursor: pointer; box-shadow: var(--shadow); }
+.yf-zoom button[data-zoom="reset"], .yf-zoom button[data-tlzoom="reset"] { font-size: var(--cds-font-size-caption); }
+.yf-zoom button:hover { border-color: var(--color-border-strong); box-shadow: var(--shadow-2); }
+@media print { .yf-zoom { display: none; } }
+.yf-evcard { background: var(--color-bg); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius-md); padding: var(--cds-pad-md) var(--cds-pad-lg); }
+.yf-evcard > :last-child { margin-bottom: 0; }
+.yf-cap-h { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: 0 0 4px; }
+.yf-cap-t { border-collapse: collapse; width: 100%; font-size: var(--cds-font-size-caption); }
+.yf-cap-t td { padding: 3px 10px 3px 0; border-bottom: 1px solid var(--color-border-line); vertical-align: top; line-height: 1.6; }
+.yf-cap-t td.v { white-space: nowrap; text-align: right; font-variant-numeric: tabular-nums; font-weight: var(--cds-font-weight-medium); }
+.yf-cap-t td.b { color: var(--color-fg-muted); }
+.yf-cap-t .yf-flag[data-el="other"] { white-space: normal; max-width: 230px; } /* a combined figure lists its elements, so its label may take more lines */
+/* on a phone: flag, capacity and the part for Japan in one line, the basis below */
+@media (max-width: 700px) { .yf-cap-t tr { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; padding: 4px 0; border-bottom: 1px solid var(--color-border-line); } .yf-cap-t td { padding: 0; border: 0; } .yf-cap-t td.b { flex-basis: 100%; } .yf-cap-t td:empty { display: none; } }
+.yf-pcard .yf-flag { font-size: 11px; padding: 0 6px 0 5px; }
+.yf-pcard .pd { font-size: var(--cds-font-size-caption); }
+.yf-pcard .pd b { font-size: var(--cds-font-size-body); font-variant-numeric: tabular-nums; }
+/* capacity figures that are the Japan-bound part (capacity.json jp) */
+.yf-cap .v .jp { font-size: 10.5px; font-weight: 400; color: var(--color-accent); margin-right: 2px; }
