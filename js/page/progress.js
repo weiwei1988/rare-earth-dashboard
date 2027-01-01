@@ -33,21 +33,40 @@
   const STEPS=[['採掘・選鉱',['採掘','選鉱']],...['分解・浸出','分離・精製','金属・磁石'].map(v=>[v,[v]])];
   const STATES={done:yfT('初生産実績'),plan:yfT('最新予定'),wait:yfT('時期・実績未確認')};
   const notKnown=yfT('未確認');
+  // Filters by size: [value, label, does it hold?]. A delay is in months, the longest that the two dates allow.
+  const DELAYS=[
+    ['0',yfT('予定内（前倒し・幅ありを含む）'),m=>m<=0],
+    ['12',yfT('+12か月以内'),m=>m>0&&m<=12],
+    ['24',yfT('+13〜24か月'),m=>m>12&&m<=24],
+    ['36',yfT('+25〜36か月'),m=>m>24&&m<=36],
+    ['more',yfT('それ以上（+37か月〜）'),m=>m>36],
+  ];
+  const CAPACITIES=[
+    ['10000',yfT('10,000 t以上'),v=>v>=1e4],
+    ['1000',yfT('1,000〜10,000 t未満'),v=>v>=1e3&&v<1e4],
+    ['100',yfT('100〜1,000 t未満'),v=>v>=100&&v<1e3],
+    ['10',yfT('10〜100 t未満'),v=>v>=10&&v<100],
+    ['1',yfT('10 t未満'),v=>v!=null&&v<10],
+    ['none',yfT('数値なし（—）'),v=>v==null],
+  ];
+  const DEFAULT_ORDER='ratio';
 
   let page=0,nav,clearAll;
   // What the table headers filter by. An empty set shows everything.
-  const project=new Set(),element=new Set(),status=new Set(),output=new Set(),order=new Set(),step=new Set();
-  const chosenSets=[project,element,status,output,order,step];
+  const project=new Set(),status=new Set(),delay=new Set(); // delay, capacity: values of DELAYS and CAPACITIES
+  const element=new Set(),step=new Set(),capacity=new Set(),year=new Set(),output=new Set();
+  const outputSets=[element,step,capacity,year,output],filterSets=[project,status,delay,...outputSets];
+  const order=new Set([DEFAULT_ORDER]); // of the capacity table
   const redraw=()=>dash.draw('progress');
-  const markClear=()=>{clearAll.disabled=!chosenSets.some(s=>s.size)};
+  const markClear=()=>{clearAll.disabled=!filterSets.some(s=>s.size)&&order.has(DEFAULT_ORDER)};
 
   window.yfProgressDash=()=>{
     const bar=document.getElementById('progress-controls');
     nav=choose(bar,yfT('表示','progress'),[[0,yfT('生産開始の遅れ')],[1,yfT('元素別の能力と実績')]],page,v=>{page=v;redraw()});
-    // Clears every header filter and the order of both tables. Usable only while something is chosen.
+    // Clears the header filters of both tables and puts the first order back. Usable only when there is something to undo.
     clearAll=add(bar,'button','yf-reset',yfT('フィルタ全解除'));
     clearAll.type='button';
-    clearAll.onclick=()=>{chosenSets.forEach(s=>s.clear());redraw()};
+    clearAll.onclick=()=>{filterSets.forEach(s=>s.clear());order.clear();order.add(DEFAULT_ORDER);redraw()};
     markClear();
     dash.draw('progress',drawPage);
   };
@@ -68,6 +87,8 @@
   const empty=to=>note(to,yfT('該当する公表値を確認できません。条件を変更してください。'));
   const plain=text=>()=>{const n=document.createElement('span');n.textContent=text;return n};
   const option=(value,text,cls)=>[value,plain(text),text,cls];
+  const sizeFilter=(head,title,sizes,values,chosen,draw)=>yfHeadFilter(head,title,sizes.filter(([,,holds])=>values.some(holds)).map(([v,text])=>option(v,text)),chosen,draw);
+  const inSize=(sizes,chosen,value)=>!chosen.size||sizes.some(([v,,holds])=>chosen.has(v)&&holds(value));
   const longDate=iso=>new Date(iso).toLocaleDateString({ja:'ja-JP',en:'en-US',zh:'zh-CN'}[yfLang],{dateStyle:'long',timeZone:'UTC'});
   function link(parent,text,url){
     if(!/^https?:/.test(url||''))return;
@@ -123,15 +144,16 @@
     const axis=add(head,'div','pr-axis');
     for(let i=FROM;i<TO;i++)add(axis,'span','',String(i).slice(2));
     yfHeadFilter(head,yfT('当初 → 実績 / 予定'),[...Object.entries(STATES).map(([k,v])=>option(k,v)),option('both',yfT('当初予定と比較できるものだけ'),'sep')],status,draw);
-    add(head,'b','',yfT('差（月）'));
+    yfHeadFilter(head,yfT('差（月）'),DELAYS.map(([v,text])=>option(v,text)),delay,draw);
     const body=add(box,'div');
     draw();
     note(box,yfT('横軸は西暦下2桁。帯は公表時期の幅。年初は1〜3月、年末期限は12月、年末〜年初は10〜3月で近似。差は暦月の範囲、Goschenは期限差。予定内は公表範囲内、幅ありは重なり、— は比較不能。設備完成・試験生産・全体稼働は別工程の参考値です。'));
+    note(box,yfT('差（月）の絞り込みは、差に幅がある案件を最も長い月数で分けます（例：+7–19は「+13〜24か月」）。比較できない案件（—）はどの区分にも入りません。'));
   }
   function drawStartRows(db,body,rows){
     body.replaceChildren();markClear();
     const states=Object.keys(STATES).filter(k=>status.has(k));
-    const chosen=inProject(rows).filter(r=>(!states.length||states.includes(r.state))&&(!status.has('both')||r.plan&&r.latest&&r.compare!=='none'));
+    const chosen=inProject(rows).filter(r=>(!states.length||states.includes(r.state))&&(!status.has('both')||r.plan&&r.latest&&r.compare!=='none')&&(!delay.size||startGap(r).late!=null&&inSize(DELAYS,delay,startGap(r).late)));
     if(!chosen.length)empty(body);
     const dated=chosen.filter(r=>r.latest&&r.latest[0]>=FROM*12&&r.latest[0]<TO*12).sort((r,t)=>r.latest[0]-t.latest[0]),undated=chosen.filter(r=>!r.latest);
     for(const r of dated)startRow(db,body,r);
@@ -152,14 +174,14 @@
     if(r.info)add(detail,'p','yf-muted',r.info);
     startLinks(db,add(detail,'div','an-row'),r);
   }
-  // Months between plan and first output, as a range since both can be: [text, tone]
+  // Months between plan and first output, as a range since both can be. late: the longest delay, 0 without one, none if not comparable
   function startGap({plan,latest,compare}){
     if(!plan||!latest)return {text:'—',tone:''};
     if(compare==='none')return {text:'—',tone:'same'};
     const low=latest[0]-plan[1],high=compare==='deadline'?low:latest[1]-plan[0];
-    if(low<=0&&high>=0)return {text:latest[0]>=plan[0]&&latest[1]<=plan[1]?yfT('予定内'):yfT('幅あり'),tone:'same'};
+    if(low<=0&&high>=0)return {text:latest[0]>=plan[0]&&latest[1]<=plan[1]?yfT('予定内'):yfT('幅あり'),tone:'same',late:0};
     const [a,b]=[Math.abs(low),Math.abs(high)];
-    return {text:(low>0?'+':'−')+(low===high?a:Math.min(a,b)+'–'+Math.max(a,b)),tone:low>0?'delay':'ahead'};
+    return {text:(low>0?'+':'−')+(low===high?a:Math.min(a,b)+'–'+Math.max(a,b)),tone:low>0?'delay':'ahead',late:low>0?Math.max(a,b):0};
   }
   function startTrack(line,{plan,latest,state},tone){
     const track=add(line,'div','pr-track'),months=(TO-FROM)*12;
@@ -181,7 +203,7 @@
   function startLinks(db,links,{project:id,urls}){
     if(db.capacity.some(c=>c.project===id&&ELEMENTS.includes(tableElement(c)))){
       const open=add(links,'button','yf-linkbtn',yfT('この案件の能力と実績'));
-      open.onclick=()=>{project.clear();project.add(id);element.clear();output.clear();step.clear();nav.lastElementChild.click();window.scrollTo(0,0)};
+      open.onclick=()=>{project.clear();project.add(id);outputSets.forEach(s=>s.clear());nav.lastElementChild.click();window.scrollTo(0,0)};
     }
     urls.forEach((url,i)=>link(links,urls.length===1?yfT('出典'):!i?yfT('初期資料'):i===urls.length-1?yfT('比較資料'):yfT('中間変更'),url));
   }
@@ -202,7 +224,7 @@
       info:[...(r.info||[]),...(r.basis?[record(r.capacityOf[0]).basis]:[])].join(' '),
       urls:r.refs.map(v=>refUrl(db,v)),
     }]);
-    list.forEach(r=>{r.step=stepName(r)});
+    list.forEach(r=>{r.step=stepName(r);r.years=yearsOf(r.period)});
     return list;
   }
   // A year's output in t (result), the period it covers and where the year comes from
@@ -211,6 +233,11 @@
     if(r.oneQuarter)return {result:r.oneQuarter.output*4,period:yfTf('{q}を年換算',{q:r.oneQuarter.quarter}),how:yfTf('約{t} t × 4',{t:r.oneQuarter.output})};
     const p=r.pilot;
     return {result:r.output,period:p?yfTf('試験 · {pilot}',{pilot:p.month+' '+(p.note||'')+' '+(p.approx?'≈':'')+p.kg+' kg'}):r.period||yfT('計画値')};
+  }
+  // The calendar years that a period touches, from its text: '2025 Q4 – 2026 Q3' -> 2025 and 2026
+  function yearsOf(period){
+    const found=(period.match(/20\d\d/g)||[]).map(Number);
+    return found.length?d3.range(Math.min(...found),Math.max(...found)+1).map(String):['none'];
   }
   function stepName(r){
     const own=r.step?null:(window.yfMXSteps[r.project]||[]).find(v=>(!v.els||r.element.split('+').every(e=>v.els.includes(e)))&&(!v.cap||v.cap.includes(r.element)));
@@ -224,6 +251,7 @@
     add(top,'h2','',yfT('元素別の計画能力と生産実績'));
     note(top,yfTf('{d}調査。実績は年間生産量で、年能力と比較。直近4四半期の合計か暦年の実績を使い、四半期の値しかない場合は同じペースが1年続くと仮定して年換算（×4）。生産量が非公表のMt WeldとTREIは、販売量・対日出荷量を示す。日本向けの配分前。行を開くと根拠と出典を表示します。',{d:longDate(db.progress_output.asOf)}));
     note(top,yfT('Dy・Tbの合計は内訳との重複に注意。参考比は将来設備や試運転期間との比較。「希土類合計」は採掘から分解・分離まで同じ原料を重ねて数えるため、工程をまたいで足せません。— は未確認または比較不能で、ゼロを意味しません。'));
+    note(top,yfT('初めは達成比が高い順で、比率のない行は後ろに並びます。「期間・状況」の年は暦年で、2年にまたがる期間は両方の年に含みます。'));
     const heads=['案件','元素','工程','年能力・計画（t）','期間・状況','年間実績（t）','年能力との比率・差（t）'].map(v=>yfT(v));
     const header=add(box,'div','pr-cap pr-head'),draw=()=>drawOutputRows(db,body,rows,heads);
     outputFilters(db,header,rows,heads,draw);
@@ -234,17 +262,19 @@
     projectFilter(db,header,heads[0],rows,draw);
     yfHeadFilter(header,heads[1],ELEMENTS.filter(c=>rows.some(r=>r.element===c)).map(c=>[c,()=>yfElNode(c),c]),element,draw);
     yfHeadFilter(header,heads[2],STEPS.map(([v])=>yfT(v)).filter(v=>rows.some(r=>r.step===v)).map(v=>option(v,v)),step,draw);
-    for(const t of heads.slice(3,5))add(header,'span','',t);
+    sizeFilter(header,heads[3],CAPACITIES,rows.map(r=>r.value),capacity,draw);
+    const years=[...new Set(rows.flatMap(r=>r.years))].filter(v=>v!=='none').sort().reverse();
+    yfHeadFilter(header,heads[4],[...years.map(y=>option(y,yfTf('{y}年',{y}))),option('none',yfT('年の記載なし（計画値・未確認など）'),'sep')],year,draw);
     yfHeadFilter(header,heads[5],[option('has',yfT('生産実績があるものだけ'))],output,draw);
-    yfHeadFilter(header,heads[6],[option('capacity',yfT('年間計画能力が大きい順')),option('ratio',yfT('達成比が高い順'))],order,draw,true);
+    yfHeadFilter(header,heads[6],[option('capacity',yfT('年間計画能力が大きい順')),option('ratio',yfT('達成比が高い順'))],order,draw,DEFAULT_ORDER);
   }
   function drawOutputRows(db,body,rows,heads){
     body.replaceChildren();markClear();
     const ofElement=r=>!element.size||element.has(r.element)||r.element==='Dy+Tb'&&(element.has('Dy')||element.has('Tb'));
-    const chosen=inProject(rows).filter(r=>ofElement(r)&&(!output.size||r.result!=null)&&(!step.size||step.has(r.step)));
+    const chosen=inProject(rows).filter(r=>ofElement(r)&&(!output.size||r.result!=null)&&(!step.size||step.has(r.step))&&inSize(CAPACITIES,capacity,r.value)&&(!year.size||r.years.some(y=>year.has(y))));
     // Largest first. Rows without the figure come last, in the table's own order.
     const [by]=order,rank=r=>(by==='ratio'?compared(r)?r.result/r.value:null:r.value)??-1;
-    if(by)chosen.sort((r,t)=>rank(t)-rank(r));
+    chosen.sort((r,t)=>rank(t)-rank(r));
     if(!chosen.length)empty(body);
     for(const r of chosen)outputRow(body,r,heads,db.progress_output.quarters);
   }
