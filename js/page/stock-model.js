@@ -42,7 +42,7 @@
       const loss=stock< -1e-8?-stock:0;
       if(loss&&first===null)first=i;
       unmet+=loss;stock=Math.max(0,stock);
-      return {supply,required,stock,loss};
+      return {supply,required,stock,loss,balance:initial-net}; // balance: stock that may go below zero, by the shortfall so far
     });
     return {monthly,required,peak,unmet,first};
   }
@@ -63,15 +63,23 @@
     return periods;
   }
 
-  // Runs of months with unmet demand: start is the first, end the one after the last
-  function gapsOf(monthly){
-    const gaps=[];
-    monthly.forEach((v,i)=>{
-      if(!v.loss)return;
-      if(gaps.at(-1)?.end===i)gaps.at(-1).end++;
-      else gaps.push({start:i,end:i+1});
+  // The least cut in demand (%) for a starting stock (t) and re-routed imports (t a year), and the least imports for a stock and a cut,
+  // that avoid a shortage to the end of the last year, whatever is set now. Imports keep their course over the years, scaled to the
+  // amount given. As in needed(), only year-ends are checked: stock + supply so far >= demand so far. The month may have a fraction.
+  function tradeoff({demand:d,rows,state:s,years,volume,isCN}){
+    const imports=y=>sum(rows.filter(a=>isCN(a.source)),a=>volume(a,y)),level=Math.max(0,...years.map(imports));
+    let time=0,other=0,share=0;
+    const ends=years.filter(y=>y>=s.year).map(y=>{
+      const part=y===s.year?(13-s.month)/12:1;
+      time+=part;
+      other+=part*sum(rows.filter(a=>!isCN(a.source)&&(s.spec||!a.spec)),a=>volume(a,y));
+      share+=part*(level?imports(y)/level:1);
+      return {time,other,share};
     });
-    return gaps;
+    const worst=f=>Math.max(0,...ends.map(f));
+    const cutFor=(stock,cn)=>worst(e=>(1-(stock+e.other+cn*e.share)/(d*e.time))*100);
+    const importsFor=(stock,cut)=>worst(e=>{const v=d*(1-cut/100)*e.time-e.other-stock;return v<=1e-9?0:e.share?v/e.share:Infinity});
+    return {level,cutFor,importsFor,alone:{cut:cutFor(0,0),imports:importsFor(0,0)}}; // alone: without stock and the other one
   }
 
   // demand: t a year before the reduction. rows: the forecast's rows of one element and scenario. years: the forecast period.
@@ -88,8 +96,7 @@
       level:Math.max(0,...years.map(imports)),
       needed:needed(input,imports),
       periods:periodsOf(result.monthly,s.step,use,cal),
-      gaps:gapsOf(result.monthly),
       short,drawn:Math.max(0,short-result.unmet)};
   }
-  window.yfStock = { run };
+  window.yfStock = { run, tradeoff };
 })();

@@ -8,7 +8,7 @@ import vm from 'node:vm';
 const read = (path) => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
 const page = { window: {} };
 vm.runInNewContext(read('js/page/stock-model.js'), page);
-const { run } = page.window.yfStock;
+const { run, tradeoff } = page.window.yfStock;
 
 const ROWS = JSON.parse(read('data/forecast_assumptions.json'));
 const DEMAND = Object.fromEntries(JSON.parse(read('data/demand_jp.json')).map((r) => [r.element, r.demand]));
@@ -86,7 +86,7 @@ test('the same months as the second simulation', () => {
   }
 });
 
-test('periods and gaps add up to the months, for each interval', () => {
+test('periods add up to the months, for each interval', () => {
   for (const c of cases()) for (const step of [12, 3, 1]) {
     const r = model(c[0], c[1], { ...c[2], step }), what = `${name(c)} step ${step}`;
     r.periods.forEach((p, k) => {
@@ -99,9 +99,6 @@ test('periods and gaps add up to the months, for each interval', () => {
     near(total('loss'), r.unmet, what + ' unmet', 1e-5);
     near(total('use'), r.use * r.count, what + ' demand', 1e-5);
     near(total('supply'), r.monthly.reduce((t, v) => t + v.supply, 0), what + ' supply', 1e-5);
-    const inGap = new Set(r.gaps.flatMap(({ start, end }) => Array.from({ length: end - start }, (_, i) => start + i)));
-    r.monthly.forEach((v, i) => assert.equal(inGap.has(i), v.loss > 0, what));
-    r.gaps.forEach((g, i) => assert.ok(!i || g.start > r.gaps[i - 1].end, what + ': gaps do not touch'));
   }
 });
 
@@ -136,7 +133,7 @@ test('no shortage: nothing is needed and stock grows', () => {
   const rows = [{ source: 'A', capacity: 120, share: 100, ...Object.fromEntries(YEARS.map((y) => ['r' + y, 100])) }];
   const r = model('Y', '基本', { months: 0 }, rows, 60);
   assert.deepEqual({ ...r.needed }, { cut: 0, rate: null });
-  assert.deepEqual([r.required, r.peak, r.unmet, r.first, r.short, r.drawn, r.gaps.length, r.level], [0, null, 0, null, 0, 0, 0, 0]);
+  assert.deepEqual([r.required, r.peak, r.unmet, r.first, r.short, r.drawn, r.level], [0, null, 0, null, 0, 0, 0]);
   near(r.monthly.at(-1).stock, 360, 'surplus carried forward');
 });
 
@@ -163,4 +160,36 @@ test('a demand reduction of 0 leaves the demand; the months of stock always refe
   assert.equal(r.demand, 700);
   near(r.initial, 1400 * 8 / 12, 'starting stock');
   assert.equal(r.needed.cut, 32);
+});
+
+test('the balance below zero: the stock line without its floor, and its lowest point', () => {
+  for (const c of cases()) {
+    const r = run(input(...c)), what = name(c);
+    let sum = r.initial;
+    r.monthly.forEach((v, i) => { sum += v.supply - r.use; near(v.balance, sum, `${what} month ${i}`, 1e-5); });
+    // the lowest point says how much more stock would have been needed at the start
+    near(Math.min(r.initial, ...r.monthly.map((v) => v.balance)), r.initial - r.required, what + ' lowest', 1e-5);
+    if (r.first === null) r.monthly.forEach((v) => near(v.balance, v.stock, what + ' same as stock', 1e-5));
+  }
+});
+
+test('combinations of stock, cut and imports: just enough, each of the three', () => {
+  for (const scenario of SCENARIOS) for (const [year, month] of [[2026, 1], [2027, 1], [2028, 7], [2032, 12]]) for (const spec of [true, false]) {
+    const given = input('Y', scenario, { year, month, spec }), t = tradeoff(given), what = `${scenario} ${year}/${month} ${spec}`;
+    const ok = (stock, cut, imports) => enough(given, { cut, rate: imports / t.level * 100 }, stock);
+    for (const imports of [0, 100, 283, 600]) for (const stock of [0, 300, 1200]) {
+      const cut = t.cutFor(stock, imports);
+      assert.ok(ok(stock, cut + 1e-6, imports), `${what} cut ${stock} ${imports}`);
+      assert.ok(!cut || !ok(stock, cut - .01, imports), `${what} a smaller cut ${stock} ${imports}`);
+      if (cut) { near(t.importsFor(stock, cut), imports, `${what} back to imports`, 1e-5); }
+    }
+  }
+});
+
+test('a start part of the way through a month lies between the two months', () => {
+  const at = (month) => tradeoff(input('Y', '基本', { year: 2028, month }));
+  for (const stock of [0, 500, 1400]) for (let m = 1; m < 12; m++) {
+    const [a, b, c] = [at(m), at(m + .5), at(m + 1)].map((t) => t.importsFor(stock, 10));
+    assert.ok(b >= Math.min(a, c) - 1e-6 && b <= Math.max(a, c) + 1e-6, `${stock} ${m}: ${a} ${b} ${c}`);
+  }
 });

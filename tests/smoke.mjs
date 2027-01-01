@@ -70,6 +70,57 @@ try {
     expect('inventory', await figures('inventory'), '933 t / 2027/12 / 1,366 t');
     const cuts = () => page.$$eval('#inventory .an-cuts strong', (els) => els.map((e) => e.textContent).join(' / '));
     expect('what is needed for Y', await cuts(), '32% / 2,299 t / 20か月分 / 254% / 719 t/年');
+    expect('charts of the tab', await page.$$eval('#inventory [data-draw] > h2', (els) => els.map((e) => e.textContent).join(' / ')), '在庫推移予測 / 需要と供給量の推移（収支） / 供給不足が起きる範囲（追加輸入量と削減率） / 期間別の内訳');
+    // the lowest point of the chosen scenario, the other two dashed
+    const text = (sel) => page.$$eval(sel, (els) => els.map((e) => e.textContent).join(' | '));
+    const scenarios = () => page.$eval('#inventory .yf-panel:has(.stock-line) .yf-legend', (e) => e.textContent.replace(/\s+/g, ' '));
+    expect('stock by scenario', await scenarios(), '在庫足りない量楽観 最大の不足 726 t（2029/12末）基本 最大の不足 1,366 t（2030/12末）悲観 最大の不足 2,880 t（2032/12末）');
+    for (const [name, end] of [['楽観', '1,055 t'], ['悲観', '−2,880 t'], ['基本', '−696 t']]) {
+      await page.$eval(`#inventory-controls [data-value="${name}"]`, (b) => b.click());
+      expect('stock, ' + name, await page.$eval('#inventory .an-scroll', (e) => [e.querySelectorAll('.stock-other').length, e.querySelector('.stock-line').dataset.scenario, [...e.querySelectorAll('.stock-value:not(.other)')].at(-2).textContent].join(' ')), `2 ${name} ${end}`);
+    }
+    // one figure of the stock for each period, as in the chart below it, and one for the start
+    for (const [step, count] of [['3', 24], ['1', 72], ['12', 6]]) {
+      await page.$eval(`#inventory-controls [data-value="${step}"]`, (b) => b.click());
+      const [stock, balance] = await page.$$eval('#inventory .an-scroll', (els) => [els[0].querySelectorAll('.stock-value:not(.other)').length, els[1].querySelectorAll('.flow-balance').length]);
+      expect('figures by period, step ' + step, `${stock} ${balance}`, `${count + 1} ${count}`);
+    }
+    // by month the two charts scroll together, and the one that follows does not move the one being scrolled
+    await page.$eval('#inventory-controls [data-value="1"]', (b) => b.click());
+    for (const lead of [0, 1]) expect('linked scrolling, chart ' + lead, await page.$$eval('#inventory .an-scroll', async (els, lead) => {
+      const pair = els.slice(0, 2), a = pair[lead], b = pair[1 - lead], own = Object.getOwnPropertyDescriptor(Element.prototype, 'scrollLeft');
+      let back = 0;
+      Object.defineProperty(a, 'scrollLeft', { configurable: true, get() { return own.get.call(this); }, set(v) { back++; own.set.call(this, v); } });
+      for (let i = 1; i <= 10; i++) { own.set.call(a, 100 * lead + i * 20); await new Promise(requestAnimationFrame); }
+      await new Promise((r) => setTimeout(r, 100));
+      delete a.scrollLeft;
+      return [a.scrollLeft, b.scrollLeft, back].join(' / ');
+    }, lead), `${200 + 100 * lead} / ${200 + 100 * lead} / 0`);
+    await page.$eval('#inventory-controls [data-value="12"]', (b) => b.click());
+    // the sliders above the shortage chart are its own: the rest of the tab stays
+    const short = () => page.$eval('.short-result', (e) => e.textContent);
+    expect('shortage chart', await short(), '迂回輸入 283 t/年 のままなら 32% 以上の削減が、削減しないなら 719 t/年 以上の迂回輸入が必要です。');
+    const slide = (key, value, type) => page.$eval(`[data-short="${key}"]`, (e, [v, t]) => { e.value = v; e.dispatchEvent(new Event(t)); }, [value, type]);
+    expect('reference lines', await page.$$eval('.shortage .edge-note', (els) => els.map((e) => e.textContent).reverse().join(' / ')), '0か月 0 t / 2か月 233 t / 4か月 467 t / 6か月 700 t / 8か月 933 t / 10か月 1,167 t / 12か月 1,400 t / 14か月 1,633 t / 16か月 1,867 t / 18か月 2,100 t / 20か月 2,333 t / 22か月 2,567 t / 24か月 2,800 t');
+    await slide('stock', '2', 'input');
+    expect('shortage chart with 2 months', await short(), '迂回輸入 283 t/年 のままなら 56% 以上の削減が、削減しないなら 1,061 t/年 以上の迂回輸入が必要です。');
+    await slide('start', '30', 'input');
+    expect('shortage chart from 2028/07', await short(), '迂回輸入 283 t/年 のままなら 30% 以上の削減が、削減しないなら 693 t/年 以上の迂回輸入が必要です。');
+    expect('the rest of the tab stays', [await cuts(), await page.inputValue('#inventory-sliders input'), ...await page.$$eval('[data-start]', (els) => els.map((e) => e.value))].join(' / '), '32% / 2,299 t / 20か月分 / 254% / 719 t/年 / 8 / 2027 / 01');
+    // a change of the tab's setting moves the same slider of the chart; the button takes over both as they are
+    const own = () => page.$$eval('[data-short]', (els) => els.map((e) => e.value).join(' / ') + ' ' + document.querySelector('.shortage .yf-reset').disabled);
+    const stockOfTab = page.locator('#inventory-sliders input').first();
+    await stockOfTab.fill('60');
+    expect('chart follows the stock of the tab, not the start', await own(), '60 / 30 false');
+    await page.click('.shortage .yf-reset');
+    expect('chart set to the tab', await own(), '60 / 12 true');
+    await slide('stock', '5', 'input');
+    expect('chart on its own again', [await own(), await stockOfTab.inputValue()].join(' / '), '5 / 12 false / 60');
+    await page.fill('[data-start="month"]', '4');
+    expect('chart follows the start of the tab, not the stock', await own(), '5 / 15 false');
+    await page.fill('[data-start="month"]', '1'); await stockOfTab.fill('8');
+    expect('chart back with the tab', await own(), '8 / 12 true');
+    await slide('stock', '0', 'input');
     // re-routed imports can go above today's level, and at the level the card names there is no shortage
     const rerouted = page.locator('#inventory-sliders input').nth(2);
     await rerouted.fill('254');
@@ -78,6 +129,8 @@ try {
     await rerouted.fill('100');
     await page.click('#inventory-controls [data-value="Dy"]');
     expect('what is needed for Dy', await cuts(), '削減不要 / 8 t / 1か月分 / —');
+    expect('shortage chart for Dy, without a line of today\'s imports', [await short(), await page.locator('.shortage .imports-now, .shortage .now').count()].join(' / '), '追加輸入がない場合は 8% 以上の削減が、削減しないなら 8 t/年 以上の追加輸入が必要です。 / 0');
+    await slide('stock', '8', 'input');
     await page.click('#inventory-controls [data-value="Y"]');
     await page.click('[data-tab-btn="routes"]');
     await page.waitForTimeout(300);
@@ -128,10 +181,10 @@ try {
     await page.press('[data-start="month"]', 'Tab');
     expect('inventory from 2028/07', await figures('inventory'), '933 t / 期間内なし / 0 t');
     expect('start boxes', await page.$$eval('[data-start]', (els) => els.map((e) => e.value).join('/')), '2028/07');
-    expect('first period', await page.$eval('#inventory .an-table tbody tr', (tr) => tr.textContent), '2028/07–12700 t319 t381 t553 t0 t');
+    expect('first period', await page.$eval('#inventory [data-draw] > .an-table tbody tr', (tr) => tr.textContent), '2028/07–12700 t319 t381 t553 t0 t');
     expect('bars and balance', await page.$$eval('#inventory .flow-in, #inventory .flow-out, #inventory .flow-balance', (els) => String(els.length)), '15');
     // the charts run evenly by month: the half year is half as wide as the next one, so the line has no false bend
-    const shares = await page.locator('#inventory .an-scroll').first().locator('svg:last-child circle').evaluateAll((els) => els.map((e) => Number(e.getAttribute('cx'))));
+    const shares = await page.locator('#inventory .an-scroll').first().locator('svg:last-child circle[data-scenario="基本"]').evaluateAll((els) => els.map((e) => Number(e.getAttribute('cx'))));
     expect('stock points', String(shares.length), '5');
     if (!shares.every(Number.isFinite)) errors.push(`${scheme} inventory: stock points without a position`);
     if (!(Math.abs((shares[0] - 64) * 2 - (shares[1] - shares[0])) <= 0.5)) errors.push(`${scheme} inventory: the first half year is not half as wide as a year`);

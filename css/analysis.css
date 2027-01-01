@@ -28,7 +28,16 @@
 .an-scroll .tick line { stroke: var(--cds-chart-grid); }
 .an-scroll .tick text { font: 11px var(--font-anthropic-sans); fill: var(--cds-text-secondary); }
 .stock-value { font: 600 11px var(--font-anthropic-sans); paint-order: stroke; stroke: var(--color-bg); stroke-width: 3px; stroke-linejoin: round; }
-.stock-value.empty { fill: var(--color-bad); font-size: 13px; font-weight: 700; }
+.stock-value.other { font-weight: 400; } /* the scenarios that are not chosen */
+.an .yf-legend .on { font-weight: var(--cds-font-weight-medium); color: var(--color-fg); }
+.shortage svg .tick line { stroke: var(--cds-chart-grid); }
+.shortage .an-sliders { margin-bottom: var(--cds-gap-md); grid-template-columns: 1fr 1fr auto; align-items: center; }
+.shortage .yf-reset { margin: 0; }
+.shortage .tick text { font: 11px var(--font-anthropic-sans); fill: var(--cds-text-secondary); }
+.shortage .edge-note { font-size: 10.5px; }
+.shortage .short-result { margin: var(--cds-gap-sm) 0 0; font-size: 14px; font-weight: var(--cds-font-weight-medium); }
+.shortage :is(.short-result, .short-rest) { min-height: 1lh; } /* what is below stays still while a slider is moved */
+.shortage .yf-legend .sw.diamond { width: 9px; height: 9px; transform: rotate(45deg); }
 .an-table .yf-table :is(td, th) { text-align: right; white-space: nowrap; }
 .an-table .yf-table th:first-child { text-align: left; }
 .an-table tbody th { background: none; border-bottom: 1px solid var(--color-border-line); color: var(--color-fg); }
@@ -117,6 +126,10 @@
   .route-row .yf-site .st { display: block; }
 }
 @media (max-width: 700px) {
+  .shortage .an-sliders { grid-template-columns: 1fr; }
+  .shortage .yf-reset { justify-self: start; }
+  .shortage .short-result { min-height: 3lh; }
+  .shortage .short-rest { min-height: 2lh; }
   .perf-head { display: none; }
   .perf-grid { grid-template-columns: 1fr 1fr; }
   .perf-item .perf-grid > div:not(:first-child) small { display: block; }
