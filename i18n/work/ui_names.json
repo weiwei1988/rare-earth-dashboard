@@ -47,7 +47,6 @@
 "filter::元の並び順": ["Default order", "默认顺序"],
 "filter::すべて表示": ["Show all", "全部显示"],
 "filter::{title}：並べ替え（{order}）": ["{title}: order ({order})", "{title}：排序（{order}）"],
-"filter::{title}：並べ替え": ["{title}: order", "{title}：排序"],
 "filter::{title}：絞り込み（{n}件選択中）": ["{title}: filter ({n} selected)", "{title}：筛选（已选{n}项）"],
 "filter::{title}：絞り込み": ["{title}: filter", "{title}：筛选"]
 }

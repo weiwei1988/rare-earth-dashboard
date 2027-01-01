@@ -66,6 +66,8 @@
 .route-row .stage, .route-row .dest { text-align: center; }
 .route-row .stage { border-color: var(--route); background: color-mix(in srgb, var(--route) 8%, var(--color-bg)); }
 .route-gap .stage { border-style: dashed; }
+.yf-legend .route-key { width: 14px; box-sizing: border-box; border: 1.5px solid var(--route); background: color-mix(in srgb, var(--route) 8%, var(--color-bg)); }
+.yf-legend .route-gap .route-key { border-style: dashed; }
 .route-row label b { margin-right: 6px; }
 .route-row small { display: block; font-size: 11px; color: var(--color-fg-muted); }
 .route-row .stage .yf-site { align-items: center; text-align: center; }

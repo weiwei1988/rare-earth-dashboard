@@ -1,7 +1,7 @@
 // ---- a filter in a table's header: the column title opens a list of check boxes ----
 // items: [value, () => node, text, class]; chosen: a Set the caller keeps (empty = everything is shown).
-// sort: the list holds orders for the rows instead, one at a time (empty = the table's own order).
-window.yfHeadFilter = (parent, title, items, chosen, onchange, sort = false) => {
+// sort: the list holds orders for the rows instead, one at a time; its value is the first order, to which the top button returns.
+window.yfHeadFilter = (parent, title, items, chosen, onchange, sort = '') => {
   const make = (tag, cls, to, text) => { const n = document.createElement(tag); n.className = cls; if (text) n.textContent = text; to.append(n); return n; };
   const box = make('div', 'yf-hf', parent), btn = make('button', 'yf-hf-btn', box);
   make('span', '', btn, title);
@@ -21,10 +21,10 @@ window.yfHeadFilter = (parent, title, items, chosen, onchange, sort = false) => 
     return input;
   });
   const show = () => {
-    const n = items.filter(([v]) => chosen.has(v)).length;
+    const n = items.filter(([v]) => v !== sort && chosen.has(v)).length; // what differs from the first state
     checks.forEach((c) => { c.checked = chosen.has(c.value); });
     badge.textContent = sort ? '' : n || ''; btn.classList.toggle('on', n > 0); clear.disabled = !n;
-    if (sort) btn.setAttribute('aria-label', n ? yfTf('{title}：並べ替え（{order}）', { title, order: items.find(([v]) => chosen.has(v))[2] }, 'filter') : yfTf('{title}：並べ替え', { title }, 'filter'));
+    if (sort) btn.setAttribute('aria-label', yfTf('{title}：並べ替え（{order}）', { title, order: items.find(([v]) => chosen.has(v))[2] }, 'filter'));
     else btn.setAttribute('aria-label', yfTf(n ? '{title}：絞り込み（{n}件選択中）' : '{title}：絞り込み', { title, n }, 'filter'));
   };
   const outside = (ev) => { if (!box.contains(ev.target)) open(false); };
@@ -37,7 +37,7 @@ window.yfHeadFilter = (parent, title, items, chosen, onchange, sort = false) => 
     if (over > 0) list.style.left = -Math.min(over, at.left - 8) + 'px';
   };
   btn.onclick = () => open(!box.classList.contains('open'));
-  clear.onclick = () => { items.forEach(([v]) => chosen.delete(v)); show(); onchange(); checks[0]?.focus(); };
+  clear.onclick = () => { items.forEach(([v]) => chosen.delete(v)); if (sort) chosen.add(sort); show(); onchange(); checks[0]?.focus(); };
   box.addEventListener('keydown', (ev) => {
     if (!box.classList.contains('open')) return;
     const i = checks.indexOf(document.activeElement), step = { ArrowDown: 1, ArrowUp: -1 }[ev.key];

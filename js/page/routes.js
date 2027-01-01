@@ -12,7 +12,7 @@
   const statusName={site:yfT('施設を特定'),plan:yfT('計画・構想'),gap:yfT('分離先未確認'),imports:yfT('輸入集計')};
 
   elementTab('routes',{
-    state:{e:'NdPr',scenario:'基本',year:2032,spec:true,cn:false,omit:new Set()},
+    state:{e:'Y',scenario:'基本',year:2026,spec:true,cn:true,omit:new Set()},
     picked(s){s.omit.clear()},
     period:(controls,s,refresh)=>choose(controls,yfT('対象年'),yfFCYears.map(y=>[y,String(y)]),s.year,v=>{s.year=v;refresh()}),
     draw(el,{state:s,demand,rows,refresh}){
@@ -49,12 +49,13 @@
     const heading=add(el,'h2','an-elhead');heading.append(flags(s.e),yfTf('{y}年：原料から日本向け供給まで',{y:s.year}));
     const chart=add(el,'div','yf-panel');
     legendBar(chart,s,items,refresh);
-    add(chart,'p','yf-muted',yfT('帯の太さは日本向け試算量に比例。チェックを外すとその経路の供給が止まった場合を試算します。'));
+    add(chart,'p','yf-muted',yfT('帯の色は元素、太さは日本向け試算量、枠の色は分離先の区分を表します。チェックを外すとその経路の供給が止まった場合を試算します。'));
     if(items.some(v=>v.id==='longonjo'))add(chart,'p','yf-muted',yfT('LongonjoはインドのTREIで分離する構想を仮定しています。'));
     lossNote(chart,s,flow);
     const head=add(chart,'div','route-row route-head');
     for(const t of [yfT('原料・案件'),yfT('分離・精製','routes'),yfT('日本向け（t/年）')])add(head,'span','',t);
     const box=add(chart,'div','route-flow');
+    box.style.setProperty('--flow',yfElColor(s.e)); // the ribbons have the element's colour; the boxes, that of the separation stage
     const lines=items.map((v,i)=>routeLine(box,s,v,total,separation[v.id],()=>{
       refresh();el.querySelectorAll('[data-route]')[i]?.focus({preventScroll:true});
     }));
@@ -75,7 +76,7 @@
     reset.onclick=()=>{s.omit.clear();refresh()};
     for(const [k,label] of Object.entries(statusName))if(items.some(v=>v.kind===k)){
       const entry=add(legend,'span','route-'+k);
-      add(entry,'i','sw ln').style.borderTop='2px '+(k==='gap'?'dashed':'solid')+' var(--route)';entry.append(label);
+      add(entry,'i','sw route-key');entry.append(label);
     }
   }
   // what the routes left out change
@@ -118,16 +119,16 @@
     for(const {line,left,stage,right,v} of lines){
       if(!v.on||v.volume<=0)continue;
       const y=line.offsetTop+line.offsetHeight/2, thick=v.volume*scale;
-      const g=svg.append('g').attr('class','route-'+v.kind);
+      const g=svg.append('g');
       const ribbon=(x0,x1,end)=>{
         const m=(x0+x1)/2,h=thick/2;
-        g.append('path').attr('d',`M${x0} ${y-h} C${m} ${y-h} ${m} ${end-h} ${x1} ${end-h} v${thick} C${m} ${end+h} ${m} ${y+h} ${x0} ${y+h}Z`).attr('fill','var(--route)').attr('opacity',.36);
-        g.append('path').attr('d',`M${x0} ${y} C${m} ${y} ${m} ${end} ${x1} ${end}`).attr('fill','none').attr('stroke','var(--route)').attr('stroke-dasharray',v.kind==='gap'?'4 3':null);
+        g.append('path').attr('d',`M${x0} ${y-h} C${m} ${y-h} ${m} ${end-h} ${x1} ${end-h} v${thick} C${m} ${end+h} ${m} ${y+h} ${x0} ${y+h}Z`).attr('fill','var(--flow)').attr('opacity',.32);
+        g.append('path').attr('d',`M${x0} ${y} C${m} ${y} ${m} ${end} ${x1} ${end}`).attr('fill','none').attr('stroke','var(--flow)').attr('stroke-dasharray',v.kind==='gap'?'4 3':null);
       };
       ribbon(left.offsetLeft+left.offsetWidth,stage.offsetLeft,y);
       ribbon(stage.offsetLeft+stage.offsetWidth,right.offsetLeft-4,y);
       ribbon(right.offsetLeft+right.offsetWidth,rect.width-4,destY+thick/2);
-      g.append('rect').attr('x',rect.width-5).attr('width',5).attr('y',destY).attr('height',thick).attr('fill','var(--route)');
+      g.append('rect').attr('x',rect.width-5).attr('width',5).attr('y',destY).attr('height',thick).attr('fill','var(--flow)').attr('stroke',thick>4?'var(--color-bg)':null);
       destY+=thick;
     }
   }

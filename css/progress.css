@@ -59,8 +59,8 @@
   .pr-head { position: static; }
   .pr-row { grid-template-columns: 1fr auto; gap: 6px; }
   .pr-axis, .pr-track { grid-column: 1 / -1; grid-row: 2; }
-  .pr-head > b:last-child, .pr-cap.pr-head > span { display: none; }
-  .pr-row.pr-head > .yf-hf:nth-child(3) { grid-row: 1; grid-column: 2; }
+  .pr-row.pr-head { display: flex; flex-wrap: wrap; gap: 10px 18px; }
+  .pr-row.pr-head > .pr-axis { order: 1; flex: 1 0 100%; }
   .pr-dates { grid-row: 3; grid-column: 1 / -1; display: flex; gap: 8px; align-items: center; }
   .pr-diff { grid-row: 1; grid-column: 2; }
   .pr-cap { grid-template-columns: 1fr 1fr; gap: 8px; }

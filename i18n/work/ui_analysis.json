@@ -70,7 +70,7 @@
 "分離先未確認の案件分": ["Projects with separation site unconfirmed", "分离地点待确认的项目"],
 "輸入集計を除く": ["Excluding aggregated imports", "不含进口汇总"],
 "全経路を復旧": ["Restore all routes", "恢复所有路径"],
-"帯の太さは日本向け試算量に比例。チェックを外すとその経路の供給が止まった場合を試算します。": ["Band width is proportional to estimated supply to Japan. Clear a check box to see the effect of losing that route.", "带宽与对日供应估算量成正比。取消勾选即可估算该路径中断时的影响。"],
+"帯の色は元素、太さは日本向け試算量、枠の色は分離先の区分を表します。チェックを外すとその経路の供給が止まった場合を試算します。": ["Band color shows the element, band width the estimated supply to Japan, and box color the status of the separation site. Clear a check box to see the effect of losing that route.", "带的颜色表示元素，宽度表示对日供应估算量，方框颜色表示分离地点的状态。取消勾选即可估算该路径中断时的影响。"],
 "LongonjoはインドのTREIで分離する構想を仮定しています。": ["Assumes that Longonjo material is separated at TREI in India, as proposed.", "假设Longonjo的原料按构想在印度TREI分离。"],
 "供給減少量": ["Supply lost", "供应减少量"],
 "充足率": ["Share of demand met", "需求满足率"],
