@@ -59,7 +59,7 @@
       const given=scenario=>({demand,rows:scenario?rowsOf(scenario):rows,state:s,years:yfFCYears,volume:yfFCVolume,isCN:yfFCIsCN});
       const m=window.yfStock.run(given());
       const kind=importsKind(s,rows);
-      rate.show(m.level?yfTf('（{v}）',{v:perYear(m.level*s.rate/100)})+(kind.uneven?kind.suffix:''):'');
+      rate.show(m.level?yfTf('（{v}）',{v:perYear(least(m.level*s.rate/100))})+(kind.uneven?kind.suffix:''):'');
       outcomeCards(el,s,m,demand);
       neededCards(el,s,m,demand,kind);
       const runs=['楽観','基本','悲観'].map(name=>name===s.scenario?{name,...m}:{name,...window.yfStock.run(given(name))});
@@ -93,7 +93,7 @@
         s.e!=='Y'?yfT('中国産迂回輸入を見込むのはYだけ')
           :rate===null?yfT(s.cn?'供給予測の前提で、迂回輸入が0になっています':'中国産迂回輸入分を計算に含めていません')
           :rate===Infinity?yfT('迂回輸入が0の年に不足するため、維持率を上げても防げません')
-          :yfTf(kind.same?'期間内に供給不足を出さない最低の率（100%＝現状の{v}）':'期間内に供給不足を出さない最低の率（100%＝{v}）',{v:perYear(m.level)+kind.suffix}),
+          :yfTf(kind.same?'期間内に供給不足を出さない最低の率（100%＝現状の{v}、1%単位で切り上げ）':'期間内に供給不足を出さない最低の率（100%＝{v}、1%単位で切り上げ）',{v:perYear(m.level)+kind.suffix}),
         rate>s.rate?'warn':'']
     ]).classList.add('an-three','an-cuts');
   }
@@ -157,10 +157,10 @@
     const on=lines.find(l=>l.on),min=Math.min(0,...lines.map(l=>l.low)),max=Math.max(1,...lines.flatMap(l=>l.values)),room=(max-min)*.08;
     const {chart,legend,svg,back,x,y,h,w,figure,pan}=frame(yfT('在庫推移予測（初期在庫込みの累積収支）'),[min<zero?min-room:0,max+room],320);
     const key=(cls,text,style={})=>{const e=add(legend,'span');Object.assign(add(e,'i','sw'+cls).style,style);e.append(text);return e};
-    key('',yfT('累積収支がプラス'),{background:own,opacity:.3});key(' gap',yfT('累積収支がマイナス（不足の累計）'));
+    key('',yfT('累積収支がプラス'),{background:own,opacity:.3});key(' gap',yfT('累積収支がマイナス'));
     if(m.unmet)key('',yfT('新たな供給不足が出る期間'),{background:bad,height:'5px'});
     for(const l of lines){
-      const e=key(' ln',yfT(l.name)+'  '+(l.low<zero?yfTf('不足の累計 最大 {v}（{d}末）',{v:tons(-l.low),d:m.date(l.values.indexOf(l.low)-1)}):yfT('不足なし')));
+      const e=key(' ln',yfT(l.name)+'  '+(l.low<zero?yfTf('累積収支の最低 {v}（{d}末）',{v:signed(l.low),d:m.date(l.values.indexOf(l.low)-1)}):yfT('不足なし')));
       e.classList.toggle('on',!!l.on);e.firstChild.remove();
       const mark=d3.create('svg').attr('width',30).attr('height',8).attr('aria-hidden','true').style('margin-right','6px');
       mark.append('line').attr('x1',1).attr('x2',29).attr('y1',4).attr('y2',4).attr('stroke',l.color).attr('stroke-width',l.on?3:2).attr('stroke-dasharray',l.dash);
@@ -296,7 +296,7 @@
     svg.append('g').attr('transform','translate(56,0)').call(d3.axisLeft(y).ticks(7).tickFormat(num1).tickSize(78-w)).call(g=>g.select('.domain').remove());
     svg.append('g').attr('transform',`translate(0,${H})`).call(d3.axisBottom(x).ticks(w<500?5:10).tickFormat(v=>v+'%').tickSize(-(H-30))).call(g=>g.select('.domain').remove()).selectAll('text').attr('dy','1.1em');
     const note=(g,px,py,text,anchor,fill)=>g.append('text').attr('class','stock-value').attr('x',px).attr('y',py).attr('text-anchor',anchor).attr('fill',fill).text(text);
-    note(svg,8,16,yfT('追加輸入量（t/年）'),'start','var(--color-fg-2)');note(svg,w-22,H+40,yfT('需要の削減率（%）'),'end','var(--color-fg-2)');
+    note(svg,8,16,yfT(known?'追加輸入量（t/年、現状の迂回輸入を含む総量）':'追加輸入量（t/年）'),'start','var(--color-fg-2)');note(svg,w-22,H+40,yfT('需要の削減率（%）'),'end','var(--color-fg-2)');
     const byYear=factor&&!trade(s.scenario,month(0)).flat&&add(chart,'p','yf-muted short-years');
     const area=svg.append('g'),seats=new Map();
     function paint(){
@@ -314,14 +314,16 @@
       const marks=d3.range(0,25,2).map(n=>({n,v:demand*n/12})).map(r=>({...r,end:t.cutFor(r.v,0)})).filter(r=>r.end>1e-6);
       for(const r of marks)area.append('path').attr('class','stock-edge').attr('data-months',r.n).attr('d',line(edgeOf(r.v,r.end))).attr('fill','none').attr('stroke',own).attr('stroke-width',1.1).attr('opacity',.85).append('title').text(yfTf('{n}か月 {v}',{n:r.n,v:tons(r.v)}));
       if(end>1e-6)area.select('.short-edge').raise();
+      const figures={need:flat?exact.cutFor(held,imports):exact.cutNow(held,factor),least:exact.importsFor(held,0)};
+      const up=v=>Math.ceil(v-1e-7)+0,enough=perYear(least(figures.least)); // the least itself: the card 迂回輸入維持率 takes whole % and can be a little above
+      // the imports set, in whole tonnes as on the slider; rounding must not carry them over the least they fall short of
+      const shown=figures.need>1e-6&&least(imports)>=figures.least?Math.floor(imports):least(imports);
       // the imports set now, today's amount unless the slider above was moved
       let amount=null;
       if(marked){
         area.append('line').attr('class','imports-now').attr('x1',56).attr('x2',w-22).attr('y1',y(imports)).attr('y2',y(imports)).attr('stroke',own).attr('stroke-width',1.6).attr('stroke-dasharray','5 4');
-        amount=note(area,w-26,y(imports)-7,yfTf(factor&&kind.same&&Math.abs(factor-1)*exact.level<.5?'迂回輸入 {v}（現状）':'迂回輸入 {v}',{v:perYear(imports)}),'end','var(--color-fg)');
+        amount=note(area,w-26,y(imports)-7,yfTf(factor&&kind.same&&Math.abs(factor-1)*exact.level<.5?'迂回輸入 {v}（現状）':'迂回輸入 {v}',{v:perYear(shown)}),'end','var(--color-fg)');
       }
-      const figures={need:flat?exact.cutFor(held,imports):exact.cutNow(held,factor),least:exact.importsFor(held,0)};
-      const up=v=>Math.ceil(v-1e-7)+0,enough=perYear(least(factor&&flat&&exact.level?up(figures.least/exact.level*100)*exact.level/100:figures.least)); // as the card 迂回輸入維持率 where it has one: a whole % of today's, then whole tonnes, both up
       const dot=(cut,cn)=>area.append('circle').attr('cx',x(cut)).attr('cy',y(cn)).attr('r',5).attr('fill','var(--color-bad)').attr('stroke','var(--color-bg)').attr('stroke-width',1.5);
       if(lowest>1e-6&&y(lowest)<y(imports)-24){dot(0,lowest);note(area,x(0)+11,y(lowest)-5,yfTf('{v} 以上',{v:enough}),'start','var(--color-bad)')}
       if(need>1e-6&&(flat||!known)){
@@ -343,8 +345,8 @@
         :!known?yfTf('追加輸入がない場合は {n}% 以上の削減が、削減しないなら {least} 以上の追加輸入が必要です。',{n:up(figures.need),least:enough})
         :!flat?figures.need<=1e-6?yfT('設定した迂回輸入なら、削減しなくても供給不足は起きません。')
           :yfTf('設定した迂回輸入のままなら {n}% 以上の削減が、削減しないなら毎年 {least} 以上の迂回輸入が必要です。',{n:up(figures.need),least:enough})
-        :figures.need<=1e-6?yfTf('迂回輸入 {v} なら、削減しなくても供給不足は起きません。',{v:perYear(imports)})
-        :yfTf('迂回輸入 {v} のままなら {n}% 以上の削減が、削減しないなら {least} 以上の迂回輸入が必要です。',{v:perYear(imports),n:up(figures.need),least:enough});
+        :figures.need<=1e-6?yfTf('迂回輸入 {v} なら、削減しなくても供給不足は起きません。',{v:perYear(shown)})
+        :yfTf('迂回輸入 {v} のままなら {n}% 以上の削減が、削減しないなら {least} 以上の迂回輸入が必要です。',{v:perYear(shown),n:up(figures.need),least:enough});
       if(byYear){byYear.hidden=flat;byYear.textContent=flat?'':yfTf('設定した迂回輸入は年によって量が違うため、1本の線では示していません（{list}）。縦軸は、毎年同じ量を輸入した場合の量です。',{list:byYears(exact.course,factor)})}
     }
     paint();
@@ -395,8 +397,8 @@
     add(el,'h2','',yfT('期間別の内訳'));
     table(el,['期間','需要','供給','必要初期在庫','期末在庫','未充足'].map(v=>yfT(v)),periods.map(p=>{
       const end=monthly[p.end-1];
-      return [p.name,...[p.use,p.supply,end.required,end.stock,p.loss].map(tons)];
+      return [p.name,...[p.use,p.supply,least(end.required),end.stock,p.loss].map(tons)];
     }));
-    add(el,'p','yf-muted',yfT('数値は四捨五入した整数のため、合計が合わないことがあります。在庫月数の基準は削減前の需要。毎月の供給・需要は年計の1/12とし、余剰を繰り越します。初期在庫は実測値ではなく仮定です。'));
+    add(el,'p','yf-muted',yfT('必要初期在庫は切り上げ、ほかは四捨五入した整数のため、合計が合わないことがあります。在庫月数の基準は削減前の需要。毎月の供給・需要は年計の1/12とし、余剰を繰り越します。初期在庫は実測値ではなく仮定です。'));
   }
 })();

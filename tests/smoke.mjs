@@ -74,7 +74,7 @@ try {
     // the lowest point of the chosen scenario, the other two dashed
     const text = (sel) => page.$$eval(sel, (els) => els.map((e) => e.textContent).join(' | '));
     const scenarios = () => page.$eval('#inventory .yf-panel:has(.stock-line) .yf-legend', (e) => e.textContent.replace(/\s+/g, ' '));
-    expect('stock by scenario', await scenarios(), '累積収支がプラス累積収支がマイナス（不足の累計）新たな供給不足が出る期間楽観 不足の累計 最大 726 t（2029/12末）基本 不足の累計 最大 1,366 t（2030/12末）悲観 不足の累計 最大 2,880 t（2032/12末）');
+    expect('stock by scenario', await scenarios(), '累積収支がプラス累積収支がマイナス新たな供給不足が出る期間楽観 累積収支の最低 −726 t（2029/12末）基本 累積収支の最低 −1,366 t（2030/12末）悲観 累積収支の最低 −2,880 t（2032/12末）');
     for (const [name, end] of [['楽観', '1,055 t'], ['悲観', '−2,880 t'], ['基本', '−696 t']]) {
       await page.$eval(`#inventory-controls [data-value="${name}"]`, (b) => b.click());
       expect('stock, ' + name, await page.$eval('#inventory .an-scroll', (e) => [e.querySelectorAll('.stock-other').length, e.querySelector('.stock-line').dataset.scenario, [...e.querySelectorAll('.stock-value:not(.other)')].at(-2).textContent].join(' ')), `2 ${name} ${end}`);
@@ -126,13 +126,26 @@ try {
     expect('0 from the start on and left out', String(zero === [await text('.short-result'), await edges()].join()), 'true');
     await leave();
     await cn2027(null);
+    // 3 months of stock: 993.25 t a year is needed and 351% is 993.33, so no text may say that 993 is enough; 350% falls short
+    const near = async (rate) => { await page.locator('#inventory-sliders input').nth(2).fill(rate); return [await cuts(), await text('.short-result'), await text('.shortage svg .stock-value:not(.edge-note)'), await page.$eval('#inventory-sliders label:nth-child(3) b', (e) => e.textContent)].join(' / '); };
+    await page.locator('#inventory-sliders input').first().fill('3');
+    for (const [rate, set, says] of [['351', '994', '迂回輸入 994 t/年 なら、削減しなくても供給不足は起きません。'], ['350', '991', '迂回輸入 991 t/年 のままなら 1% 以上の削減が、削減しないなら 994 t/年 以上の迂回輸入が必要です。']]) {
+      const got = await near(rate);
+      expect('rounding at ' + rate + '%', [got.includes('351% / 994 t/年'), got.includes(says), got.includes(`迂回輸入 ${set} t/年`), got.includes(`${rate}%（${set} t/年）`), got.includes('993')].join(), 'true,true,true,true,false');
+    }
+    await page.locator('#inventory-sliders input').nth(2).fill('100'); await page.locator('#inventory-sliders input').first().fill('8');
+    // the starting stock needed is the same on the card and in the table
+    for (const [e, want] of [['Tb', '134 t'], ['NdPr', '175 t'], ['Y', '2,299 t']]) {
+      await page.$eval(`#inventory-controls [data-value="${e}"]`, (b) => b.click());
+      expect('starting stock needed, ' + e, [(await cuts()).split(' / ')[1], await page.$eval('#inventory [data-draw] > .an-table tbody tr:last-child', (tr) => tr.cells[3].textContent)].join(), `${want},${want}`);
+    }
     // the sliders above the shortage chart are its own: the rest of the tab stays
     const short = () => page.$eval('.short-result', (e) => e.textContent);
-    expect('shortage chart', await short(), '迂回輸入 283 t/年 のままなら 32% 以上の削減が、削減しないなら 719 t/年 以上の迂回輸入が必要です。');
+    expect('shortage chart', await short(), '迂回輸入 283 t/年 のままなら 32% 以上の削減が、削減しないなら 718 t/年 以上の迂回輸入が必要です。');
     const slide = (key, value, type) => page.$eval(`[data-short="${key}"]`, (e, [v, t]) => { e.value = v; e.dispatchEvent(new Event(t)); }, [value, type]);
     expect('reference lines', await page.$$eval('.shortage .edge-note', (els) => els.map((e) => e.textContent).reverse().join(' / ')), '0か月 0 t / 2か月 233 t / 4か月 467 t / 6か月 700 t / 8か月 933 t / 10か月 1,167 t / 12か月 1,400 t / 14か月 1,633 t / 16か月 1,867 t / 18か月 2,100 t / 20か月 2,333 t / 22か月 2,567 t / 24か月 2,800 t');
     await slide('stock', '2', 'input');
-    expect('shortage chart with 2 months', await short(), '迂回輸入 283 t/年 のままなら 56% 以上の削減が、削減しないなら 1,062 t/年 以上の迂回輸入が必要です。');
+    expect('shortage chart with 2 months', await short(), '迂回輸入 283 t/年 のままなら 56% 以上の削減が、削減しないなら 1,059 t/年 以上の迂回輸入が必要です。');
     await slide('start', '30', 'input');
     expect('shortage chart from 2028/07', await short(), '迂回輸入 283 t/年 のままなら 30% 以上の削減が、削減しないなら 694 t/年 以上の迂回輸入が必要です。');
     expect('the rest of the tab stays', [await cuts(), await page.inputValue('#inventory-sliders input'), ...await page.$$eval('[data-start]', (els) => els.map((e) => e.value))].join(' / '), '32% / 2,299 t / 20か月分 / 254% / 719 t/年 / 8 / 2027 / 01');
