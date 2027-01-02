@@ -117,7 +117,7 @@ try {
     await cn2027(0);
     expect('no imports in 2027', await shortChart(), '設定した迂回輸入のままなら 41% 以上の削減が、削減しないなら毎年 718 t/年 以上の迂回輸入が必要です。 | ' + below(0));
     await cn2027(50);
-    expect('half the imports in 2027', await shortChart(), '設定した迂回輸入のままなら 35% 以上の削減が、削減しないなら毎年 718 t/年 以上の迂回輸入が必要です。 | ' + below(142));
+    expect('half the imports in 2027', await shortChart(), '設定した迂回輸入のままなら 35% 以上の削減が、削減しないなら毎年 718 t/年 以上の迂回輸入が必要です。 | ' + below(141.5));
     await cn2027(0, [2027, 2028, 2029, 2030, 2031, 2032]);
     const zero = [await text('.short-result'), await edges()].join();
     await cn2027(null);
@@ -126,14 +126,20 @@ try {
     expect('0 from the start on and left out', String(zero === [await text('.short-result'), await edges()].join()), 'true');
     await leave();
     await cn2027(null);
-    // 3 months of stock: 993.25 t a year is needed and 351% is 993.33, so no text may say that 993 is enough; 350% falls short
-    const near = async (rate) => { await page.locator('#inventory-sliders input').nth(2).fill(rate); return [await cuts(), await text('.short-result'), await text('.shortage svg .stock-value:not(.edge-note)'), await page.$eval('#inventory-sliders label:nth-child(3) b', (e) => e.textContent)].join(' / '); };
-    await page.locator('#inventory-sliders input').first().fill('3');
-    for (const [rate, set, says] of [['351', '994', '迂回輸入 994 t/年 なら、削減しなくても供給不足は起きません。'], ['350', '991', '迂回輸入 991 t/年 のままなら 1% 以上の削減が、削減しないなら 994 t/年 以上の迂回輸入が必要です。']]) {
-      const got = await near(rate);
-      expect('rounding at ' + rate + '%', [got.includes('351% / 994 t/年'), got.includes(says), got.includes(`迂回輸入 ${set} t/年`), got.includes(`${rate}%（${set} t/年）`), got.includes('993')].join(), 'true,true,true,true,false');
+    // the imports set are written as calculated, what is needed in whole tonnes rounded up, also right at a boundary
+    const inputs = page.locator('#inventory-sliders input');
+    for (const [months, rate, set, says] of [
+      ['3', '351', '993.33', '迂回輸入 993.33 t/年 なら、削減しなくても供給不足は起きません。'],
+      ['3', '350', '990.5', '迂回輸入 990.5 t/年 のままなら 1% 以上の削減が、削減しないなら 994 t/年 以上の迂回輸入が必要です。'],
+      ['8', '105', '297.15', '迂回輸入 297.15 t/年 のままなら 31% 以上の削減が、削減しないなら 718 t/年 以上の迂回輸入が必要です。'],
+      ['17', '130', '367.9', '迂回輸入 367.9 t/年 のままなら 1% 以上の削減が、削減しないなら 368 t/年 以上の迂回輸入が必要です。']]) {
+      await inputs.first().fill(months); await inputs.nth(2).fill(rate);
+      expect(`imports at ${rate}%`, [await text('.short-result'), (await text('.shortage svg .stock-value')).includes(`迂回輸入 ${set} t/年`), await page.$eval('#inventory-sliders label:nth-child(3) b', (e) => e.textContent)].join(' / '), `${says} / true / ${rate}%（${set} t/年）`);
     }
-    await page.locator('#inventory-sliders input').nth(2).fill('100'); await page.locator('#inventory-sliders input').first().fill('8');
+    await cn2027(50); await inputs.first().fill('13'); await inputs.nth(2).fill('222');
+    expect('imports by year', [await text('.short-result'), /（(.*?)）/.exec(await text('.short-years'))[1]].join(' / '), '設定した迂回輸入なら、削減しなくても供給不足は起きません。 / 2027: 314.13 t/年 / 2028–2032: 628.26 t/年');
+    await cn2027(null);
+    await inputs.nth(2).fill('100'); await inputs.first().fill('8');
     // the starting stock needed is the same on the card and in the table
     for (const [e, want] of [['Tb', '134 t'], ['NdPr', '175 t'], ['Y', '2,299 t']]) {
       await page.$eval(`#inventory-controls [data-value="${e}"]`, (b) => b.click());
@@ -166,7 +172,7 @@ try {
     // re-routed imports can go above today's level, and at the level the card names there is no shortage
     const rerouted = page.locator('#inventory-sliders input').nth(2);
     await rerouted.fill('254');
-    expect('re-routed imports in tonnes', await page.$eval('#inventory-sliders label:nth-child(3) b', (e) => e.textContent), '254%（719 t/年）');
+    expect('re-routed imports in tonnes', await page.$eval('#inventory-sliders label:nth-child(3) b', (e) => e.textContent), '254%（718.82 t/年）');
     expect('inventory with the imports needed', await figures('inventory'), '933 t / 期間内なし / 0 t');
     await rerouted.fill('100');
     await page.click('#inventory-controls [data-value="Dy"]');

@@ -4,6 +4,9 @@
   if (document.documentElement.classList.contains('yf-embed')) return; // the report's figure windows show other tabs
   const { num1, num, tons, add, choose, metrics, table, elementTab } = window.yfUI;
   const perYear=v=>yfTf('{v} t/年',{v:num(v)});
+  // The re-routed imports as set are written as the calculation takes them (297.15 t), not in whole tonnes as the rest of the tab: near a boundary
+  // the rounded amount would need another cut than the one given. What is needed is another kind of figure: see least().
+  const asSet=v=>yfTf('{v} t/年',{v:v>0&&v<.005?'<0.01':v.toLocaleString('en-US',{maximumFractionDigits:2})});
   const least=v=>Math.ceil(v-1e-6)+0; // an amount that must be enough: whole tonnes, always rounded up
   // The re-routed imports at 100%. They are today's amount as long as the forecast's assumptions are; the user can change those on 供給予測,
   // by year too, and then the amount shown is that of the year with the most. Years before the start do not count.
@@ -59,7 +62,7 @@
       const given=scenario=>({demand,rows:scenario?rowsOf(scenario):rows,state:s,years:yfFCYears,volume:yfFCVolume,isCN:yfFCIsCN});
       const m=window.yfStock.run(given());
       const kind=importsKind(s,rows);
-      rate.show(m.level?yfTf('（{v}）',{v:perYear(least(m.level*s.rate/100))})+(kind.uneven?kind.suffix:''):'');
+      rate.show(m.level?yfTf('（{v}）',{v:asSet(m.level*s.rate/100)})+(kind.uneven?kind.suffix:''):'');
       outcomeCards(el,s,m,demand);
       neededCards(el,s,m,demand,kind);
       const runs=['楽観','基本','悲観'].map(name=>name===s.scenario?{name,...m}:{name,...window.yfStock.run(given(name))});
@@ -93,7 +96,7 @@
         s.e!=='Y'?yfT('中国産迂回輸入を見込むのはYだけ')
           :rate===null?yfT(s.cn?'供給予測の前提で、迂回輸入が0になっています':'中国産迂回輸入分を計算に含めていません')
           :rate===Infinity?yfT('迂回輸入が0の年に不足するため、維持率を上げても防げません')
-          :yfTf(kind.same?'期間内に供給不足を出さない最低の率（100%＝現状の{v}、1%単位で切り上げ）':'期間内に供給不足を出さない最低の率（100%＝{v}、1%単位で切り上げ）',{v:perYear(m.level)+kind.suffix}),
+          :yfTf(kind.same?'期間内に供給不足を出さない最低の率（100%＝現状の{v}、1%単位で切り上げ）':'期間内に供給不足を出さない最低の率（100%＝{v}、1%単位で切り上げ）',{v:asSet(m.level)+kind.suffix}),
         rate>s.rate?'warn':'']
     ]).classList.add('an-three','an-cuts');
   }
@@ -316,13 +319,11 @@
       if(end>1e-6)area.select('.short-edge').raise();
       const figures={need:flat?exact.cutFor(held,imports):exact.cutNow(held,factor),least:exact.importsFor(held,0)};
       const up=v=>Math.ceil(v-1e-7)+0,enough=perYear(least(figures.least)); // the least itself: the card 迂回輸入維持率 takes whole % and can be a little above
-      // the imports set, in whole tonnes as on the slider; rounding must not carry them over the least they fall short of
-      const shown=figures.need>1e-6&&least(imports)>=figures.least?Math.floor(imports):least(imports);
       // the imports set now, today's amount unless the slider above was moved
       let amount=null;
       if(marked){
         area.append('line').attr('class','imports-now').attr('x1',56).attr('x2',w-22).attr('y1',y(imports)).attr('y2',y(imports)).attr('stroke',own).attr('stroke-width',1.6).attr('stroke-dasharray','5 4');
-        amount=note(area,w-26,y(imports)-7,yfTf(factor&&kind.same&&Math.abs(factor-1)*exact.level<.5?'迂回輸入 {v}（現状）':'迂回輸入 {v}',{v:perYear(shown)}),'end','var(--color-fg)');
+        amount=note(area,w-26,y(imports)-7,yfTf(factor&&kind.same&&Math.abs(factor-1)*exact.level<.5?'迂回輸入 {v}（現状）':'迂回輸入 {v}',{v:asSet(imports)}),'end','var(--color-fg)');
       }
       const dot=(cut,cn)=>area.append('circle').attr('cx',x(cut)).attr('cy',y(cn)).attr('r',5).attr('fill','var(--color-bad)').attr('stroke','var(--color-bg)').attr('stroke-width',1.5);
       if(lowest>1e-6&&y(lowest)<y(imports)-24){dot(0,lowest);note(area,x(0)+11,y(lowest)-5,yfTf('{v} 以上',{v:enough}),'start','var(--color-bad)')}
@@ -345,8 +346,8 @@
         :!known?yfTf('追加輸入がない場合は {n}% 以上の削減が、削減しないなら {least} 以上の追加輸入が必要です。',{n:up(figures.need),least:enough})
         :!flat?figures.need<=1e-6?yfT('設定した迂回輸入なら、削減しなくても供給不足は起きません。')
           :yfTf('設定した迂回輸入のままなら {n}% 以上の削減が、削減しないなら毎年 {least} 以上の迂回輸入が必要です。',{n:up(figures.need),least:enough})
-        :figures.need<=1e-6?yfTf('迂回輸入 {v} なら、削減しなくても供給不足は起きません。',{v:perYear(shown)})
-        :yfTf('迂回輸入 {v} のままなら {n}% 以上の削減が、削減しないなら {least} 以上の迂回輸入が必要です。',{v:perYear(shown),n:up(figures.need),least:enough});
+        :figures.need<=1e-6?yfTf('迂回輸入 {v} なら、削減しなくても供給不足は起きません。',{v:asSet(imports)})
+        :yfTf('迂回輸入 {v} のままなら {n}% 以上の削減が、削減しないなら {least} 以上の迂回輸入が必要です。',{v:asSet(imports),n:up(figures.need),least:enough});
       if(byYear){byYear.hidden=flat;byYear.textContent=flat?'':yfTf('設定した迂回輸入は年によって量が違うため、1本の線では示していません（{list}）。縦軸は、毎年同じ量を輸入した場合の量です。',{list:byYears(exact.course,factor)})}
     }
     paint();
@@ -358,7 +359,7 @@
   function byYears(course,factor){
     const runs=[];
     for(const {y,v} of course){const r=runs.at(-1);if(r&&Math.abs(r.v-v)<1e-6)r.to=y;else runs.push({from:y,to:y,v})}
-    return runs.map(r=>r.from+(r.to>r.from?'–'+r.to:'')+': '+perYear(r.v*factor)).join(' / ');
+    return runs.map(r=>r.from+(r.to>r.from?'–'+r.to:'')+': '+asSet(r.v*factor)).join(' / ');
   }
 
   // The stock of each boundary, written on its line as on a contour map. `fixed` is always in the way; `moving` follows the sliders, and
