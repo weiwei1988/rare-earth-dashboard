@@ -21,6 +21,9 @@
 .an-cards strong { display: block; font-size: 26px; font-weight: var(--cds-font-weight-medium); line-height: 1.35; color: var(--color-fg); }
 .an-cards .warn strong { color: var(--color-bad); }
 .an-cards small { font-size: var(--cds-font-size-caption); font-weight: 400; color: var(--color-fg-muted); }
+/* as tall as the window; inventory.js reads it */
+.window-height { position: fixed; top: 0; left: 0; width: 0; height: 100vh; height: 100svh; visibility: hidden; pointer-events: none; }
+.shortage .off, .shortage .short-years:empty { display: none; }
 /* wide landscape screens (inventory.js sets .wide): the two stock charts side by side, their headings, legends and plots level with each other */
 .wide .stock-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(4, auto); column-gap: var(--cds-gap-md); }
 .wide .stock-cell { display: grid; grid-template-rows: subgrid; grid-row: span 4; }

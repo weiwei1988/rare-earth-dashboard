@@ -129,6 +129,19 @@ try {
     expect('0 from the start on and left out', String(zero === [await points(), await edges()].join()), 'true');
     await leave();
     await cn2027(null);
+    // dragging the start to where the imports set differ by year, and back: the slider stays the same one and follows to the end
+    await cn2027(50); await page.waitForTimeout(200); // drawn anew first
+    for (const [from, to] of [[30, 2], [2, 40]]) {
+      await page.$eval('[data-short="start"]', (e, v) => { e.value = v; e.dispatchEvent(new Event('input')); e.dispatchEvent(new Event('change')); e.scrollIntoView({ block: 'center' }); }, from);
+      await page.waitForTimeout(200);
+      const box = await page.locator('[data-short="start"]').boundingBox(), at = (v) => box.x + 8 + (box.width - 16) * v / 83, y = box.y + box.height / 2;
+      await page.mouse.move(at(from), y); await page.mouse.down();
+      for (let i = 1; i <= 15; i++) { await page.mouse.move(at(from + (to - from) * i / 15), y); await page.waitForTimeout(20); }
+      await page.mouse.up(); await page.waitForTimeout(100);
+      expect(`start dragged from ${from}`, await page.inputValue('[data-short="start"]'), String(to));
+    }
+    await cn2027(null); await page.waitForTimeout(200);
+    await page.click('.shortage .yf-reset');
     // wide landscape screens: the two stock charts side by side and a square shortage chart; upright ones keep them one below the other
     const size = page.viewportSize();
     for (const [width, height, want] of [[1920, 1080, 'side by side, square'], [1024, 768, 'side by side, square'], [820, 1180, 'stacked, not square']]) {
@@ -139,6 +152,12 @@ try {
         return (Math.abs(a.top - b.top) < 1 && b.left > a.right ? 'side by side' : 'stacked') + (Math.abs(s.width - s.height) < 4 ? ', square' : ', not square');
       }), want);
     }
+    // the square follows the height of the window alone, also when another tab is open meanwhile
+    const side = () => page.$eval('.shortage svg', (e) => e.getBoundingClientRect().width), sides = [];
+    for (const height of [1050, 720, 1050]) { await page.setViewportSize({ width: 1536, height }); await page.waitForTimeout(500); sides.push(await side()); }
+    await page.click('[data-tab-btn="map"]'); await page.setViewportSize({ width: 1536, height: 720 }); await page.waitForTimeout(500);
+    await page.click('[data-tab-btn="inventory"]'); await page.waitForTimeout(300); sides.push(await side());
+    expect('square at 1050, 720, 1050 and 720', String(sides[0] > 800 && sides[1] === 560 && sides[2] === sides[0] && sides[3] === 560), 'true');
     await page.setViewportSize(size); await page.waitForTimeout(500);
     // the imports set are written as calculated, what is needed in whole tonnes rounded up, also right at a boundary
     const inputs = page.locator('#inventory-sliders input');
@@ -150,6 +169,13 @@ try {
       await inputs.first().fill(months); await inputs.nth(2).fill(rate);
       expect(`imports at ${rate}%`, [await points(), (await text('.shortage svg .stock-value')).includes(`迂回輸入 ${set} t/年`), await page.$eval('#inventory-sliders label:nth-child(3) b', (e) => e.textContent)].join(' / '), `${says} / true / ${rate}%（${set} t/年）`);
     }
+    // two amounts that are the same in two decimals but need different cuts are told apart
+    for (const [capacity, share, rate, want] of [[283, 75, '81', '171.923 t/年 39% 以上 81%（171.923 t/年）'], [245.6, 70, '100', '171.92 t/年 40% 以上 100%（171.92 t/年）']]) {
+      await page.evaluate(([capacity, share]) => { window.yfFCAdj['Y|中国産迂回輸入分'] = { capacity, 基本: { share } }; dash.recalc(); dash.draw('inventory'); }, [capacity, share]);
+      await inputs.first().fill('8'); await inputs.nth(2).fill(rate);
+      expect(`imports of ${capacity} t at ${share}%`, [/（(.*?)）/.exec(await text('.short-point[data-point="B"] span'))[1], await text('.short-point[data-point="B"] strong'), await page.$eval('#inventory-sliders label:nth-child(3) b', (e) => e.textContent)].join(' '), want);
+    }
+    await cn2027(null);
     await cn2027(50); await inputs.first().fill('13'); await inputs.nth(2).fill('222');
     expect('imports by year', [await points(), /（(.*?)）/.exec(await text('.short-years'))[1]].join(' / '), 'A 524 t/年 以上, B 不要, C 38% 以上 / 2027: 314.13 t/年 / 2028–2032: 628.26 t/年');
     await cn2027(null);

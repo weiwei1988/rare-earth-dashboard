@@ -218,3 +218,16 @@ test('the running balance is the stock less the unmet demand so far', () => {
     for (const m of r.monthly) { unmet += m.loss; near(m.balance, m.stock - unmet, scenario); }
   }
 });
+
+test('the cut for imports as written is that of a plain simulation with the written amounts', () => {
+  const edited = (o) => rowsOf('Y', '基本').map((a) => isCN(a.source) ? { ...a, ...o } : a);
+  for (const o of [{}, { capacity: 245.6, share: 70 }, { share: 75 }, { r2027: 50 }]) for (const [year, month] of [[2027, 1], [2028, 7]])
+    for (const rate of [37, 81, 100, 222]) for (const digits of [0, 2, 3]) {
+      const rows = edited(o), stock = DEMAND.Y * 8 / 12, factor = rate / 100;
+      const written = Object.fromEntries(YEARS.map((y) => ['r' + y, Number((volume(rows.find((a) => isCN(a.source)), y) * factor).toFixed(digits))]));
+      const given = input('Y', '基本', { year, month }, edited({ ...written, capacity: 100, share: 100 }));
+      const cut = Math.ceil(tradeoff(input('Y', '基本', { year, month }, rows)).cutWritten(stock, factor, digits) - 1e-7), what = JSON.stringify([o, year, rate, digits]);
+      assert.ok(enough(given, { cut }), what + ' is enough');
+      if (cut) assert.ok(!enough(given, { cut: cut - 1 }), what + ' is the least');
+    }
+});

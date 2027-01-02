@@ -6,7 +6,10 @@
   const perYear=v=>yfTf('{v} t/年',{v:num(v)});
   // The re-routed imports as set are written as the calculation takes them (297.15 t), not in whole tonnes as the rest of the tab: near a boundary
   // the rounded amount would need another cut than the one given. What is needed is another kind of figure: see least().
-  const asSet=v=>yfTf('{v} t/年',{v:v>0&&v<.005?'<0.01':v.toLocaleString('en-US',{maximumFractionDigits:2})});
+  // Two decimals, and more only where those would need another cut too (171.9225 t and 171.92 t): see decimals().
+  const asSet=(v,digits=2)=>yfTf('{v} t/年',{v:v>0&&v<.5*10**-digits?'<'+10**-digits:Number(v.toFixed(digits)).toLocaleString('en-US',{maximumFractionDigits:digits})});
+  const wholeCut=v=>Math.ceil(v-1e-7)+0; // a cut that must be enough: whole %, rounded up
+  const decimals=(t,stock,factor)=>[2,3,4,5,6].find(n=>wholeCut(t.cutWritten(stock,factor,n))===wholeCut(t.cutNow(stock,factor)))??6;
   const least=v=>Math.ceil(v-1e-6)+0; // an amount that must be enough: whole tonnes, always rounded up
   // The re-routed imports at 100%. They are today's amount as long as the forecast's assumptions are; the user can change those on 供給予測,
   // by year too, and then the amount shown is that of the year with the most. Years before the start do not count.
@@ -57,19 +60,26 @@
   // with its controls beside it. The class is set at each drawing, so that the layout and the sizes drawn always belong together.
   const wide=matchMedia('(min-width: 1000px) and (orientation: landscape)');
   wide.addEventListener('change',()=>dash.draw('inventory'));
+  // The square follows the height of the window too. 100svh is the height with a tablet's address bar showing: it stays the same when the
+  // bar slides away while the page is scrolled, so that the chart does not change under the finger.
+  const ruler=add(document.body,'div','window-height');
+  const windowHeight=()=>ruler.offsetHeight||innerHeight;
+  let drawnFor=windowHeight(),timer;
+  addEventListener('resize',()=>{clearTimeout(timer);timer=setTimeout(()=>{if(wide.matches&&windowHeight()!==drawnFor)dash.draw('inventory')},150)});
   elementTab('inventory',{
     state:{e:'Y',scenario:'基本',year:2027,month:1,spec:true,cn:true,step:12,months:8,cut:0,rate:100},
     period:startFields,
     more:moreControls,
     sync(s,rate,cnShown){rate.label.hidden=!cnShown||!s.cn},
     draw(el,{state:s,demand,rows,rowsOf,more:rate}){
-      el.classList.toggle('wide',wide.matches);
+      el.classList.toggle('wide',wide.matches);drawnFor=windowHeight();
       const given=scenario=>({demand,rows:scenario?rowsOf(scenario):rows,state:s,years:yfFCYears,volume:yfFCVolume,isCN:yfFCIsCN});
       const m=window.yfStock.run(given());
       const kind=importsKind(s,rows);
-      rate.show(m.level?yfTf('（{v}）',{v:asSet(m.level*s.rate/100)})+(kind.uneven?kind.suffix:''):'');
+      const own=window.yfStock.tradeoff(given()),precise=factor=>decimals(own,demand*s.months/12,factor);
+      rate.show(m.level?yfTf('（{v}）',{v:asSet(m.level*s.rate/100,precise(s.rate/100))})+(kind.uneven?kind.suffix:''):'');
       outcomeCards(el,s,m,demand);
-      neededCards(el,s,m,demand,kind);
+      neededCards(el,s,m,demand,kind,asSet(m.level,precise(1)));
       const runs=['楽観','基本','悲観'].map(name=>name===s.scenario?{name,...m}:{name,...window.yfStock.run(given(name))});
       const frame=chartFrames(el,s,m,runs);
       stockChart(frame,s,m,runs);
@@ -89,7 +99,7 @@
     ]).classList.add('an-three');
   }
   // what would be enough, changing one setting at a time
-  function neededCards(el,s,m,demand,kind){
+  function neededCards(el,s,m,demand,kind,full){
     const {cut,rate}=m.needed;
     const enough=v=>monthsOf(Math.ceil(v/demand*12-1e-9)*demand/12,demand); // whole months rounded up, as the slider takes them, so that they are enough
     metrics(el,[
@@ -101,7 +111,7 @@
         s.e!=='Y'?yfT('中国産迂回輸入を見込むのはYだけ')
           :rate===null?yfT(s.cn?'供給予測の前提で、迂回輸入が0になっています':'中国産迂回輸入分を計算に含めていません')
           :rate===Infinity?yfT('迂回輸入が0の年に不足するため、維持率を上げても防げません')
-          :yfTf(kind.same?'期間内に供給不足を出さない最低の率（100%＝現状の{v}、1%単位で切り上げ）':'期間内に供給不足を出さない最低の率（100%＝{v}、1%単位で切り上げ）',{v:asSet(m.level)+kind.suffix}),
+          :yfTf(kind.same?'期間内に供給不足を出さない最低の率（100%＝現状の{v}、1%単位で切り上げ）':'期間内に供給不足を出さない最低の率（100%＝{v}、1%単位で切り上げ）',{v:full+kind.suffix}),
         rate>s.rate?'warn':'']
     ]).classList.add('an-three','an-cuts');
   }
@@ -294,7 +304,7 @@
     key('ln',yfT('初期在庫ごとの境界線（0〜24か月分）'),{borderTop:'1.5px solid '+own});
     const now=known&&key('diamond',yfT('上で設定した削減率と追加輸入量'),{background:'var(--color-fg)'});
     // the square is as tall as the window below the bar at the top, so that all of it can be seen at once, and leaves 300 px for the controls
-    const bar=document.querySelector('.yf-appbar')?.offsetHeight||0,size=Math.max(560,Math.min(innerHeight-bar-56,chart.clientWidth-42-300));
+    const bar=document.querySelector('.yf-appbar')?.offsetHeight||0,size=Math.max(560,Math.min(windowHeight()-bar-56,chart.clientWidth-42-300));
     if(square)plot.style.width=size+'px';
     const w=square?size:Math.max(plot.clientWidth,680),H=square?w-48:w<900?560:420,svg=d3.select(plot).append('svg').attr('width',w).attr('height',H+46).attr('role','img').attr('aria-label',title);
     const factor=known&&s.cn?s.rate/100:0;
@@ -307,7 +317,6 @@
     svg.append('g').attr('transform',`translate(0,${H})`).call(d3.axisBottom(x).ticks(w<500?5:10).tickFormat(v=>v+'%').tickSize(-(H-30))).call(g=>g.select('.domain').remove()).selectAll('text').attr('dy','1.1em');
     const note=(g,px,py,text,anchor,fill)=>g.append('text').attr('class','stock-value').attr('x',px).attr('y',py).attr('text-anchor',anchor).attr('fill',fill).text(text);
     note(svg,8,16,yfT(known?'追加輸入量（t/年、現状の迂回輸入を含む総量）':'追加輸入量（t/年）'),'start','var(--color-fg-2)');note(svg,w-22,H+40,yfT('需要の削減率（%）'),'end','var(--color-fg-2)');
-    byYear.hidden=!factor||trade(s.scenario,month(0)).flat;
     // the three points of the boundary, A, B and C, each with a card. B needs an amount of imports set, which only Y has
     const card={};
     for(const name of known?['A','B','C']:['A','C']){const e=add(cards,'div','short-point');e.dataset.point=name;add(e,'i','',name);const text=add(e,'div');card[name]={text:add(text,'span'),value:add(text,'strong')}}
@@ -328,13 +337,13 @@
       for(const r of marks)area.append('path').attr('class','stock-edge').attr('data-months',r.n).attr('d',line(edgeOf(r.v,r.end))).attr('fill','none').attr('stroke',own).attr('stroke-width',1.1).attr('opacity',.85).append('title').text(yfTf('{n}か月 {v}',{n:r.n,v:tons(r.v)}));
       if(end>1e-6)area.select('.short-edge').raise();
       const figures={need:flat?exact.cutFor(held,imports):exact.cutNow(held,factor),least:exact.importsFor(held,0),none:exact.cutFor(held,0)};
-      const up=v=>Math.ceil(v-1e-7)+0,enough=perYear(least(figures.least)); // the least itself: the card 迂回輸入維持率 takes whole % and can be a little above
+      const up=wholeCut,digits=decimals(exact,held,factor),enough=perYear(least(figures.least)); // the least itself: the card 迂回輸入維持率 takes whole % and can be a little above
       // the imports set now, today's amount unless the slider above was moved
       const today=factor&&kind.same&&flat&&Math.abs(factor-1)*exact.level<.5;
       let amount=null;
       if(marked){
         area.append('line').attr('class','imports-now').attr('x1',56).attr('x2',w-22).attr('y1',y(imports)).attr('y2',y(imports)).attr('stroke',own).attr('stroke-width',1.6).attr('stroke-dasharray','5 4');
-        amount=note(area,w-26,y(imports)-7,yfTf(today?'迂回輸入 {v}（現状）':'迂回輸入 {v}',{v:asSet(imports)}),'end','var(--color-fg)');
+        amount=note(area,w-26,y(imports)-7,yfTf(today?'迂回輸入 {v}（現状）':'迂回輸入 {v}',{v:asSet(imports,digits)}),'end','var(--color-fg)');
       }
       // A: where the boundary meets no cut, B: the imports set, C: no imports. Each letter stands beside its point with the figure,
       // to the upper right; near the right edge further left and above the line, and above whatever is already there
@@ -367,16 +376,16 @@
       const bare=edgeNotes(marks,{fixed,moving,seats,left:x(0),end:r=>x(r.end),at:(px,r)=>y(t.importsFor(r.v,x.invert(px))),
         write:r=>note(area,0,0,yfTf('{n}か月 {v}',{n:r.n,v:tons(r.v)}),'middle',ink).classed('edge-note',true)});
       rest.textContent=bare.length?yfTf('短くて文字が入らない線（左下）：{list}',{list:bare.map(r=>yfTf('{n}か月 {v}',{n:r.n,v:tons(r.v)})).join(' / ')}):'';
-      if(now)now.hidden=!marked;
+      if(now)now.classList.toggle('off',!marked); // not `hidden`: when a part stops being hidden the whole tab is drawn again (dash-runtime.mjs), which would end a drag
       if(marked)area.append('path').attr('class','now').attr('d',d3.symbol(d3.symbolDiamond,100)()).attr('transform',`translate(${x(s.cut)},${y(imports)})`).attr('fill','var(--color-fg)').attr('stroke','var(--color-bg)').attr('stroke-width',1.5).append('title').text(yfT('上で設定した削減率と追加輸入量'));
       const fill=(name,text,value)=>{card[name].text.textContent=text;card[name].value.textContent=value};
       const cutOf=v=>v>1e-6?yfTf('{n}% 以上',{n:up(v)}):yfT('不要');
       fill('A',yfT(known?'需要削減を行わない場合に必要な中国産の迂回輸入量':'需要削減を行わない場合に必要な追加輸入量'),figures.least>1e-6?yfTf('{v} 以上',{v:enough}):yfT('不要'));
-      if(known)fill('B',today?yfTf('中国産の迂回輸入が2026年実績（{v}、1〜10月分を通年換算）のままだった場合に必要な需要削減率',{v:asSet(imports)})
-        :flat?yfTf('中国産の迂回輸入が設定した量（{v}）のままだった場合に必要な需要削減率',{v:asSet(imports)})
+      if(known)fill('B',today?yfTf('中国産の迂回輸入が2026年実績（{v}、1〜10月分を通年換算）のままだった場合に必要な需要削減率',{v:asSet(imports,digits)})
+        :flat?yfTf('中国産の迂回輸入が設定した量（{v}）のままだった場合に必要な需要削減率',{v:asSet(imports,digits)})
         :yfT('中国産の迂回輸入が設定した量（年によって異なる）のままだった場合に必要な需要削減率'),cutOf(figures.need));
       fill('C',yfT(known?'中国産の迂回輸入がなかった場合に必要な需要削減率':'追加輸入がなかった場合に必要な需要削減率'),cutOf(figures.none));
-      byYear.hidden=flat;byYear.textContent=flat?'':yfTf('設定した迂回輸入は年によって量が違うため、1本の線では示していません（{list}）。縦軸は、毎年同じ量を輸入した場合の量です。',{list:byYears(exact.course,factor)});
+      byYear.textContent=flat?'':yfTf('設定した迂回輸入は年によって量が違うため、1本の線では示していません（{list}）。縦軸は、毎年同じ量を輸入した場合の量です。',{list:byYears(exact.course,factor,digits)});
     }
     paint();
     const notes=(known?'':yfT('この元素は現状の追加輸入量が分からないため、現状の値は示していません。縦軸は、不足を出さないために必要になる量として読んでください。')+' ')+(w>plot.clientWidth?yfT('横にスクロールできます。'):'');
@@ -384,10 +393,10 @@
   }
 
   // imports year by year, with years of the same amount together
-  function byYears(course,factor){
+  function byYears(course,factor,digits){
     const runs=[];
     for(const {y,v} of course){const r=runs.at(-1);if(r&&Math.abs(r.v-v)<1e-6)r.to=y;else runs.push({from:y,to:y,v})}
-    return runs.map(r=>r.from+(r.to>r.from?'–'+r.to:'')+': '+asSet(r.v*factor)).join(' / ');
+    return runs.map(r=>r.from+(r.to>r.from?'–'+r.to:'')+': '+asSet(r.v*factor,digits)).join(' / ');
   }
 
   // The stock of each boundary, written on its line as on a contour map. `fixed` is always in the way; `moving` follows the sliders, and

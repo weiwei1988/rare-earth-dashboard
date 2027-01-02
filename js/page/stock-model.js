@@ -80,8 +80,14 @@
     const worst=f=>Math.max(0,...ends.map(f));
     const cutFor=(stock,cn)=>worst(e=>(1-(stock+e.other+cn*e.time)/(d*e.time))*100);
     const cutNow=(stock,factor)=>worst(e=>(1-(stock+e.other+factor*e.now)/(d*e.time))*100);
+    // the cut needed when each year's imports are taken as written with so many decimals
+    const cutWritten=(stock,factor,digits)=>{
+      let now=0;
+      const sums=course.map(({y,v})=>now+=(y===s.year?(13-s.month)/12:1)*Number((v*factor).toFixed(digits)));
+      return Math.max(0,...ends.map((e,i)=>(1-(stock+e.other+sums[i])/(d*e.time))*100));
+    };
     const importsFor=(stock,cut)=>worst(e=>{const v=d*(1-cut/100)*e.time-e.other-stock;return v<=1e-9?0:v/e.time});
-    return {level,course,flat:course.every(c=>Math.abs(c.v-level)<1e-6),cutFor,cutNow,importsFor,alone:{cut:cutFor(0,0),imports:importsFor(0,0)}}; // alone: without stock and the other one
+    return {level,course,flat:course.every(c=>Math.abs(c.v-level)<1e-6),cutFor,cutNow,cutWritten,importsFor,alone:{cut:cutFor(0,0),imports:importsFor(0,0)}}; // alone: without stock and the other one
   }
 
   // demand: t a year before the reduction. rows: the forecast's rows of one element and scenario. years: the forecast period.
