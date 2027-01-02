@@ -7,7 +7,7 @@
   // The re-routed imports as set are written as the calculation takes them (297.15 t), not in whole tonnes as the rest of the tab: near a boundary
   // the rounded amount would need another cut than the one given. What is needed is another kind of figure: see least().
   // Two decimals, and more only where those would need another cut too (171.9225 t and 171.92 t): see decimals().
-  const asSet=(v,digits=2)=>yfTf('{v} t/年',{v:v>0&&v<.5*10**-digits?'<'+10**-digits:Number(v.toFixed(digits)).toLocaleString('en-US',{maximumFractionDigits:digits})});
+  const asSet=(v,digits=2)=>yfTf('{v} t/年',{v:v>0&&v<.5*10**-digits?'<'+10**-digits:window.yfStock.written(v,digits).toLocaleString('en-US',{maximumFractionDigits:digits})});
   const wholeCut=v=>Math.ceil(v-1e-7)+0; // a cut that must be enough: whole %, rounded up
   const decimals=(t,stock,factor)=>[2,3,4,5,6].find(n=>wholeCut(t.cutWritten(stock,factor,n))===wholeCut(t.cutNow(stock,factor)))??6;
   const least=v=>Math.ceil(v-1e-6)+0; // an amount that must be enough: whole tonnes, always rounded up
@@ -77,7 +77,8 @@
       const m=window.yfStock.run(given());
       const kind=importsKind(s,rows);
       const own=window.yfStock.tradeoff(given()),precise=factor=>decimals(own,demand*s.months/12,factor);
-      rate.show(m.level?yfTf('（{v}）',{v:asSet(m.level*s.rate/100,precise(s.rate/100))})+(kind.uneven?kind.suffix:''):'');
+      const factor=s.rate/100;
+      rate.show(m.level?yfTf('（{v}）',{v:asSet(m.level*factor,precise(factor))})+(kind.uneven?kind.suffix:''):'');
       outcomeCards(el,s,m,demand);
       neededCards(el,s,m,demand,kind,asSet(m.level,precise(1)));
       const runs=['楽観','基本','悲観'].map(name=>name===s.scenario?{name,...m}:{name,...window.yfStock.run(given(name))});

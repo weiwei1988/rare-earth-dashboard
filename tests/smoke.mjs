@@ -169,6 +169,13 @@ try {
       await inputs.first().fill(months); await inputs.nth(2).fill(rate);
       expect(`imports at ${rate}%`, [await points(), (await text('.shortage svg .stock-value')).includes(`迂回輸入 ${set} t/年`), await page.$eval('#inventory-sliders label:nth-child(3) b', (e) => e.textContent)].join(' / '), `${says} / true / ${rate}%（${set} t/年）`);
     }
+    // the slider, the line of the chart and card B write one and the same amount, also where the third decimal is a 5
+    for (const [capacity, share, rate, want] of [[283, 10, '245', '69.34'], [137.5, 45, '28', '17.33'], [137.5, 45, '196', '121.28']]) {
+      await page.evaluate(([capacity, share]) => { window.yfFCAdj['Y|中国産迂回輸入分'] = { capacity, 基本: { share } }; dash.recalc(); dash.draw('inventory'); }, [capacity, share]);
+      await page.waitForTimeout(100);
+      await inputs.first().fill('1'); await inputs.nth(2).fill(rate);
+      expect(`one amount at ${capacity} t, ${share}%, ${rate}%`, (await page.evaluate(() => [document.querySelector('#inventory-sliders label:nth-child(3) b').textContent, [...document.querySelectorAll('.shortage .stock-value')].map((e) => e.textContent).find((v) => v.startsWith('迂回輸入 ')), document.querySelector('.short-point[data-point="B"] span').textContent].map((v) => /([\d.,]+) t/.exec(v)[1]))).join(), [want, want, want].join());
+    }
     // two amounts that are the same in two decimals but need different cuts are told apart
     for (const [capacity, share, rate, want] of [[283, 75, '81', '171.923 t/年 39% 以上 81%（171.923 t/年）'], [245.6, 70, '100', '171.92 t/年 40% 以上 100%（171.92 t/年）']]) {
       await page.evaluate(([capacity, share]) => { window.yfFCAdj['Y|中国産迂回輸入分'] = { capacity, 基本: { share } }; dash.recalc(); dash.draw('inventory'); }, [capacity, share]);
