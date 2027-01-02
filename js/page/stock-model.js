@@ -63,6 +63,11 @@
     return periods;
   }
 
+  // An amount as it is written, with so many decimals, halves rounded up. The last digits of a product depend on the order it was worked out in
+  // (283×10%×245/100 is 69.335 or 69.33499999999999), so they are dropped first: the same amount is then always written the same.
+  const exactly=v=>Number(v.toPrecision(12));
+  const written=(v,digits)=>Math.round(exactly(v*10**digits))/10**digits;
+
   // The least cut in demand (%) for a starting stock (t) and re-routed imports (t a year), and the least imports for a stock and a cut,
   // that avoid a shortage to the end of the last year, whatever is set now. The imports are one amount every year, so leaving today's out
   // and setting them to 0 year by year give the same answer. As in needed(), only year-ends are checked: stock + supply so far >= demand
@@ -80,8 +85,14 @@
     const worst=f=>Math.max(0,...ends.map(f));
     const cutFor=(stock,cn)=>worst(e=>(1-(stock+e.other+cn*e.time)/(d*e.time))*100);
     const cutNow=(stock,factor)=>worst(e=>(1-(stock+e.other+factor*e.now)/(d*e.time))*100);
+    // the cut needed when each year's imports are taken as written with so many decimals
+    const cutWritten=(stock,factor,digits)=>{
+      let now=0;
+      const sums=course.map(({y,v})=>now+=(y===s.year?(13-s.month)/12:1)*written(v*factor,digits));
+      return Math.max(0,...ends.map((e,i)=>(1-(stock+e.other+sums[i])/(d*e.time))*100));
+    };
     const importsFor=(stock,cut)=>worst(e=>{const v=d*(1-cut/100)*e.time-e.other-stock;return v<=1e-9?0:v/e.time});
-    return {level,course,flat:course.every(c=>Math.abs(c.v-level)<1e-6),cutFor,cutNow,importsFor,alone:{cut:cutFor(0,0),imports:importsFor(0,0)}}; // alone: without stock and the other one
+    return {level,course,flat:course.every(c=>Math.abs(c.v-level)<1e-6),cutFor,cutNow,cutWritten,importsFor,alone:{cut:cutFor(0,0),imports:importsFor(0,0)}}; // alone: without stock and the other one
   }
 
   // demand: t a year before the reduction. rows: the forecast's rows of one element and scenario. years: the forecast period.
@@ -100,5 +111,5 @@
       periods:periodsOf(result.monthly,s.step,use,cal),
       short,drawn:Math.max(0,short-result.unmet)};
   }
-  window.yfStock = { run, tradeoff };
+  window.yfStock = { run, tradeoff, written };
 })();

@@ -21,6 +21,22 @@
 .an-cards strong { display: block; font-size: 26px; font-weight: var(--cds-font-weight-medium); line-height: 1.35; color: var(--color-fg); }
 .an-cards .warn strong { color: var(--color-bad); }
 .an-cards small { font-size: var(--cds-font-size-caption); font-weight: 400; color: var(--color-fg-muted); }
+/* as tall as the window; inventory.js reads it */
+.window-height { position: fixed; top: 0; left: 0; width: 0; height: 100vh; height: 100svh; visibility: hidden; pointer-events: none; }
+.shortage .off, .shortage .short-years:empty { display: none; }
+/* wide landscape screens (inventory.js sets .wide): the two stock charts side by side, their headings, legends and plots level with each other */
+.wide .stock-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(4, auto); column-gap: var(--cds-gap-md); }
+.wide .stock-cell { display: grid; grid-template-rows: subgrid; grid-row: span 4; }
+.wide .stock-cell > .yf-panel { display: grid; grid-template-rows: subgrid; grid-row: span 3; grid-template-columns: minmax(0, 1fr); row-gap: 0; }
+.wide .stock-cell .yf-legend { align-content: start; }
+/* and the shortage chart as a square, with what belongs to it on its right */
+.wide .shortage { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 28px; }
+.wide .shortage .an-sliders { grid-template-columns: 1fr; }
+.wide .shortage .yf-reset { justify-self: start; }
+.wide .shortage .yf-legend { flex-direction: column; align-items: flex-start; }
+.wide .short-side { display: flex; flex-direction: column; }
+.wide .short-points { grid-auto-flow: row; margin-top: auto; }
+.wide .shortage .short-rest { min-height: 2lh; }
 /* stock charts: the axis stays in place while a long period scrolls sideways */
 .an-scroll { display: flex; overflow-x: auto; scrollbar-width: thin; }
 .an-scroll svg { flex: none; display: block; }
@@ -35,8 +51,12 @@
 .shortage .yf-reset { margin: 0; }
 .shortage .tick text { font: 11px var(--font-anthropic-sans); fill: var(--cds-text-secondary); }
 .shortage .edge-note { font-size: 10.5px; }
-.shortage .short-result { margin: var(--cds-gap-sm) 0 0; font-size: 14px; font-weight: var(--cds-font-weight-medium); }
-.shortage :is(.short-result, .short-rest) { min-height: 1lh; } /* what is below stays still while a slider is moved */
+.short-points { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--cds-gap-sm); margin-top: var(--cds-gap-sm); }
+.short-point { display: flex; gap: 10px; padding: 10px 12px; border: 1px solid var(--color-border-line); border-radius: var(--cds-radius-md); font-size: var(--cds-font-size-caption); line-height: 1.55; color: var(--color-fg-2); }
+.short-point i { flex: none; width: 20px; height: 20px; border-radius: 50%; background: var(--color-bad); color: var(--color-bg); font: 600 12px/20px var(--font-anthropic-sans); text-align: center; }
+.short-point strong { display: block; font-size: 17px; font-weight: var(--cds-font-weight-medium); color: var(--color-bad); }
+.point-name text { font: 600 11px var(--font-anthropic-sans); }
+.shortage .short-rest { min-height: 1lh; } /* what is below stays still while a slider is moved */
 .shortage .yf-legend .sw.diamond { width: 9px; height: 9px; transform: rotate(45deg); }
 .an-table .yf-table :is(td, th) { text-align: right; white-space: nowrap; }
 .an-table .yf-table th:first-child { text-align: left; }
@@ -128,7 +148,7 @@
 @media (max-width: 700px) {
   .shortage .an-sliders { grid-template-columns: 1fr; }
   .shortage .yf-reset { justify-self: start; }
-  .shortage .short-result { min-height: 3lh; }
+  .short-points { grid-auto-flow: row; }
   .shortage .short-rest { min-height: 2lh; }
   .perf-head { display: none; }
   .perf-grid { grid-template-columns: 1fr 1fr; }

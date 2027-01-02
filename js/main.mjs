@@ -54,12 +54,12 @@ function renderSources(manifest, failed) {
   const h = document.createElement('h2');
   h.textContent = window.t('データの出典');
   const ul = document.createElement('ul');
+  // when a dataset was last changed (updated) and what its fields mean (fields) are for editing it and not shown.
   // internal: figures and notes kept by this project, whose sources are linked where they are shown
   Object.entries(manifest).filter(([, m]) => !m.internal).forEach(([id, m]) => {
     const li = document.createElement('li');
     li.append(`${m.title || id}`);
     if (m.description) li.append(` ― ${m.description}`);
-    if (m.updated && m.updated.at) li.append(window.tf('（更新 {d}）', { d: m.updated.at.slice(0, 10) }));
     if (m.link && /^https?:\/\//.test(m.link)) {
       const a = document.createElement('a');
       a.href = m.link;

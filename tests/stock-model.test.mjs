@@ -8,7 +8,7 @@ import vm from 'node:vm';
 const read = (path) => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
 const page = { window: {} };
 vm.runInNewContext(read('js/page/stock-model.js'), page);
-const { run, tradeoff } = page.window.yfStock;
+const { run, tradeoff, written } = page.window.yfStock;
 
 const ROWS = JSON.parse(read('data/forecast_assumptions.json'));
 const DEMAND = Object.fromEntries(JSON.parse(read('data/demand_jp.json')).map((r) => [r.element, r.demand]));
@@ -216,5 +216,29 @@ test('the running balance is the stock less the unmet demand so far', () => {
   for (const scenario of SCENARIOS) {
     const r = model('Y', scenario); let unmet = 0;
     for (const m of r.monthly) { unmet += m.loss; near(m.balance, m.stock - unmet, scenario); }
+  }
+});
+
+test('the cut for imports as written is that of a plain simulation with the written amounts', () => {
+  const edited = (o) => rowsOf('Y', '基本').map((a) => isCN(a.source) ? { ...a, ...o } : a);
+  for (const o of [{}, { capacity: 245.6, share: 70 }, { share: 75 }, { r2027: 50 }]) for (const [year, month] of [[2027, 1], [2028, 7]])
+    for (const rate of [37, 81, 100, 222]) for (const digits of [0, 2, 3]) {
+      const rows = edited(o), stock = DEMAND.Y * 8 / 12, factor = rate / 100;
+      const written = Object.fromEntries(YEARS.map((y) => ['r' + y, Number((volume(rows.find((a) => isCN(a.source)), y) * factor).toFixed(digits))]));
+      const given = input('Y', '基本', { year, month }, edited({ ...written, capacity: 100, share: 100 }));
+      const cut = Math.ceil(tradeoff(input('Y', '基本', { year, month }, rows)).cutWritten(stock, factor, digits) - 1e-7), what = JSON.stringify([o, year, rate, digits]);
+      assert.ok(enough(given, { cut }), what + ' is enough');
+      if (cut) assert.ok(!enough(given, { cut: cut - 1 }), what + ' is the least');
+    }
+});
+
+test('an amount is written the same whatever order it was worked out in', () => {
+  // the exact product in whole numbers, halves up: capacity in hundredths of a tonne × share % × rate %
+  for (const capacity of [283, 137.5, 245.6, 310.37]) for (const share of [5, 10, 35, 45, 70, 75]) for (let rate = 1; rate <= 500; rate++) {
+    const whole = BigInt(Math.round(capacity * 100)) * BigInt(share) * BigInt(rate), level = capacity * share / 100; // in 1/1,000,000 t
+    for (const digits of [2, 3]) {
+      const unit = 10n ** BigInt(6 - digits), want = Number((whole + unit / 2n) / unit) / 10 ** digits;
+      for (const v of [level * rate / 100, level * (rate / 100), rate * capacity * share / 1e4]) assert.equal(written(v, digits), want, `${capacity} t × ${share}% × ${rate}%`);
+    }
   }
 });
