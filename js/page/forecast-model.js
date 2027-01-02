@@ -58,7 +58,7 @@ window.yfFCCol = (k) => (k === 'lynas' ? dash.colors[0] : k === 'caremag' ? dash
   : window.yfFCSpec.some(([s]) => s === k) ? `var(--fc-${k})` : 'var(--color-fg-muted)');
 // Gd is left out: no figure for Japan's demand could be found
 window.yfShEls = [['Y', yfT('Y（イットリウム）')], ['Dy', yfT('Dy（ジスプロシウム）')], ['Tb', yfT('Tb（テルビウム）')], ['Sm', yfT('Sm（サマリウム）')], ['NdPr', yfT('NdPr（ネオジム・プラセオジム）')]];
-// Japan's demand by element: one setting for every view (the 全体 and per-element views here, 必要在庫分析 and 供給経路のボトルネック)
+// Japan's demand by element: one setting for every view (the 全体 and per-element views here, 脱中国化の達成見込み, 必要在庫分析 and 供給経路のボトルネック)
 window.yfShDem = window.yfShDem || {};
 window.yfShDemand = (el) => {
   if (Object.prototype.hasOwnProperty.call(window.yfShDem, el)) return window.yfShDem[el];
@@ -70,7 +70,7 @@ window.yfShDemand = (el) => {
 window.yfSetDemand = (el, text) => {
   const v = text.trim();
   if (v === '') delete window.yfShDem[el]; else window.yfShDem[el] = Math.max(0, Number(v)) || null;
-  ['fc-chart', 'fc-table-head', 'fc-table', 'fc-tornado', 'fc-cover', 'fc-share', 'fc-share-table', 'inventory', 'routes'].forEach((n) => dash.draw(n));
+  ['fc-chart', 'fc-table-head', 'fc-table', 'fc-tornado', 'fc-cover', 'fc-share', 'fc-share-table', 'mx-years', 'mx-time', 'inventory', 'routes'].forEach((n) => dash.draw(n));
 };
 // demand counts as met only when the supply before rounding is at least the demand (the margin is for floating-point sums only);
 // the tables, the charts and 脱中国化の達成見込み all judge with this

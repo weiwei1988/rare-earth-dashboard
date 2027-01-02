@@ -56,7 +56,8 @@
   //   more(controls, state, refresh)         further controls, after the shared ones (optional); what it returns goes to sync and draw
   //   sync(state, more, cnShown)             before each drawing, also when there is no data (optional)
   //   picked(state)                          another element was chosen (optional)
-  //   draw(el, { state, demand, rows, refresh, more })   rows: the forecast's rows of the element and scenario
+  //   draw(el, { state, demand, rows, rowsOf, refresh, more })   rows: the forecast's rows of the element and scenario;
+  //                                          rowsOf(scenario): those of another scenario
   function elementTab(id,{state,period,more,sync,picked,draw}){
     dash.draw(id,{mount(){
       const controls=document.getElementById(id+'-controls');
@@ -79,8 +80,8 @@
       el.replaceChildren();
       const raw=dash.data('forecast_assumptions'),demand=yfShDemand(state.e);
       if(raw.status!=='ok'||!demand){add(el,'p','yf-muted',yfT('予測データと年間需要を確認してください。'));return}
-      const rows=yfFCAssump(raw.data).filter(a=>a.element===state.e&&a.scenario===state.scenario);
-      draw(el,{state,demand,rows,refresh,more:made});
+      const rowsOf=scenario=>yfFCAssump(raw.data).filter(a=>a.element===state.e&&a.scenario===scenario);
+      draw(el,{state,demand,rows:rowsOf(state.scenario),rowsOf,refresh,more:made});
     }});
   }
   window.yfUI = { num1, num, tons, pct, add, group, button, choose, metrics, table, elementTab };

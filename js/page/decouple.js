@@ -9,11 +9,10 @@ const yfMXTimeEls = ['Y', 'Dy', 'Tb', 'Sm', 'NdPr'];
 const yfMXHalf = (y, h) => (y - yfMXY0) * 2 + h; // slot index: first year 上 = 0
 const yfMXLabel = (t) => (!t ? yfTf('{y}年までに届かない', { y: yfMXY1 }) : t.running ? yfTf('生産中（{y}年より前から）', { y: yfMXY0 }) : t.h == null ? yfTf('{y}年', { y: t.y }) : yfTf(t.h ? '{y}年下期' : '{y}年上期', { y: t.y }));
 const yfMXTimeRows = () => {
-  const A = dash.data('forecast_assumptions'), F = dash.data('forecast'), D = dash.data('demand_jp');
+  const A = dash.data('forecast_assumptions'), F = dash.data('forecast');
   const LE = dash.data('lynas_events'), JE = dash.data('jp_events');
   if (A.status !== 'ok' || F.status !== 'ok') return null;
   const AD = window.yfFCOn(window.yfFCAssump(A.data)); // the user's adjustments to 基本 and the 見通し未確定 switch, as on the forecast tab
-  const dem = (e) => { if (D.status !== 'ok') return null; const r = D.data.find((x) => x.element === e); return r ? Number(r.demand) : null; };
   // disclosed production starts of a source for an element
   const events = (src, e) => {
     // a magnet plant starting up is not the start of oxide supply, so those events do not count here
@@ -44,13 +43,14 @@ const yfMXTimeRows = () => {
       const k = window.yfFCKey(src);
       rows.push({ label: yfT(src.replace('（日本向け）', '')) + yfT('：日本向けの生産開始'), short: yfT(src.replace('（日本向け）', '')), k, opt: when('楽観'), mid: when('基本'), pes: when('悲観') });
     });
-    const d = dem(e);
+    const d = window.yfShDemand(e); // the demand set on 供給予測, as in every other tab
     if (d) {
       // the judgement includes the Chinese-origin detour imports where the forecast has them (Y; the user's decision, 2026-12-14)
       const fr = F.data.filter((x) => x.element === e);
       const withCN = fr.some((x) => x.cn > 0);
-      const when = (sc) => { const y = yfMXYears.find((yy) => { const r = fr.find((x) => x.scenario === sc && x.year === String(yy)); return r && window.yfMet(r.total + (r.cn || 0), d); }); return y ? { y, h: null } : null; };
-      rows.push({ label: yfT(withCN ? '供給（中国産迂回分を含む）が需要の100%に届く' : '非中国の供給が需要の100%に届く'), short: yfT('需要100%'), k: 'dem', withCN, opt: when('楽観'), mid: when('基本'), pes: when('悲観') });
+      const met = (sc, cn) => { const y = yfMXYears.find((yy) => { const r = fr.find((x) => x.scenario === sc && x.year === String(yy)); return r && window.yfMet(r.total + (cn ? r.cn || 0 : 0), d); }); return y ? { y, h: null } : null; };
+      const when = (sc) => met(sc, true);
+      rows.push({ label: yfT(withCN ? '供給（中国産迂回分を含む）が需要の100%に届く' : '非中国の供給が需要の100%に届く'), short: yfT('需要100%'), k: 'dem', withCN, alone: withCN && ['楽観', '基本', '悲観'].map((sc) => met(sc, false)), opt: when('楽観'), mid: when('基本'), pes: when('悲観') });
     }
     out.push({ e, dem: d, rows });
   });
@@ -72,7 +72,8 @@ dash.draw('mx-years', (el) => {
     th.append('i').attr('class', 'yf-eldot').attr('data-el', g.e);
     th.append('b').text(g.e + (r && r.withCN ? '*' : ''));
     th.append('small').text((window.yfShEls.find(([e]) => e === g.e) || ['', ''])[1].slice(g.e.length).replace(/[（）()]/g, '').trim());
-    if (r && r.withCN) notes.add('* ' + yfT('Yは中国産迂回輸入分を含む'));
+    // what the years would be by non-Chinese supply alone
+    if (r && r.withCN) { const [opt, mid, pes] = r.alone.map((t) => (t ? String(t.y) : yfT('未達'))); notes.add('* ' + yfTf('Yは中国産迂回輸入分を含む（非中国産だけなら 楽観 {opt}／基本 {mid}／悲観 {pes}）', { opt, mid, pes })); }
     scs.forEach(([k]) => {
       const td = tr.append('td').attr('class', k);
       if (!r) { td.text('—').attr('title', yfT('需要データなし')); return; }
@@ -83,6 +84,7 @@ dash.draw('mx-years', (el) => {
       yfMXYears.forEach((y) => sc.append('i').classed('hit', y === r[k].y));
     });
   });
+  if (Object.keys(window.yfShDem).length) notes.add(yfTf('供給予測タブで変えた需要で計算：{list}', { list: data.filter((g) => g.e in window.yfShDem).map((g) => g.e + ' ' + (g.dem ? d3.format(',')(g.dem) + ' t' : '—')).join(yfT('、')) }));
   note.textContent = [...notes].join(' ／ ');
   note.hidden = !notes.size; // set once, at the end: hiding and showing it again would ask for another redraw (js/dash-runtime.mjs)
 });
