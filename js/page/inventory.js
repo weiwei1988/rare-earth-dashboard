@@ -4,6 +4,15 @@
   if (document.documentElement.classList.contains('yf-embed')) return; // the report's figure windows show other tabs
   const { num1, num, tons, add, choose, metrics, table, elementTab } = window.yfUI;
   const perYear=v=>yfTf('{v} t/年',{v:num(v)});
+  const least=v=>Math.ceil(v-1e-6)+0; // an amount that must be enough: whole tonnes, always rounded up
+  // The re-routed imports at 100%. They are today's amount as long as the forecast's assumptions are; the user can change those on 供給予測,
+  // by year too, and then the amount shown is that of the year with the most. Years before the start do not count.
+  function importsKind(s,rows){
+    const course=list=>yfFCYears.filter(y=>y>=s.year).map(y=>d3.sum(list.filter(a=>yfFCIsCN(a.source)),a=>yfFCVolume(a,y)));
+    const now=course(rows),given=course(dash.data('forecast_assumptions').data.filter(a=>a.element===s.e&&a.scenario===s.scenario));
+    const uneven=now.some(v=>Math.abs(v-now[0])>1e-6),same=now.every((v,i)=>Math.abs(v-given[i])<1e-6);
+    return {uneven,same,suffix:uneven?yfT('（最大の年）'):same?'':yfT('（設定値）')};
+  }
 
   // The start of the period as two number boxes, YYYY and MM. A complete figure in range takes effect as it is typed;
   // on leaving the box, one out of range goes to the nearest end and an empty one returns to the figure in use.
@@ -49,15 +58,16 @@
     draw(el,{state:s,demand,rows,rowsOf,more:rate}){
       const given=scenario=>({demand,rows:scenario?rowsOf(scenario):rows,state:s,years:yfFCYears,volume:yfFCVolume,isCN:yfFCIsCN});
       const m=window.yfStock.run(given());
-      rate.show(m.level?yfTf('（{v}）',{v:perYear(m.level*s.rate/100)}):'');
+      const kind=importsKind(s,rows);
+      rate.show(m.level?yfTf('（{v}）',{v:perYear(m.level*s.rate/100)})+(kind.uneven?kind.suffix:''):'');
       outcomeCards(el,s,m,demand);
-      neededCards(el,s,m,demand);
+      neededCards(el,s,m,demand,kind);
       const runs=['楽観','基本','悲観'].map(name=>name===s.scenario?{name,...m}:{name,...window.yfStock.run(given(name))});
       const frame=chartFrames(el,s,m,runs);
       stockChart(frame,s,m,runs);
       balanceChart(frame,s,m);
       const trade=(scenario,start)=>window.yfStock.tradeoff({...given(scenario),state:{...s,...start}});
-      shortageChart(el,s,demand,trade);
+      shortageChart(el,s,demand,trade,kind);
       periodTable(el,m);
     }
   });
@@ -71,18 +81,19 @@
     ]).classList.add('an-three');
   }
   // what would be enough, changing one setting at a time
-  function neededCards(el,s,m,demand){
+  function neededCards(el,s,m,demand,kind){
     const {cut,rate}=m.needed;
     const enough=v=>monthsOf(Math.ceil(v/demand*12-1e-9)*demand/12,demand); // whole months rounded up, as the slider takes them, so that they are enough
     metrics(el,[
       [yfT('必要な削減率'),cut?cut+'%':yfT('削減不要'),yfT('期間内に供給不足を出さない最小の率'),cut?'warn':''],
-      [yfT('必要な初期在庫'),m.required?tons(m.required)+' / '+enough(m.required):yfT('在庫不要'),
+      [yfT('必要な初期在庫'),m.required?tons(least(m.required))+' / '+enough(m.required):yfT('在庫不要'),
         yfT('期間内に供給不足を出さない最小の在庫')+(m.peak?yfTf('（{y}年末に最大）',{y:m.peak}):''),m.required>m.initial+1e-6?'warn':''],
       [yfT('迂回輸入維持率'),
-        rate===null?'—':rate?rate+'% / '+perYear(m.level*rate/100):yfT('維持不要'),
+        rate===null||rate===Infinity?'—':rate?rate+'% / '+perYear(least(m.level*rate/100))+(kind.uneven?kind.suffix:''):yfT('維持不要'),
         s.e!=='Y'?yfT('中国産迂回輸入を見込むのはYだけ')
-          :rate===null?yfT('中国産迂回輸入分を計算に含めていません')
-          :yfTf('期間内に供給不足を出さない最低の率（100%＝現状の{v}）',{v:perYear(m.level)}),
+          :rate===null?yfT(s.cn?'供給予測の前提で、迂回輸入が0になっています':'中国産迂回輸入分を計算に含めていません')
+          :rate===Infinity?yfT('迂回輸入が0の年に不足するため、維持率を上げても防げません')
+          :yfTf(kind.same?'期間内に供給不足を出さない最低の率（100%＝現状の{v}）':'期間内に供給不足を出さない最低の率（100%＝{v}）',{v:perYear(m.level)+kind.suffix}),
         rate>s.rate?'warn':'']
     ]).classList.add('an-three','an-cuts');
   }
@@ -134,20 +145,22 @@
   }
 
   // The stock in the three scenarios: the chosen one as a full line with its area filled, the other two dashed.
-  // It is not stopped at zero: below it is the shortfall added up so far
+  // It is not stopped at zero: it is the running balance with the starting stock, not the stock itself, and below zero is the shortfall added
+  // up so far. That stays below zero after the shortage is over, so the months with a new shortage have a bar of their own on the axis.
   function stockChart(frame,s,m,runs){
     const {own,ink}=shades(s),bad='var(--color-bad)',zero=-1e-6;
     const look={楽観:{color:`color-mix(in srgb, ${own} 70%, var(--color-bg))`,dash:'2 4'},基本:{color:own,dash:'6 4'},悲観:{color:`color-mix(in srgb, ${own} 45%, var(--color-fg))`,dash:'12 5'}};
     const lines=runs.map(r=>{
       const values=[r.initial,...r.monthly.map(v=>v.balance)],low=Math.min(...values);
-      return {name:r.name,values,low,...look[r.name],...(r.name===s.scenario&&{on:true,color:own,dash:null})};
+      return {name:r.name,values,low,months:r.monthly,...look[r.name],...(r.name===s.scenario&&{on:true,color:own,dash:null})};
     });
     const on=lines.find(l=>l.on),min=Math.min(0,...lines.map(l=>l.low)),max=Math.max(1,...lines.flatMap(l=>l.values)),room=(max-min)*.08;
-    const {chart,legend,svg,back,x,y,h,w,figure,pan}=frame(yfT('在庫推移予測'),[min<zero?min-room:0,max+room],320);
+    const {chart,legend,svg,back,x,y,h,w,figure,pan}=frame(yfT('在庫推移予測（初期在庫込みの累積収支）'),[min<zero?min-room:0,max+room],320);
     const key=(cls,text,style={})=>{const e=add(legend,'span');Object.assign(add(e,'i','sw'+cls).style,style);e.append(text);return e};
-    key('',yfT('在庫'),{background:own,opacity:.3});key(' gap',yfT('足りない量'));
+    key('',yfT('累積収支がプラス'),{background:own,opacity:.3});key(' gap',yfT('累積収支がマイナス（不足の累計）'));
+    if(m.unmet)key('',yfT('新たな供給不足が出る期間'),{background:bad,height:'5px'});
     for(const l of lines){
-      const e=key(' ln',yfT(l.name)+'  '+(l.low<zero?yfTf('最大の不足 {v}（{d}末）',{v:tons(-l.low),d:m.date(l.values.indexOf(l.low)-1)}):yfT('不足なし')));
+      const e=key(' ln',yfT(l.name)+'  '+(l.low<zero?yfTf('不足の累計 最大 {v}（{d}末）',{v:tons(-l.low),d:m.date(l.values.indexOf(l.low)-1)}):yfT('不足なし')));
       e.classList.toggle('on',!!l.on);e.firstChild.remove();
       const mark=d3.create('svg').attr('width',30).attr('height',8).attr('aria-hidden','true').style('margin-right','6px');
       mark.append('line').attr('x1',1).attr('x2',29).attr('y1',4).attr('y2',4).attr('stroke',l.color).attr('stroke-width',l.on?3:2).attr('stroke-dasharray',l.dash);
@@ -158,10 +171,15 @@
     const fill=(cls,part,color,opacity)=>back.append('path').attr('class',cls).attr('d',d3.area().x(p=>x(p[0])).y0(y(0)).y1(p=>y(part(p[1],0)))(points)).attr('fill',color).attr('opacity',opacity);
     fill('stock-plus',Math.max,own,.2);
     if(on.low<zero)fill('stock-minus',Math.min,bad,.14);
+    m.monthly.forEach((v,i)=>{ // the months with a new shortage, each run of them as one bar
+      if(!v.loss||m.monthly[i-1]?.loss)return;
+      let end=i+1;while(m.monthly[end]?.loss)end++;
+      svg.append('rect').attr('class','stock-loss').attr('x',x(i)).attr('width',x(end)-x(i)).attr('y',h+1).attr('height',4).attr('fill',bad).append('title').text(yfT('新たな供給不足が出る期間')+' · '+m.date(i)+' – '+m.date(end-1));
+    });
     svg.append('line').attr('x1',64).attr('x2',w-30).attr('y1',y(0)).attr('y2',y(0)).attr('stroke','var(--color-fg-muted)');
     const path=d3.line().x((_,i)=>x(i)).y(v=>y(v)),order=[...lines.filter(l=>!l.on),on]; // the chosen one on top
     for(const l of order)svg.append('path').attr('class',l.on?'stock-line':'stock-other').attr('data-scenario',l.name).attr('d',path(l.values)).attr('stroke',l.color).attr('fill','none').attr('stroke-width',l.on?2.8:1.6).attr('stroke-dasharray',l.dash).attr('stroke-linecap',l.on?'round':null);
-    for(const l of order)for(const {end:i} of m.periods)svg.append('circle').attr('data-scenario',l.name).attr('cx',x(i)).attr('cy',y(l.values[i])).attr('r',l.on?3.5:2.5).attr('fill',l.color).append('title').text(yfT(l.name)+' '+m.date(i-1)+' · '+signed(l.values[i]));
+    for(const l of order)for(const {end:i} of m.periods)svg.append('circle').attr('data-scenario',l.name).attr('cx',x(i)).attr('cy',y(l.values[i])).attr('r',l.on?3.5:2.5).attr('fill',l.color).append('title').text(yfT(l.name)+' '+m.date(i-1)+' · '+signed(l.values[i])+' · '+yfTf('期末在庫 {v}',{v:tons(l.months[i-1].stock)}));
     // a figure at the end of each period, as in the chart of supply and demand. Those of one period always stand in the order of their
     // values, the highest above its point and the lowest below; the same figure is written once, for the chosen scenario if it is its
     let start=y(m.initial)-9;
@@ -171,7 +189,7 @@
       row.sort((a,b)=>b.v-a.v);
       const top=row[0],low=row.at(-1),mid=row.length>2&&row[1];
       top.at=top.cy-9;
-      if(low!==top||low.v<-.5)low.at=low.cy+17;
+      if(low!==top||low.v<zero)low.at=low.cy+17;
       if(mid){
         const above=mid.cy-top.cy,below=low.cy-mid.cy;
         // beside its own point where there is room, else next to the figure of the nearer one
@@ -180,12 +198,14 @@
       }
       if(low.at>h-4)low.at=low.cy-9; // no room above the axis
       for(let k=row.length-2;k>=0;k--)row[k].at=Math.min(row[k].at,row[k+1].at-13);
-      for(const {l,v,text,at} of row)figure(x(i),at,text,v<-.5?bad:l.on?ink:`color-mix(in srgb, ${l.color} 60%, var(--color-fg))`,'middle',l.on?'':' other').attr('data-scenario',l.name);
+      for(const {l,v,text,at} of row)figure(x(i),at,text,v<zero?bad:l.on?ink:`color-mix(in srgb, ${l.color} 60%, var(--color-fg))`,'middle',l.on?'':' other').attr('data-scenario',l.name);
       // the figure of the starting stock moves up, clear of the first period's
       if(x(i)-x(0)<80&&row.some(q=>Math.abs(q.at-start)<14))start=top.at-14;
     }
     figure(x(0)+3,start,tons(m.initial),ink,'start');
-    add(chart,'p','yf-muted',yfT('初期在庫に、毎月の供給量と需要の差を足していった値です。ゼロより下は、その時点までに足りなくなる量の累計です。最も低い時点のマイナスの大きさが、初期在庫に足りない量にあたります。供給が需要を上回ると線は上向きますが、過ぎた期間の不足を後から埋められるという意味ではありません。')+pan);
+    const last=m.monthly.at(-1);
+    if(m.unmet)add(chart,'p','stock-sum',yfTf('{y}年末の累積収支 {b} ＝ 期末在庫 {stock} − 累積未充足 {unmet}（四捨五入のため1 tずれることがあります）',{y:yfFCYears.at(-1),b:signed(last.balance),stock:tons(last.stock),unmet:tons(m.unmet)}));
+    add(chart,'p','yf-muted',yfT('線は、初期在庫に毎月の供給量と需要の差を足していった累積収支で、実際の在庫残高ではありません（在庫残高は「期間別の内訳」の期末在庫）。最も低い時点のマイナスの大きさが、初期在庫に足りない量です。過ぎた期間の不足は後から埋められないため、供給が需要を上回って在庫が戻った後も、線はマイナスのまま残ることがあります。')+pan);
   }
 
   // supply up, demand down, and the balance of the two as a line. Demand is what is wanted, not what is used up:
@@ -210,7 +230,7 @@
   }
   // the point of the balance line and the three figures of one period
   function balanceFigures({svg,y,inside,figure},p,cx,{ink,line,name}){
-    const sign=v=>v>0?'+':'−', signed=v=>Math.abs(v)<1e-6?'0 t':Math.abs(v)<.5?'±0 t':sign(v)+tons(Math.abs(v));
+    const sign=v=>v>0?'+':'−', signed=v=>Math.abs(v)<1e-6?'0 t':sign(v)+tons(Math.abs(v));
     const b=p.supply-p.use,cy=y(b),top=y(p.supply)-6,low=y(-p.use)+14;
     svg.append('circle').attr('cx',cx).attr('cy',cy).attr('r',4).attr('fill',line).attr('stroke','var(--color-bg)').attr('stroke-width',1.5).append('title').text(name+' '+p.name+' · '+(Math.abs(b)<1e-6?'0':sign(b)+num1(Math.abs(b)))+' t');
     inside(figure(cx,top,tons(p.supply),ink));
@@ -219,17 +239,19 @@
     // outside the bar's own figure
     const free=v=>Math.abs(v-low)>=15&&Math.abs(v-top)>=15;
     const by=[b<0?cy+17:cy-9,b<0?cy-9:cy+17].find(free)??(b<0?low+14:top-14);
-    inside(figure(cx,by,signed(b),b<= -.5?'var(--color-bad)':line)).classed('flow-balance',true);
+    inside(figure(cx,by,signed(b),b< -1e-6?'var(--color-bad)':line)).classed('flow-balance',true);
   }
 
-  const signed=v=>(v<= -.5?'−':'')+tons(Math.abs(v)<.5?0:Math.abs(v));
+  const signed=v=>(v< -1e-6?'−':'')+tons(Math.abs(v)); // a shortage below half a tonne reads −<1 t, never 0 t
 
   // Which re-routed imports (up) and cuts in demand (across) leave a shortage, for the starting stock and the start month of the two
   // sliders above the chart. They move this chart only. When the same setting of the tab changes, the slider follows it;
   // the button sets both to the tab's settings as they are at that moment.
   // Only for Y is today's amount of imports known: the others have no line for it, and the axis reads what would be needed.
+  // The axis is one amount imported every year. When the imports set on 供給予測 differ by year, no single level is today's: there is no line
+  // and no diamond then, the amounts are written below the chart instead.
   const shortSet={},followed={}; // the chart's settings, and the tab's when last seen
-  function shortageChart(el,s,demand,trade){
+  function shortageChart(el,s,demand,trade,kind){
     const {own,ink}=shades(s),known=s.e==='Y',first=yfFCYears[0],title=yfT('供給不足が起きる範囲（追加輸入量と削減率）');
     if(s.months!==followed.months)shortSet.months=followed.months=s.months;
     if(s.year!==followed.year||s.month!==followed.month)for(const o of [shortSet,followed])Object.assign(o,{year:s.year,month:s.month});
@@ -259,26 +281,30 @@
     function same(){match.disabled=shortSet.months===s.months&&months(shortSet)===months(s)}
     match.onclick=()=>{setStock(s.months);setStart(months(s));paint();same()};
     same();
-    const key=(cls,text,style={})=>{const e=add(legend,'span');Object.assign(add(e,'i','sw '+cls).style,style);e.append(text)};
+    const key=(cls,text,style={})=>{const e=add(legend,'span');Object.assign(add(e,'i','sw '+cls).style,style);e.append(text);return e};
     key('gap',yfT('2032年末までに供給不足が起きる範囲'));
     key('ln',yfT('境界線（ちょうど不足が出ない）'),{borderTop:'2.5px solid var(--color-bad)'});
     key('ln',yfT('初期在庫ごとの境界線（0〜24か月分）'),{borderTop:'1.5px solid '+own});
-    if(known)key('diamond',yfT('上で設定した削減率と追加輸入量'),{background:'var(--color-fg)'});
+    const now=known&&key('diamond',yfT('上で設定した削減率と追加輸入量'),{background:'var(--color-fg)'});
     const w=Math.max(plot.clientWidth,680),H=w<900?560:420,svg=d3.select(plot).append('svg').attr('width',w).attr('height',H+46).attr('role','img').attr('aria-label',title);
-    const imports=known&&s.cn?trade(s.scenario,shortSet).level*s.rate/100:0;
+    const factor=known&&s.cn?s.rate/100:0;
     // the axes depend on the element only, not on the sliders or the scenario, so that what moves is the area
     const worst=['楽観','基本','悲観'].flatMap(name=>d3.range(yfFCYears.length*12).map(i=>trade(name,month(i)).alone));
-    const right=Math.max(Math.min(100,Math.ceil(d3.max(worst,v=>v.cut)*1.08/5)*5)||100,known?s.cut:0),top=Math.max(d3.max(worst,v=>v.imports)*1.08||demand,imports*1.04);
+    const right=Math.max(Math.min(100,Math.ceil(d3.max(worst,v=>v.cut)*1.08/5)*5)||100,known?s.cut:0);
+    const top=Math.max(d3.max(worst,v=>v.imports)*1.08||demand,trade(s.scenario,month(0)).level*factor*1.04);
     const x=d3.scaleLinear().domain([0,right]).range([56,w-22]),y=d3.scaleLinear().domain([0,top]).range([H,30]);
     svg.append('g').attr('transform','translate(56,0)').call(d3.axisLeft(y).ticks(7).tickFormat(num1).tickSize(78-w)).call(g=>g.select('.domain').remove());
     svg.append('g').attr('transform',`translate(0,${H})`).call(d3.axisBottom(x).ticks(w<500?5:10).tickFormat(v=>v+'%').tickSize(-(H-30))).call(g=>g.select('.domain').remove()).selectAll('text').attr('dy','1.1em');
     const note=(g,px,py,text,anchor,fill)=>g.append('text').attr('class','stock-value').attr('x',px).attr('y',py).attr('text-anchor',anchor).attr('fill',fill).text(text);
     note(svg,8,16,yfT('追加輸入量（t/年）'),'start','var(--color-fg-2)');note(svg,w-22,H+40,yfT('需要の削減率（%）'),'end','var(--color-fg-2)');
+    const byYear=factor&&!trade(s.scenario,month(0)).flat&&add(chart,'p','yf-muted short-years');
     const area=svg.append('g'),seats=new Map();
     function paint(){
       area.selectAll('*').remove();
       const t=trade(s.scenario,month(at.start)),stock=demand*at.stock/12,line=d3.line().x(p=>x(p[0])).y(p=>y(p[1]));
-      const end=t.cutFor(stock,0),need=t.cutFor(stock,imports),least=t.importsFor(stock,0); // the boundary's two ends, and where it meets the imports set
+      const exact=trade(s.scenario,shortSet),held=demand*shortSet.months/12; // the nearest step: the figures written out
+      const flat=!factor||exact.flat,imports=flat?exact.level*factor:0,marked=known&&flat; // marked: the imports set have a line
+      const end=t.cutFor(stock,0),need=t.cutFor(stock,imports),lowest=t.importsFor(stock,0); // the boundary's two ends, and where it meets the imports set
       const edgeOf=(v,to)=>[...d3.range(0,to,to/160),to].map(c=>[c,t.importsFor(v,c)]),edge=edgeOf(stock,end);
       if(end>1e-6){
         area.append('path').attr('class','short-area').attr('d',line([[0,0],...edge])+'Z').attr('fill','var(--color-bad)').attr('opacity',.16);
@@ -290,37 +316,47 @@
       if(end>1e-6)area.select('.short-edge').raise();
       // the imports set now, today's amount unless the slider above was moved
       let amount=null;
-      if(known){
+      if(marked){
         area.append('line').attr('class','imports-now').attr('x1',56).attr('x2',w-22).attr('y1',y(imports)).attr('y2',y(imports)).attr('stroke',own).attr('stroke-width',1.6).attr('stroke-dasharray','5 4');
-        amount=note(area,w-26,y(imports)-7,yfTf(Math.abs(imports-t.level)<.5?'迂回輸入 {v}（現状）':'迂回輸入 {v}',{v:perYear(imports)}),'end','var(--color-fg)');
+        amount=note(area,w-26,y(imports)-7,yfTf(factor&&kind.same&&Math.abs(factor-1)*exact.level<.5?'迂回輸入 {v}（現状）':'迂回輸入 {v}',{v:perYear(imports)}),'end','var(--color-fg)');
       }
-      const exact=trade(s.scenario,shortSet),held=demand*shortSet.months/12; // the nearest step: the figures written out
-      const figures={need:exact.cutFor(held,imports),least:exact.importsFor(held,0)};
-      const up=v=>Math.ceil(v-1e-7)+0,enough=perYear(t.level?up(figures.least/t.level*100)*t.level/100:up(figures.least)); // rounded as the card 迂回輸入維持率 does: to a whole % of today's
+      const figures={need:flat?exact.cutFor(held,imports):exact.cutNow(held,factor),least:exact.importsFor(held,0)};
+      const up=v=>Math.ceil(v-1e-7)+0,enough=perYear(least(factor&&flat&&exact.level?up(figures.least/exact.level*100)*exact.level/100:figures.least)); // as the card 迂回輸入維持率 where it has one: a whole % of today's, then whole tonnes, both up
       const dot=(cut,cn)=>area.append('circle').attr('cx',x(cut)).attr('cy',y(cn)).attr('r',5).attr('fill','var(--color-bad)').attr('stroke','var(--color-bg)').attr('stroke-width',1.5);
-      if(least>1e-6&&y(least)<y(imports)-24){dot(0,least);note(area,x(0)+11,y(least)-5,yfTf('{v} 以上',{v:enough}),'start','var(--color-bad)')}
-      if(need>1e-6){
+      if(lowest>1e-6&&y(lowest)<y(imports)-24){dot(0,lowest);note(area,x(0)+11,y(lowest)-5,yfTf('{v} 以上',{v:enough}),'start','var(--color-bad)')}
+      if(need>1e-6&&(flat||!known)){
         dot(need,imports);
         const text=note(area,x(need)+9,y(imports)-9,yfTf('{n}% 以上',{n:up(figures.need)}),'start','var(--color-bad)'),long=text.node().getComputedTextLength();
         const left=x(need)+9+long>w-4,from=left?x(need)-9-long:x(need)+9;
         if(left)text.attr('x',x(need)-9).attr('text-anchor','end');
         if(amount&&from+long>w-32-amount.node().getComputedTextLength())text.attr('y',y(imports)-24); // above the name of the imports line
       }
-      const fixed=[],moving=known?[[x(s.cut),y(imports)]]:[];
+      const fixed=[],moving=marked?[[x(s.cut),y(imports)]]:[];
       area.selectAll('.stock-value').each(function(){const b=this.getBBox();(this===amount?.node()?fixed:moving).push(...d3.range(b.x,b.x+b.width+1,10).map(v=>[v,b.y+b.height/2]))});
       area.selectAll('circle').each(function(){moving.push([+this.getAttribute('cx'),+this.getAttribute('cy')])});
       const bare=edgeNotes(marks,{fixed,moving,seats,left:x(0),end:r=>x(r.end),at:(px,r)=>y(t.importsFor(r.v,x.invert(px))),
         write:r=>note(area,0,0,yfTf('{n}か月 {v}',{n:r.n,v:tons(r.v)}),'middle',ink).classed('edge-note',true)});
       rest.textContent=bare.length?yfTf('短くて文字が入らない線（左下）：{list}',{list:bare.map(r=>yfTf('{n}か月 {v}',{n:r.n,v:tons(r.v)})).join(' / ')}):'';
-      if(known)area.append('path').attr('class','now').attr('d',d3.symbol(d3.symbolDiamond,100)()).attr('transform',`translate(${x(s.cut)},${y(imports)})`).attr('fill','var(--color-fg)').attr('stroke','var(--color-bg)').attr('stroke-width',1.5).append('title').text(yfT('上で設定した削減率と追加輸入量'));
+      if(now)now.hidden=!marked;
+      if(marked)area.append('path').attr('class','now').attr('d',d3.symbol(d3.symbolDiamond,100)()).attr('transform',`translate(${x(s.cut)},${y(imports)})`).attr('fill','var(--color-fg)').attr('stroke','var(--color-bg)').attr('stroke-width',1.5).append('title').text(yfT('上で設定した削減率と追加輸入量'));
       result.textContent=figures.least<=1e-6?yfT('この初期在庫と起点なら、追加輸入も削減もなくても供給不足は起きません。')
         :!known?yfTf('追加輸入がない場合は {n}% 以上の削減が、削減しないなら {least} 以上の追加輸入が必要です。',{n:up(figures.need),least:enough})
+        :!flat?figures.need<=1e-6?yfT('設定した迂回輸入なら、削減しなくても供給不足は起きません。')
+          :yfTf('設定した迂回輸入のままなら {n}% 以上の削減が、削減しないなら毎年 {least} 以上の迂回輸入が必要です。',{n:up(figures.need),least:enough})
         :figures.need<=1e-6?yfTf('迂回輸入 {v} なら、削減しなくても供給不足は起きません。',{v:perYear(imports)})
         :yfTf('迂回輸入 {v} のままなら {n}% 以上の削減が、削減しないなら {least} 以上の迂回輸入が必要です。',{v:perYear(imports),n:up(figures.need),least:enough});
+      if(byYear){byYear.hidden=flat;byYear.textContent=flat?'':yfTf('設定した迂回輸入は年によって量が違うため、1本の線では示していません（{list}）。縦軸は、毎年同じ量を輸入した場合の量です。',{list:byYears(exact.course,factor)})}
     }
     paint();
     const notes=(known?'':yfT('この元素は現状の追加輸入量が分からないため、現状の値は示していません。縦軸は、不足を出さないために必要になる量として読んでください。')+' ')+(w>plot.clientWidth?yfT('横にスクロールできます。'):'');
     if(notes)add(chart,'p','yf-muted',notes);
+  }
+
+  // imports year by year, with years of the same amount together
+  function byYears(course,factor){
+    const runs=[];
+    for(const {y,v} of course){const r=runs.at(-1);if(r&&Math.abs(r.v-v)<1e-6)r.to=y;else runs.push({from:y,to:y,v})}
+    return runs.map(r=>r.from+(r.to>r.from?'–'+r.to:'')+': '+perYear(r.v*factor)).join(' / ');
   }
 
   // The stock of each boundary, written on its line as on a contour map. `fixed` is always in the way; `moving` follows the sliders, and

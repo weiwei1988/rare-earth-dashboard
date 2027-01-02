@@ -64,28 +64,30 @@
   }
 
   // The least cut in demand (%) for a starting stock (t) and re-routed imports (t a year), and the least imports for a stock and a cut,
-  // that avoid a shortage to the end of the last year, whatever is set now. Imports keep their course over the years, scaled to the
-  // amount given. As in needed(), only year-ends are checked: stock + supply so far >= demand so far. The month may have a fraction.
+  // that avoid a shortage to the end of the last year, whatever is set now. The imports are one amount every year, so leaving today's out
+  // and setting them to 0 year by year give the same answer. As in needed(), only year-ends are checked: stock + supply so far >= demand
+  // so far. The month may have a fraction. cutNow is the least cut with the imports as set, year by year, times a factor.
+  // course is those imports from the start year on, level the most of them, flat whether they are the same every year.
   function tradeoff({demand:d,rows,state:s,years,volume,isCN}){
-    const imports=y=>sum(rows.filter(a=>isCN(a.source)),a=>volume(a,y)),level=Math.max(0,...years.map(imports));
-    let time=0,other=0,share=0;
-    const ends=years.filter(y=>y>=s.year).map(y=>{
+    const course=years.filter(y=>y>=s.year).map(y=>({y,v:sum(rows.filter(a=>isCN(a.source)),a=>volume(a,y))})),level=Math.max(0,...course.map(c=>c.v));
+    let time=0,other=0,now=0;
+    const ends=course.map(({y,v})=>{
       const part=y===s.year?(13-s.month)/12:1;
-      time+=part;
+      time+=part;now+=part*v;
       other+=part*sum(rows.filter(a=>!isCN(a.source)&&(s.spec||!a.spec)),a=>volume(a,y));
-      share+=part*(level?imports(y)/level:1);
-      return {time,other,share};
+      return {time,other,now};
     });
     const worst=f=>Math.max(0,...ends.map(f));
-    const cutFor=(stock,cn)=>worst(e=>(1-(stock+e.other+cn*e.share)/(d*e.time))*100);
-    const importsFor=(stock,cut)=>worst(e=>{const v=d*(1-cut/100)*e.time-e.other-stock;return v<=1e-9?0:e.share?v/e.share:Infinity});
-    return {level,cutFor,importsFor,alone:{cut:cutFor(0,0),imports:importsFor(0,0)}}; // alone: without stock and the other one
+    const cutFor=(stock,cn)=>worst(e=>(1-(stock+e.other+cn*e.time)/(d*e.time))*100);
+    const cutNow=(stock,factor)=>worst(e=>(1-(stock+e.other+factor*e.now)/(d*e.time))*100);
+    const importsFor=(stock,cut)=>worst(e=>{const v=d*(1-cut/100)*e.time-e.other-stock;return v<=1e-9?0:v/e.time});
+    return {level,course,flat:course.every(c=>Math.abs(c.v-level)<1e-6),cutFor,cutNow,importsFor,alone:{cut:cutFor(0,0),imports:importsFor(0,0)}}; // alone: without stock and the other one
   }
 
   // demand: t a year before the reduction. rows: the forecast's rows of one element and scenario. years: the forecast period.
   // volume(row, year) and isCN(source) are the forecast's own (yfFCVolume, yfFCIsCN).
   // state: year and month of the start, spec and cn (what is counted), step (months in a period), months (starting stock), cut and rate (%).
-  // Returned amounts are in t. level is the re-routed imports of a year at 100%; first is the first month short (null: none).
+  // Returned amounts are in t. level is the re-routed imports of a year at 100%, the most of any year from the start on; first is the first month short (null: none).
   function run(input){
     const {demand,rows,state:s,years,volume,isCN}=input;
     const imports=y=>sum(rows.filter(a=>isCN(a.source)),a=>volume(a,y));
@@ -93,7 +95,7 @@
     const result=simulate(input,cal,use,initial);
     const short=sum(result.monthly,v=>Math.max(0,use-v.supply));
     return {...result,...cal,demand:reduced,initial,use,
-      level:Math.max(0,...years.map(imports)),
+      level:Math.max(0,...years.filter(y=>y>=s.year).map(imports)),
       needed:needed(input,imports),
       periods:periodsOf(result.monthly,s.step,use,cal),
       short,drawn:Math.max(0,short-result.unmet)};

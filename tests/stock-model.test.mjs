@@ -193,3 +193,28 @@ test('a start part of the way through a month lies between the two months', () =
     assert.ok(b >= Math.min(a, c) - 1e-6 && b <= Math.max(a, c) + 1e-6, `${stock} ${m}: ${a} ${b} ${c}`);
   }
 });
+
+test('imports that differ by year: the boundary is for one amount every year, the cut for the imports as set', () => {
+  const rows = (rates) => rowsOf('Y', '基本').map((a) => isCN(a.source) ? { ...a, ...rates } : a), stock = DEMAND.Y * 8 / 12;
+  const plain = tradeoff(input('Y', '基本')), half = tradeoff(input('Y', '基本', {}, rows({ r2027: 50 })));
+  assert.ok(plain.flat && !half.flat);
+  near(half.importsFor(stock, 0), 717.92, 'least imports every year', .01);
+  near(half.importsFor(stock, 0), plain.importsFor(stock, 0), 'whatever is set');
+  near(plain.cutNow(stock, 1), plain.cutFor(stock, 283), 'the cut for the imports as set, alike every year');
+  for (const r2027 of [0, 50]) { // the cut for the imports as set agrees with the card
+    const given = [{}, rows({ r2027 })];
+    assert.equal(Math.ceil(tradeoff(input('Y', '基本', ...given)).cutNow(stock, 1)), model('Y', '基本', ...given).needed.cut);
+  }
+  // 0 in every year from the start is the same as leaving them out, whatever the years before the start have
+  const none = Object.fromEntries(YEARS.slice(1).map((y) => ['r' + y, 0])), zero = tradeoff(input('Y', '基本', {}, rows(none)));
+  assert.ok(zero.flat && zero.level === 0);
+  near(zero.cutNow(stock, 1), plain.cutFor(stock, 0), 'the same as left out');
+  assert.equal(model('Y', '基本', {}, rows(none)).needed.cut, model('Y', '基本', { cn: false }).needed.cut);
+});
+
+test('the running balance is the stock less the unmet demand so far', () => {
+  for (const scenario of SCENARIOS) {
+    const r = model('Y', scenario); let unmet = 0;
+    for (const m of r.monthly) { unmet += m.loss; near(m.balance, m.stock - unmet, scenario); }
+  }
+});
